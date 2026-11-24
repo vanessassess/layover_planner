@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F0E6">
+<title>GateAway · Layover planner for Amsterdam Schiphol</title>
+<style>
+:root{
+  --paper:#F4F0E6;--paper2:#FAF7EF;--card:#FFFDF8;--ink:#16203F;--ink2:#4B5375;--ink3:#7A81A0;--line:#E2DBCB;
+  --delft:#2B4AB5;--delft2:#1D358C;--dsoft:#E6EBF8;
+  /* reserved for the safety verdict only */
+  --safe:#1D8654;--safe-bg:#E4F2E9;--marg:#B47705;--marg-bg:#FAF0D9;--unsafe:#C2352A;--unsafe-bg:#FAE5E2;--blocked:#6B7080;--blocked-bg:#ECEDF0;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --hh:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:var(--delft2)}
+:focus-visible{outline:3px solid var(--delft);outline-offset:2px;border-radius:10px}
+.ic{width:22px;height:22px;flex:none}
+.ic.xl{width:56px;height:56px}
+.num,time,.when{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;background:rgba(244,240,230,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
+.brand i{font-style:italic;color:var(--delft)}
+.promise{order:-1;flex-basis:calc(100% + 32px);margin:-10px -16px 4px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;background:var(--ink);color:#FBF6E8;font-size:14px;font-weight:500;text-align:center;line-height:1.3}
+.promise .spark{width:22px;height:22px;border-radius:50%;background:var(--delft);display:grid;place-items:center;flex:none}
+.promise .spark .ic{width:14px;height:14px;color:#fff}
+.promise em{font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.08em;letter-spacing:.005em}
+.promise .lead{opacity:.85}
+.gear{order:2;width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:none;display:grid;place-items:center;color:var(--ink3);cursor:pointer;opacity:.7}
+.gear:hover{opacity:1;border-color:var(--line)}
+@media(min-width:760px){.promise{order:1;flex-basis:auto;margin:0 4px 0 0;padding:7px 16px 7px 7px;border-radius:999px;font-size:14.5px;box-shadow:0 8px 20px -14px rgba(22,32,63,.9)}.top-in{padding:12px 24px}}
+@media(max-width:340px){.promise .lead{display:none}}
+
+/* layout */
+.shell{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+.rail{display:none}
+main{width:100%;max-width:760px;min-width:0}
+@media(min-width:760px){
+  .shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;padding:28px 24px 80px}
+  .rail{display:block;position:sticky;top:calc(var(--hh) + 24px);align-self:start}
+}
+.steps{display:flex;flex-direction:column;gap:2px;margin-bottom:22px}
+.st{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;color:var(--ink3);font-size:15px;font-weight:550}
+.st .n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--card)}
+.st .n .ic{width:15px;height:15px}
+.st.done{color:var(--ink2)}.st.done .n{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.st.cur{color:var(--ink);background:var(--card);box-shadow:0 0 0 1px var(--line)}.st.cur .n{border-color:var(--delft);color:var(--delft)}
+.anchor-card{background:var(--ink);color:var(--paper);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;
+  background-image:radial-gradient(circle at 100% 0,rgba(255,255,255,.08) 0 40px,transparent 41px)}
+.anchor-card>span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.anchor-card small{font-size:14px;opacity:.85}
+.anchor-card .board span{background:#33427A;color:#fff}
+
+/* nav and progress */
+.nav{display:flex;align-items:center;gap:12px;margin:14px 0 18px;min-height:44px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
+.back.hide{display:none}
+.prog{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2);font-weight:600}
+.prog .bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--delft);border-radius:5px;transition:width .35s ease}
+@media(min-width:760px){.nav{margin-top:0}.prog .bar{display:none}.prog{align-items:flex-end}}
+
+.screen{animation:rise .32s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1,h2,h3,h4,h5{margin:0}
+.title{font-family:var(--serif);font-weight:500;font-size:clamp(30px,5vw,40px);line-height:1.1;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:8px 0 22px;font-size:17px}
+.sec{font-family:var(--serif);font-weight:600;font-size:22px;margin:30px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec small{font-family:var(--sans);font-size:14px;font-weight:500;color:var(--ink2)}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--delft);margin:0}
+
+/* buttons */
+.btn{min-height:56px;border-radius:14px;padding:0 24px;font-weight:650;font-size:17px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;text-decoration:none;transition:transform .12s ease,background .2s}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--delft);color:#fff;box-shadow:0 6px 16px -8px rgba(43,74,181,.7)}
+.btn.primary:hover{background:var(--delft2)}
+.btn.primary[disabled]{background:#B9C1DD;box-shadow:none;cursor:not-allowed}
+.btn.secondary{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.btn.light{background:#fff;color:var(--ink);margin-top:12px}
+.btn.small{min-height:48px;font-size:15px;padding:0 16px;width:auto;border-radius:12px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.inkb{background:var(--ink);color:var(--paper)}
+.btn.xl{min-height:60px;font-size:18px}
+@media(min-width:760px){.btn{width:auto;min-width:240px}.btn.small{min-width:0}}
+.link{background:none;border:0;padding:0;color:var(--delft2);text-decoration:underline;text-underline-offset:3px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.actions{position:sticky;bottom:0;z-index:6;padding:16px 0 calc(16px + env(safe-area-inset-bottom));margin-top:26px;background:linear-gradient(to top,var(--paper) 72%,rgba(244,240,230,0));display:flex;gap:10px;flex-wrap:wrap}
+@media(min-width:760px){.actions{position:static;background:none;padding:0}}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite;display:inline-block}
+.spin.sm{width:14px;height:14px;border-width:2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* welcome */
+.hero{display:grid;gap:18px;padding-top:4px}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(38px,7vw,58px);line-height:1.03;letter-spacing:-.015em;margin:10px 0 14px}
+.hero h1 em{color:var(--delft);font-style:italic}
+.lede{font-size:19px;color:var(--ink2);margin:0 0 22px;max-width:34ch}
+.benefits{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:14px}
+.benefits li{display:flex;gap:14px;align-items:flex-start}
+.benefits .bi{width:44px;height:44px;border-radius:12px;background:var(--dsoft);color:var(--delft2);display:grid;place-items:center;flex:none}
+.benefits b{display:block;font-size:17px}
+.benefits span{color:var(--ink2);font-size:15.5px}
+.hero-art{order:-1;max-width:420px;width:100%;justify-self:center}
+.hero-art svg{width:100%;height:auto;display:block}
+@media(min-width:1100px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:28px}.hero-art{order:0}}
+
+/* forms */
+.form{display:grid;gap:22px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field>span,.lab{font-weight:650;font-size:15.5px}
+.grid2{display:grid;gap:16px;margin-top:18px}
+@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+input[type=text],input:not([type]),input[type=time],select{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font:600 18px var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 22px) 25px,calc(100% - 16px) 25px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0 4px var(--dsoft)}
+.hint{font-size:14px;color:var(--ink2);margin:0}
+.check{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.check input{width:24px;height:24px;accent-color:var(--delft)}
+.note{margin:-10px 0 0;font-size:15px;color:var(--ink2);background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg.four button{min-width:calc(50% - 4px)}
+@media(min-width:620px){.seg.four button{min-width:0}}
+.seg button.withic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;padding:10px 8px}
+.seg button.withic .ic{width:26px;height:26px}
+.seg .st-s{font-size:13px;font-weight:500;color:var(--ink2);line-height:1.2}
+.seg button[aria-pressed=true] .st-s{color:var(--delft2)}
+.seg button{flex:1 1 0;min-width:96px;min-height:54px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);font-weight:650;font-size:16px;cursor:pointer;padding:6px 12px;transition:all .15s}
+.seg button[aria-pressed=true]{border-color:var(--delft);background:var(--dsoft);color:var(--delft2);box-shadow:inset 0 0 0 1px var(--delft)}
+.plus{font-size:14px;color:var(--ink2);margin:0}
+.slider input[type=range]{width:100%;height:44px;accent-color:var(--delft);cursor:pointer}
+.slider .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-top:-6px}
+.slider b{font-variant-numeric:tabular-nums;color:var(--delft2);font-size:19px}
+.fb{margin:6px 0 0;font-size:16px}
+.warn{margin:8px 0 0;display:flex;gap:8px;align-items:flex-start;background:var(--marg-bg);border:1.5px solid var(--marg);color:#6E4802;padding:10px 14px;border-radius:12px;font-size:15px;font-weight:600}
+
+/* upload */
+.upload{background:var(--card);border:1.5px dashed #C9C0AA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.upload.done{border-style:solid;border-color:var(--line)}
+.up-ok{display:flex;gap:12px;align-items:flex-start}
+.up-ok .ic{color:var(--delft);background:var(--dsoft);border-radius:50%;padding:6px;width:34px;height:34px}
+.up-ok b{display:block}.up-ok span{color:var(--ink2);font-size:15px}
+
+/* flight ticket */
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:22px;position:relative;margin:20px 0 4px;box-shadow:0 10px 30px -22px rgba(22,32,63,.5)}
+.t-top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 4px;gap:10px}
+.t-label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.t-fn{font-family:var(--mono);font-size:21px}
+.t-status{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--dsoft);color:var(--delft2);white-space:nowrap}
+.t-status.del{background:var(--ink);color:var(--paper)}
+.t-route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:8px 18px 18px}
+.t-route b{font-family:var(--serif);font-size:36px;display:block;line-height:1;font-weight:600}
+.t-route span{font-size:14px;color:var(--ink2)}
+.t-route div:last-child{text-align:right}
+.t-line{height:2px;background:repeating-linear-gradient(90deg,var(--ink3) 0 3px,transparent 3px 9px);display:flex;justify-content:center;align-items:center}
+.t-line .ic{background:var(--card);padding:0 6px;width:36px;color:var(--delft);transform:rotate(90deg)}
+.t-perf{position:relative;border-top:2px dashed var(--line);margin:0 18px}
+.t-perf::before,.t-perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:1px solid var(--line)}
+.t-perf::before{left:-30px;clip-path:inset(0 0 0 50%)}.t-perf::after{right:-30px;clip-path:inset(0 50% 0 0)}
+.t-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding:16px 18px;margin:0}
+.t-grid dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.t-grid dd{margin:3px 0 0;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.t-grid .anchor{grid-column:1/-1}
+@media(min-width:560px){.t-grid{grid-template-columns:auto 1fr 1fr 1fr;align-items:end}.t-grid .anchor{grid-column:auto;padding-right:10px}}
+.t-note{margin:0 18px 14px;font-size:14.5px;color:var(--ink2)}
+.t-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:var(--paper2);border-top:1px solid var(--line);border-radius:0 0 22px 22px;font-size:14px;color:var(--ink2);min-height:52px}
+.board{display:inline-flex;gap:3px;align-items:center;font-family:var(--mono);font-weight:700}
+.board span{background:var(--ink);color:#FBF6E8;border-radius:6px;width:30px;height:42px;display:grid;place-items:center;font-size:26px;position:relative;overflow:hidden}
+.board span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.board i{font-style:normal;font-size:24px;color:var(--ink);padding:0 1px}
+.anchor-card .board i{color:var(--paper)}
+
+/* choose */
+.choices{display:grid;gap:18px;margin-top:6px}
+@media(min-width:620px){.choices{grid-template-columns:1fr 1fr}}
+.choice{position:relative;text-align:left;border:2px solid var(--line);border-radius:24px;background:var(--card);padding:24px 22px 22px;cursor:pointer;min-height:240px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.choice:hover{transform:translateY(-2px)}
+.choice[aria-pressed=true]{border-color:var(--delft);box-shadow:0 0 0 5px var(--dsoft)}
+.choice h3{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15}
+.choice p{margin:0;color:var(--ink2);font-size:15.5px}
+.choice .art{height:74px;color:var(--delft)}
+.choice .art svg{height:100%;width:auto}
+.choice .sel{margin-top:auto;display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;color:var(--ink3)}
+.choice .sel i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.choice[aria-pressed=true] .sel{color:var(--delft2)}
+.choice[aria-pressed=true] .sel i{border-color:var(--delft);background:var(--delft);color:#fff}
+.choice .sel .ic{width:15px;height:15px}
+.badge{position:absolute;top:-13px;left:18px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;letter-spacing:.02em}
+.rec{font-size:15px!important;color:var(--ink)!important;font-weight:600;background:var(--paper2);border-radius:10px;padding:8px 10px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:650;font-size:16px;cursor:pointer;transition:all .15s}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip .ic{width:20px;height:20px}
+
+/* verdict */
+.verdict{display:flex;gap:14px;align-items:flex-start;border-radius:22px;padding:18px;border:2px solid;margin:4px 0 20px}
+.v-tag{font-weight:800;font-size:13px;letter-spacing:.12em;padding:7px 10px;border-radius:9px;color:#fff;flex:none;margin-top:2px}
+.v-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.v-main>b{font-family:var(--serif);font-size:clamp(22px,4vw,27px);line-height:1.2;font-variant-numeric:tabular-nums}
+.v-sub{font-weight:600;font-size:15.5px}
+.v-why{font-size:15.5px}
+.v-anchor{font-size:15px;color:var(--ink2);margin-top:4px}
+.verdict.safe{background:var(--safe-bg);border-color:var(--safe)}.verdict.safe .v-tag{background:var(--safe)}
+.verdict.marg{background:var(--marg-bg);border-color:var(--marg)}.verdict.marg .v-tag{background:var(--marg)}
+.verdict.unsafe{background:var(--unsafe-bg);border-color:var(--unsafe)}.verdict.unsafe .v-tag{background:var(--unsafe)}
+.verdict.blocked{background:var(--blocked-bg);border-color:var(--blocked)}.verdict.blocked .v-tag{background:var(--blocked)}
+@media(max-width:420px){.verdict{flex-direction:column;gap:10px}}
+.info{display:flex;gap:12px;align-items:flex-start;background:var(--dsoft);border:1.5px solid var(--delft);border-radius:16px;padding:14px 16px;margin:0 0 18px;font-size:15.5px}
+.info .ic{color:var(--delft2)}
+
+/* cards */
+.cards{display:grid;gap:14px}
+@media(min-width:620px){.cards.two{grid-template-columns:1fr 1fr}}
+.pcard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
+.pcard[aria-pressed=true]{border-color:var(--delft);box-shadow:0 0 0 4px var(--dsoft)}
+.pcard header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pcard h4{font-size:19px}
+.where{font-size:14px;color:var(--ink2)}
+.price{font-weight:700;font-size:14.5px;background:var(--paper2);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+@media(min-width:520px){.facts{grid-template-columns:1fr 1fr}}
+.facts li{display:grid;grid-template-columns:22px auto 1fr;gap:8px;align-items:center;font-size:15px}
+.facts li span{color:var(--ink2)}
+.facts li b{text-align:right;font-weight:650}
+.facts .ic{width:19px;height:19px;color:var(--delft)}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--delft)}
+.leave{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 14px}
+.leave span{font-size:14px;opacity:.85}
+.leave b{font-family:var(--mono);font-size:22px}
+.maplink{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:15px;color:var(--delft2);min-height:44px;text-underline-offset:3px}
+.maplink .ic{width:18px;height:18px}
+.tip{margin:0;font-size:15px;color:var(--ink2)}
+.tip b{color:var(--ink);margin-right:4px}
+.aside{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:26px}
+.aside .ic{color:var(--delft)}
+.aside b{display:block}
+.aside span{color:var(--ink2);font-size:15.5px}
+
+/* plan */
+.plan{list-style:none;margin:6px 0 0;padding:0;counter-reset:s}
+.plan>li{position:relative;padding:0 0 26px 58px}
+.plan>li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 19px var(--serif);display:grid;place-items:center}
+.plan>li::after{content:"";position:absolute;left:20px;top:48px;bottom:6px;width:2px;background:repeating-linear-gradient(var(--ink3) 0 3px,transparent 3px 8px);opacity:.6}
+.plan>li:last-child::after{display:none}
+.plan p{margin:4px 0 2px;color:var(--ink2);font-size:16px}
+.plan p b{color:var(--ink)}
+.step-h{display:flex;justify-content:space-between;gap:4px 12px;align-items:baseline;flex-wrap:wrap;padding-top:7px}
+.step-h h4{font-size:19px;line-height:1.25}
+.when{font-family:var(--mono);font-size:14px;color:var(--ink2);white-space:nowrap}
+.acts{display:grid;gap:12px;margin-top:10px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.act-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.act h5{font-size:18px}
+.soft{font-style:italic}
+.overmsg{color:#6E4802!important;background:var(--marg-bg);border:1.5px solid var(--marg);border-radius:12px;padding:8px 12px;font-weight:600}
+.mini{margin:8px 0 0;display:grid;gap:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mini div{display:grid;grid-template-columns:62px 1fr auto;gap:10px;padding:11px 14px;border-top:1px solid var(--line);align-items:center;font-size:15.5px}
+.mini div:first-child{border-top:0}
+.mini time{font-family:var(--mono);font-weight:700}
+.mini dd{margin:0;color:var(--ink2);font-size:14px}
+.mini dt{font-weight:600}
+.mini .fin{background:var(--ink);color:var(--paper)}.mini .fin dd{color:var(--paper);opacity:.85}
+
+/* timeline */
+.tl{border:1.5px solid var(--line);border-radius:22px;background:var(--card);margin:8px 0 0;overflow:hidden}
+.tl-head{width:100%;display:flex;gap:14px;align-items:center;padding:16px 18px;background:none;border:0;cursor:pointer;text-align:left;min-height:72px}
+.tl-head>span{flex:1;display:flex;flex-direction:column}
+.tl-head small{color:var(--ink2);font-size:14.5px}
+.tl-head .ic{color:var(--delft)}
+.tl-head .chev{transition:transform .2s;color:var(--ink2)}
+.tl.open .tl-head .chev{transform:rotate(180deg)}
+.tl-rows{list-style:none;margin:0;padding:0}
+.tl-row{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:8px 14px 8px 18px;border-top:1px solid var(--line);min-height:62px}
+.tl-row time{font-family:var(--mono);font-weight:700;font-size:15px}
+.tl-lab{display:flex;flex-direction:column;font-weight:600;font-size:15.5px;line-height:1.3;min-width:0}
+.tl-lab small{font-weight:500;color:var(--ink2);font-size:13.5px}
+.tl-row.ms{background:var(--paper2)}
+.tl-row.city .tl-lab{color:var(--delft2)}
+.tl-row.soft .tl-lab{font-style:italic;color:var(--ink2)}
+.tl-row.over{background:var(--marg-bg)}
+.tl-row.over .tl-lab{color:#6E4802}
+.tl-row.buf{background:var(--dsoft)}
+.pm{display:flex;gap:6px}
+.pm button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:22px;font-weight:600;cursor:pointer;line-height:1}
+.pm button:hover{border-color:var(--delft);color:var(--delft2)}
+.tl-foot{padding:10px 18px 16px;border-top:1px solid var(--line)}
+
+.planb{margin-top:30px}
+.pb{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.pb li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;gap:2px}
+.pb span{color:var(--ink2);font-size:15px}
+.disc{font-size:13.5px;color:var(--ink2);margin:14px 0 0}
+
+/* live */
+.count{position:sticky;top:calc(var(--hh) + 8px);z-index:12;border-radius:22px;padding:18px 20px;margin:0 0 14px;color:#fff;background:var(--ink);display:flex;flex-direction:column;gap:2px;box-shadow:0 14px 30px -18px rgba(22,32,63,.8)}
+.count .c-k{font-size:14px;font-weight:650;letter-spacing:.04em;opacity:.9}
+.count .c-big{font-family:var(--serif);font-size:clamp(30px,6vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.count .c-sub{font-size:15.5px;opacity:.95}
+.count.amber{background:var(--marg)}
+.count.red{background:var(--unsafe);border-radius:0;margin-left:-16px;margin-right:-16px;padding:22px 20px}
+.count.red .c-big{font-family:var(--sans);font-weight:850;letter-spacing:.04em;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.75}}
+@media(min-width:760px){.count.red{margin-left:0;margin-right:0;border-radius:22px}}
+.count.done{background:var(--safe);position:static}
+.demo-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paper2);border:1px dashed #C9C0AA;border-radius:16px;padding:10px 12px;margin-bottom:16px;font-size:14.5px}
+.demo-strip>span{margin-right:auto;color:var(--ink2)}
+.demo-strip b{font-family:var(--mono);color:var(--ink)}
+.lsteps{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:4px}
+.lstep{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:12px 14px;border-radius:16px;border:2px solid transparent}
+.lstep time{font-family:var(--mono);font-weight:700;padding-top:1px}
+.lstep b{display:block;font-size:16.5px}
+.lstep span{color:var(--ink2);font-size:14.5px}
+.lstep.past{opacity:.5}
+.lstep.past b::before{content:"\2713  ";color:var(--ink2)}
+.lstep.cur{background:var(--card);border-color:var(--delft);box-shadow:0 0 0 4px var(--dsoft)}
+.lstep .dir{margin-top:10px}
+.lstep.end{background:var(--paper2)}
+.done-card{text-align:center;padding:30px 20px;background:var(--card);border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.done-card svg{width:150px;height:auto}
+.done-card h2{font-family:var(--serif);font-size:32px;font-weight:600}
+.done-card p{margin:0;color:var(--ink2);font-size:18px}
+
+/* modal and demo menu */
+.modal{position:fixed;inset:0;background:rgba(22,32,63,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.sheet{background:var(--card);width:100%;max-width:540px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:16px;animation:rise .25s ease}
+.sheet h3{font-family:var(--serif);font-size:24px;font-weight:600}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:24px}}
+.demo{position:fixed;top:calc(var(--hh) + 8px);right:12px;z-index:50;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - var(--hh) - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px -20px rgba(22,32,63,.5);padding:14px;font-size:14.5px}
+.dm-h{display:flex;justify-content:space-between;align-items:center}
+.icon{width:40px;height:40px;border:0;background:none;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.dm-l{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink3);margin:12px 0 6px}
+.dm-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid transparent;background:none;cursor:pointer;font-weight:550}
+.dm-opt[aria-pressed=true]{background:var(--paper2);border-color:var(--line);font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid var(--ink3)}
+.dot.safe{background:var(--safe);border-color:var(--safe)}.dot.marginal{background:var(--marg);border-color:var(--marg)}
+.dot.unsafe{background:var(--unsafe);border-color:var(--unsafe)}.dot.blocked{background:var(--blocked);border-color:var(--blocked)}
+.dot.delayed{background:var(--ink);border-color:var(--ink)}
+.dm-persona{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;margin-bottom:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper2);cursor:pointer}
+.dm-persona[aria-pressed=true]{border-color:var(--delft);background:var(--dsoft)}
+.dm-persona .ic{color:var(--delft);margin-top:2px}
+.dm-persona b{display:block;font-size:15px}.dm-persona small{color:var(--ink2);font-size:13px;line-height:1.3;display:block}
+.pchip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:12.5px;font-weight:650;color:var(--delft2);background:var(--dsoft);border-radius:999px;padding:3px 10px 3px 6px}
+.pchip .ic{width:15px;height:15px}
+@media(min-width:760px){.pchip{align-self:flex-end}}
+.dm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dm-j{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper2);cursor:pointer;font-size:13.5px;font-weight:600;padding:4px 8px;text-align:left}
+.dm-reset{margin-top:12px;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:none;cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+.fb-card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:22px 20px;margin-top:18px;display:grid;gap:18px}
+.fb-card h3{font-family:var(--serif);font-size:26px;font-weight:600}
+.fb-card .hint{margin-top:-12px}
+.fb-q{display:grid;gap:10px}
+.fb-l{display:flex;gap:10px;align-items:flex-start;font-weight:650;font-size:16px;line-height:1.35}
+.fb-l i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:13px;margin-top:-1px}
+.fb-l em{font-style:normal;font-weight:500;color:var(--ink3);font-size:14px}
+.fb-sub{font-size:14.5px;color:var(--ink2);font-weight:600;margin-top:4px}
+.fb-opts{display:flex;flex-wrap:wrap;gap:8px}
+.fb-opts button{flex:1 1 0;min-width:110px;min-height:52px;border-radius:13px;border:1.5px solid var(--line);background:var(--paper2);font-weight:650;font-size:15px;cursor:pointer;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.fb-opts button small{font-size:11.5px;font-weight:500;color:var(--ink2)}
+.fb-opts.scale button{min-width:0;font-size:18px}
+.fb-opts button[aria-pressed=true]{border-color:var(--delft);background:var(--dsoft);color:var(--delft2);box-shadow:inset 0 0 0 1px var(--delft)}
+.actions.static{position:static;background:none}
+@media(max-width:520px){.fb-opts:not(.scale) button{flex-basis:100%;min-height:48px}}
+.chip.sm{min-height:44px;font-size:14.5px;padding:0 14px}
+.fb-card textarea,.fb-card input[type=email]{width:100%;border-radius:14px;border:1.5px solid var(--line);background:var(--paper2);padding:12px 14px;font:500 16px var(--sans);color:var(--ink);resize:vertical;min-height:52px}
+.fb-card textarea:focus,.fb-card input[type=email]:focus{outline:none;border-color:var(--delft);box-shadow:0 0 0 4px var(--dsoft)}
+.fb-contact{font-size:15px}
+.fb-card .disc{margin:0}
+.fb-done{display:flex;gap:14px;align-items:flex-start}
+.fb-done .ic{width:34px;height:34px;padding:6px;border-radius:50%;background:var(--dsoft);color:var(--delft2)}
+.fb-done b{display:block;font-size:18px}.fb-done span{color:var(--ink2)}
+.dm-fb{display:flex;align-items:center;gap:6px}.dm-fb span{margin-right:auto;font-weight:650}
+.dm-j[disabled]{opacity:.5;cursor:not-allowed}
+.itip{margin-top:-6px}
+.lab-ic{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15.5px}
+.lab-ic .ic{width:20px;height:20px;color:var(--delft);flex:none}
+.itip summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:650;font-size:15px;color:var(--delft2);min-height:40px;list-style:none}
+.itip summary::-webkit-details-marker{display:none}
+.itip summary .ic{width:19px;height:19px}
+.itip div{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--ink2)}
+.plus .ic{width:16px;height:16px;vertical-align:-3px;color:var(--delft)}
+.checklist{margin-top:26px}
+.chk{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px;cursor:pointer}
+.chk i{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;margin-top:1px}
+.chk[aria-pressed=true] i{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chk i .ic{width:16px;height:16px}
+.chk b{display:block}.chk small{color:var(--ink2);font-size:14.5px;display:block}
+.alert.urgent{display:flex;gap:12px;align-items:flex-start;background:var(--unsafe-bg);border:2px solid var(--unsafe);border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:15.5px}
+.alert.urgent .ic{color:var(--unsafe)}
+.soft-note{font-size:14.5px;color:var(--ink2)}
+.act-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.act-f .btn .ic{width:18px;height:18px}
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.quick>span{font-size:14.5px;font-weight:650;color:var(--ink2);width:100%}
+.quick .btn .ic{width:18px;height:18px}
+.live-msg{margin-bottom:14px}
+.verdict .btn{margin-top:8px;align-self:flex-start}
+.swaps{display:grid;gap:8px;max-height:52vh;overflow:auto}
+.swap-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--paper2);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:60px}
+.swap-opt:hover:not([disabled]){border-color:var(--delft)}
+.swap-opt[disabled]{opacity:.5;cursor:not-allowed}
+.swap-opt b{display:block}.swap-opt small{color:var(--ink2);font-size:14px}
+.swap-opt em{font-style:normal;font-size:13.5px;font-weight:700;color:var(--delft2);white-space:nowrap}
+.tog{width:18px;height:18px;border-radius:5px;border:2px solid var(--ink3);display:grid;place-items:center;flex:none}
+.tog .ic{width:13px;height:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Progress"></aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="demo" id="demo" hidden role="dialog" aria-label="Demo controls"></div>
+<div class="modal" id="modal" hidden></div>
+
+<script>
+/* ---------- constants and data ---------- */
+const BASE_BOARD = 14*60+50;
+let BOARD = BASE_BOARD;
+/* flight events change the anchor: earlier departure always applies, a delay only if the user opts in (keeping 15 min reserve) */
+function syncBoard(){ BOARD = BASE_BOARD + (S.earlier?-20:0) + (S.delay&&S.useDelay?45:0); }
+const BT = () => fmt(BOARD);
+const GT = () => S.gateChange ? 'D3' : 'D7';
+const ORDER = ['welcome','flight','about','choose','prefs','results','live'];
+const NAMES = ['Welcome','Flight','About you','Your choice','Preferences','Your plan','Live'];
+const COUNTRIES = [['Germany',0],['Netherlands',0],['Portugal',0],['France',0],['United Kingdom',0],['United States',0],['Canada',0],['Brazil',0],['Japan',0],['Australia',0],['India',1],['China',1],['Nigeria',1],['South Africa',1]];
+const DEMONYM = {India:'Indian',China:'Chinese',Nigeria:'Nigerian','South Africa':'South African'};
+
+const SPACES = [
+  {id:'still',name:'Stillwater Work Pods',where:'Pier D, upper level',quiet:5,wifi:'120 Mbps',power:'Every desk',calls:'No calls',price:'Free',walk:6,tags:['quiet','power'],paid:false},
+  {id:'dock',name:'Dock D Workbench',where:'Coffee bar next to gate D4',quiet:2,wifi:'60 Mbps',power:'Counter outlets',calls:'Calls fine',price:'Free with a coffee',walk:3,tags:['power','calls','food'],paid:false},
+  {id:'polder',name:'Polder Lounge',where:'Lounge level above Pier D',quiet:4,wifi:'200 Mbps',power:'Every seat',calls:'Phone booths',price:'€45 day pass',walk:9,tags:['quiet','power','calls','rest','food'],paid:true},
+  {id:'tulip',name:'Tulip Rest Cabins',where:'Next to Lounge 3',quiet:5,wifi:'80 Mbps',power:'In each cabin',calls:'Private cabin',price:'€29 per hour',walk:12,tags:['quiet','rest','calls','power'],paid:true}
+];
+const KIDSPOTS = [
+  {name:'Little Pilots Play Deck',where:'Holland Boulevard, near Pier D',price:'Free',ages:'Ages 2 to 10',walk:6,tip:'Soft play and a plane cockpit to climb into. Benches for parents with outlets.'},
+  {name:'Family Room Pier D',where:'Next to gate D4',price:'Free',ages:'Babies and toddlers',walk:4,tip:'Quiet room with changing tables, a nursing corner and a bottle warmer.'}
+];
+const FOOD = [
+  {id:'pot',name:'Hollandse Pot',kind:'Dutch kitchen',price:'€16 to €22',wait:10,walk:5,tip:'The stamppot comes out fastest. Ask for a runway window table.'},
+  {id:'noodle',name:'Noord Noodle Bar',kind:'Ramen and rice bowls',price:'€14 to €19',wait:8,walk:7,tip:'Order at the kiosk by the entrance to skip the counter queue.'},
+  {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€6 to €11',wait:3,walk:2,tip:'Best flat white on Pier D. Grab and go if you are short on time.'}
+];
+const ACTS = [
+  {id:'cruise',order:0,kid:true,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['canals','architecture'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
+  {id:'haarlem',order:1,stepFree:true,kid:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','markets'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
+  {id:'jordaan',order:2,name:'Jordaan & Brouwersgracht stroll',short:'Brouwersgracht',tags:['canals','architecture','history'],walk:10,need:45,cost:'Free',tip:'Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.',q:'Brouwersgracht Amsterdam'},
+  {id:'ferry',order:0.5,pwdOnly:true,stepFree:true,kid:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['canals','architecture'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
+  {id:'nemo',order:0.7,kidsOnly:true,kid:true,stepFree:true,name:'NEMO Science Museum',short:'NEMO',tags:['architecture'],walk:12,need:75,cost:'About €17 per person',tip:'Five floors of hands-on science. The sloping rooftop square has a great view of the city.',q:'NEMO Science Museum Amsterdam'},
+  {id:'artis',order:4.5,kidsOnly:true,kid:true,stepFree:true,name:'Artis Zoo',short:'Artis',tags:['history'],walk:25,need:75,cost:'About €27 per person',tip:'Head straight to the butterfly pavilion and the aquarium, both close to the entrance.',q:'Artis Amsterdam'},
+  {id:'noorder',order:3,stepFree:true,kid:true,name:'Noordermarkt',short:'Noordermarkt',tags:['markets','food'],walk:5,need:25,cost:'Free to browse',tip:'Farmers market on Saturdays, flea market on Mondays, apple pie cafés every day.',q:'Noordermarkt Amsterdam'},
+  {id:'begijn',order:4,name:'Begijnhof courtyard',short:'Begijnhof',tags:['history','architecture'],walk:18,need:25,cost:'Free',tip:'A hidden, silent courtyard. Residents live here, so speak softly.',q:'Begijnhof Amsterdam'},
+  {id:'rijks',order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['art','history'],walk:30,need:75,cost:'About €25',tip:'Book a timed ticket online and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam'}
+];
+const KIDS_CHIP = ['kids','Kids: play area & family room','family'];
+const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
+const INTERESTS = [['food','Food','cup'],['canals','Canals','wave'],['art','Art','frame'],['history','History','column'],['markets','Markets','basket'],['architecture','Architecture','house']];
+const DEMOS = [['auto','Auto (from your inputs)'],['safe','SAFE'],['marginal','MARGINAL · peak-hour warning'],['unsafe','UNSAFE · train disruption'],['blocked','BLOCKED · non-Schengen arrival, no visa']];
+const FLAGS = [['delay','Flight delayed 60 min'],['gateChange','Gate change to D3'],['earlier','Departure 20 min earlier'],['arrNS','Arriving from outside Schengen']];
+const PERSONAS = {
+  stayer:{label:'Productive Stayer',icon:'laptop',desc:'Business traveler, stays airside, needs a quiet place to work.',set:{passport:'United States',visa:false,bags:'yes',carry:'trolley',travel:'alone',access:false,buffer:45,mode:'stay',stayChips:['quiet','power','calls','food']}},
+  explorer:{label:'Spontaneous Explorer',icon:'route',desc:'Unsure about leaving the airport, wants every step and a clear time to head back.',set:{passport:'Germany',visa:false,bags:'yes',carry:'trolley',travel:'alone',access:false,buffer:45,mode:'explore',interests:['food','canals'],budget:'budget'}}
+};
+const JUMPS = [['done','Gate reached + feedback'],['welcome','Welcome'],['flight','Flight'],['about','About you'],['choose','What do you want?'],['prefs:stay','Prefs · Stay'],['prefs:explore','Prefs · Explore'],['results:stay','Results · Stay'],['results:explore','Results · Explore'],['live:stay','Live · Stay'],['live:explore','Live · Explore']];
+
+/* ---------- icons ---------- */
+const IC = {
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  coin1:'<ellipse cx="12" cy="17" rx="6" ry="2.5"/><path d="M6 17v-2c0-1.4 2.7-2.5 6-2.5s6 1.1 6 2.5v2"/>',
+  coin2:'<ellipse cx="12" cy="17.5" rx="6" ry="2.3"/><path d="M6 17.5v-2.5M18 17.5v-2.5"/><ellipse cx="12" cy="12" rx="6" ry="2.3"/><path d="M6 12v3M18 12v3"/>',
+  coin3:'<ellipse cx="12" cy="6.5" rx="6" ry="2.3"/><path d="M6 6.5v3c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3v-3M6 9.5v4c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3v-4M6 13.5v4c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3v-4"/>',
+  bus:'<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2.5M16 18v2.5M9 6.5h6"/><circle cx="8.5" cy="14.5" r=".9"/><circle cx="15.5" cy="14.5" r=".9"/>',
+  car:'<path d="M4 16v-4l2-5h12l2 5v4zM4 16v2.5M20 16v2.5M4 12h16"/><circle cx="7.5" cy="14" r=".9"/><circle cx="16.5" cy="14" r=".9"/>',
+  swap:'<path d="M7 4L3.5 7.5 7 11M3.5 7.5H17M17 13l3.5 3.5L17 20M20.5 16.5H7"/>',
+  tag:'<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.4"/><path d="M10.5 13l2 2 3.5-3.5"/>',
+  bagout:'<rect x="6" y="8" width="12" height="12" rx="2.5"/><path d="M9.5 8V5.5h5V8M12 11v5M9.5 13.5L12 16l2.5-2.5"/>',
+  question:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 0c0 1.8-2.5 2-2.5 3.8M12 16.8h.01"/>',
+  backpack:'<path d="M7 9a5 5 0 0110 0v10a2 2 0 01-2 2H9a2 2 0 01-2-2z"/><path d="M10 4.5h4M9 14h6v4H9z"/>',
+  trolley:'<rect x="7" y="8" width="10" height="11" rx="2"/><path d="M12 8V3M10 3h4M9.5 19v2M14.5 19v2M10 11.5v4.5M14 11.5v4.5"/>',
+  suitcase:'<rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M8 7v13M16 7v13"/>',
+  person:'<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20.5a6.5 6.5 0 0113 0"/>',
+  people:'<circle cx="9" cy="7.5" r="3"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M3 20a6 6 0 0112 0M14.5 14.2A5 5 0 0121 19"/>',
+  family:'<circle cx="7.5" cy="6.5" r="2.6"/><circle cx="16.5" cy="6.5" r="2.6"/><circle cx="12" cy="13" r="1.9"/><path d="M3 20v-4a4.5 4.5 0 019 0M12 20v-4a4.5 4.5 0 019 0M9.5 20a2.5 2.5 0 015 0"/>',
+  access:'<circle cx="11" cy="4.5" r="1.8"/><path d="M11 7.5V13h5l2.5 5.5M11 10h4.5M8 10.5a5.5 5.5 0 107.5 7.5"/>',
+  passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/>',
+  shield:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  route:'<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 000-6H9a3 3 0 010-6h6.8"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>',
+  plane:'<path d="M12 2.8c.9 0 1.5.8 1.5 1.8v5.2l7.5 4.6v2l-7.5-2.3v4.4l2 1.6v1.6L12 20.8l-3.5.9v-1.6l2-1.6v-4.4L3 16.4v-2l7.5-4.6V4.6c0-1 .6-1.8 1.5-1.8z"/>',
+  wifi:'<path d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.3" r=".9"/>',
+  plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/>',
+  phone:'<path d="M5 3.5h4l1.5 5L8 10a11 11 0 006 6l1.5-2.5 5 1.5v4a2 2 0 01-2 2A17 17 0 013 5.5a2 2 0 012-2z"/>',
+  cup:'<path d="M4 9h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h1.5a2.5 2.5 0 010 5H17M8 3c0 1.5 1.5 1.5 1.5 3M12 3c0 1.5 1.5 1.5 1.5 3"/>',
+  bed:'<path d="M3 19V6M3 14h18v5M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+  euro:'<path d="M17 6.5A6.5 6.5 0 007 12a6.5 6.5 0 0010 5.5M4.5 10.5h8M4.5 13.5h8"/>',
+  quiet:'<path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/>',
+  walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 11.5l2.5-4 3 1 2 3.5M11.5 7.5L10 14"/>',
+  train:'<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 19l-1.5 2.5M15.5 19l1.5 2.5"/><circle cx="9" cy="13" r=".9"/><circle cx="15" cy="13" r=".9"/>',
+  pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4L5.3 5.3"/>',
+  refresh:'<path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  wave:'<path d="M3 9c2 0 2-2 4.5-2S9.5 9 12 9s2.5-2 4.5-2S19 9 21 9M3 15c2 0 2-2 4.5-2s2 2 4.5 2 2.5-2 4.5-2 2.5 2 4.5 2"/>',
+  frame:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+  column:'<path d="M4 20h16M5 8h14M12 3l8 5H4zM7 8v12M12 8v12M17 8v12"/>',
+  basket:'<path d="M4 10h16l-1.8 9H5.8zM8 10l3-6M16 10l-3-6M9 14v2M12 14v2M15 14v2"/>',
+  house:'<path d="M6 21V9l3-3V3h6v3l3 3v12zM10 21v-5h4v5M10 11h4"/>',
+  laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 18h18"/>'
+};
+const ic = (n,c='') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const fmt = m => { m = ((Math.round(m)%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); };
+const dur = m => { m = Math.max(0,Math.round(m)); const h = Math.floor(m/60), r = m%60; return h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`; };
+const toMin = s => { const p = String(s||'08:35').split(':').map(Number); return (isNaN(p[0])?8:p[0])*60+(isNaN(p[1])?35:p[1]); };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const gq = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const gd = (o,d,mode) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=${mode}`;
+const mapA = (url,label='Open in Google Maps') => `<a class="maplink" href="${url}" target="_blank" rel="noopener">${ic('pin')}${label}</a>`;
+const needsVisa = c => (COUNTRIES.find(x=>x[0]===c)||[0,0])[1]===1;
+const boardTile = t => `<span class="board" aria-label="${t}"><span>${t[0]}</span><span>${t[1]}</span><i>:</i><span>${t[3]}</span><span>${t[4]}</span></span>`;
+const dots = n => `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+
+/* ---------- state ---------- */
+function defaults(){ return {
+  screen:'welcome', flightNo:'KL 0691', landing:'08:35', ticket:'idle',
+  passport:'Germany', visa:false, bags:'yes', bagsFromTicket:false, arrNS:false, carry:'trolley', travel:'alone', access:false, buffer:45,
+  mode:null, stayChips:['quiet','power','food'], interests:['food','canals'], budget:'mid', transport:'train',
+  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, tlOpen:false, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
+};}
+let S = defaults();
+
+/* ---------- time model ---------- */
+function pickActs(budget){
+  const sc0 = a => a.tags.filter(t=>S.interests.includes(t)).length;
+  const kidB = a => (S.travel==='kids' && a.kidsOnly) ? 1 : 0;
+  const sc = a => sc0(a)+kidB(a);
+  const ranked = ACTS.filter(allowedAct).sort((a,b)=>sc(b)-sc(a)||a.order-b.order);
+  const out = []; let used = 0;
+  for (const a of ranked){
+    if (out.length>=3) break;
+    if (sc(a)===0 && out.length>=2) break;
+    if (used+a.walk+a.need<=budget){ out.push(a); used += a.walk+a.need; }
+  }
+  // user swaps: original id -> replacement id
+  const res = out.map(a=>{ const r = S.swaps[a.id] && ACTS.find(x=>x.id===S.swaps[a.id]); return r || a; });
+  return res.filter((a,i)=>res.findIndex(x=>x.id===a.id)===i).sort((a,b)=>a.order-b.order);
+}
+function allowedAct(a){
+  if (S.access && !a.stepFree) return false;
+  if (S.travel==='kids' && !a.kid) return false;
+  if (a.pwdOnly && !S.access) return false;
+  if (a.kidsOnly && S.travel!=='kids') return false;
+  return true;
+}
+
+function plan(){
+  syncBoard();
+  const land = toMin(S.landing);
+  const kids = S.travel==='kids', pwd = S.access, nb = S.bags!=='yes', locker = S.carry!=='small' || nb;
+  const build = (peak,useAdj) => {
+    const A = k => useAdj ? (S.adj[k]||0) : 0;
+    const d = {
+      passOut: Math.max(0,(S.arrNS?40:20)+(kids?10:0)+(pwd?15:0)+(nb?30:0)+A('passOut')),
+      locker: locker ? Math.max(0,15+A('locker')) : 0,
+      trainOut: Math.max(10,25+(pwd?5:0)+A('trainOut')),
+      walkBack: Math.max(0,13+A('walkBack')),
+      trainBack: Math.max(5,15+A('trainBack')),
+      bag: locker ? Math.max(0,5+A('bag')) : 0,
+      security: Math.max(5,20+(kids?10:0)+(pwd?10:0)+(nb?30:0)+(peak?20:0)+A('security')),
+      passBack: Math.max(5,15+A('passBack')),
+      walkGate: Math.max(0,15+(pwd?10:0)+A('walkGate'))
+    };
+    const gateAt = BOARD - S.buffer;
+    // back at Schiphol by = boarding - buffer - walk - passport - security - bag pickup
+    const backBy = gateAt - d.walkGate - d.passBack - d.security - d.bag;
+    // latest train arriving at least 2 min before that; trains leave Centraal at :03, :13, :23 ...
+    const depLimit = backBy - 2 - d.trainBack;
+    const dep = depLimit - ((((depLimit-3)%10)+10)%10);
+    const arr = dep + d.trainBack, leaveBy = dep - d.walkBack;
+    const exitAt = land + d.passOut, lockerEnd = exitAt + d.locker, cityAt = lockerEnd + d.trainOut;
+    return {d,land,gateAt,backBy,dep,arr,leaveBy,exitAt,lockerEnd,cityAt,city:leaveBy-cityAt,peak};
+  };
+  const visaBlock = needsVisa(S.passport) && !S.visa;
+  let v0, peak = false, why = '';
+  const dm = S.demo;
+  if (dm==='blocked' || (dm==='auto' && S.arrNS && visaBlock)) v0 = 'BLOCKED';
+  else if (dm==='unsafe'){ v0 = 'UNSAFE'; why = 'train'; }
+  else if (dm==='marginal'){ v0 = 'MARGINAL'; peak = true; }
+  else if (dm==='safe') v0 = 'SAFE';
+  else {
+    const b = build(false,false);
+    if (b.city>=120) v0 = 'SAFE';
+    else if (b.city>=75){ peak = true; v0 = build(true,false).city>=75 ? 'MARGINAL' : 'UNSAFE'; if (v0==='UNSAFE') why='time'; }
+    else { v0 = 'UNSAFE'; why = 'time'; }
+  }
+  const base = build(peak,false), p = build(peak,true);
+  // activities are chosen from the suggested plan so they stay put while the user adjusts
+  let t = p.cityAt;
+  const acts = pickActs(base.city).map(a=>{
+    const walk = Math.max(0,a.walk+(S.adj['walk_'+a.id]||0)), need = Math.max(5,a.need+(S.adj['act_'+a.id]||0));
+    const r = {...a,walk,need,walkAt:t,at:t+walk,end:t+walk+need}; t = r.end; return r;
+  });
+  const over = t - p.leaveBy;
+  const verdict = (v0==='SAFE' && over>0) ? 'MARGINAL' : v0;
+  return {...p,v0,verdict,why,over,acts,actEnd:t,baseCity:base.city,locker,bigLocker:S.carry==='large'||nb,nb};
+}
+
+function pickSpaces(){
+  const ok = SPACES.filter(s=>!s.paid || S.stayChips.includes('paid'));
+  const sc = s => s.tags.filter(t=>S.stayChips.includes(t)).length;
+  return ok.sort((a,b)=>sc(b)-sc(a)||a.walk-b.walk).slice(0,3);
+}
+const extraWalk = () => S.access ? 10 : 0;
+// with assistance, the meeting point (not the gate) becomes the deadline: staff need about 40 min to bring you to the gate
+const assistMeet = () => BOARD - S.buffer - 40;
+const leaveFor = walk => S.access ? assistMeet() - walk - 5 : BOARD - S.buffer - walk - 5;
+const spaceLeave = s => leaveFor(s.walk);
+const orderBy = f => leaveFor(f.walk) - f.wait - 20;
+function assistNote(){ return `<div class="info">${ic('info')}<div><b>Free assistance:</b> KLM arranges free help through the airport, from wheelchair to escort. Request it when you book, ideally at least 48 h before your flight.</div></div>`; }
+
+/* ---------- shared pieces ---------- */
+function head(t,s){ return `<h2 class="title">${t}</h2>${s?`<p class="sub">${s}</p>`:'<div style="height:16px"></div>'}`; }
+function nav(){
+  const i = ORDER.indexOf(S.screen);
+  return `<div class="nav"><button class="back ${i===0?'hide':''}" data-act="back" aria-label="Back">${ic('back')}Back</button>
+  <div class="prog" aria-label="Step ${i+1} of 7"><div class="bar"><i style="width:${((i+1)/7*100).toFixed(1)}%"></i></div><span>Step ${i+1} of 7 · ${NAMES[i]}</span>${S.persona?`<span class="pchip">${ic(PERSONAS[S.persona].icon)}Demo flow: ${PERSONAS[S.persona].label}</span>`:''}</div></div>`;
+}
+function cta(label,act,v,disabled){ return `<div class="actions"><button class="btn primary" data-act="${act}" ${v?`data-v="${v}"`:''} ${disabled?'disabled':''}>${label}</button></div>`; }
+function seg(label,k,opts,hint){
+  const cur = String(S[k]);
+  const LIC = {bags:'tag',carry:'suitcase',travel:'people',access:'access',budget:'euro',transport:'route'};
+  return `<div class="field"><span class="lab lab-ic" id="l_${k}">${LIC[k]?ic(LIC[k]):''}${label}</span><div class="seg ${opts.length===4?'four':''}" role="group" aria-labelledby="l_${k}">${opts.map(([v,t,i,sub])=>`<button type="button" class="${i?'withic':''}" data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}">${i?ic(i):''}<span class="st-t">${t}</span>${sub?`<span class="st-s">${sub}</span>`:''}</button>`).join('')}</div>${hint||''}</div>`;
+}
+function chips(k,list){
+  return `<div class="chips" role="group">${list.map(([v,t,i])=>`<button type="button" class="chip" data-act="chip" data-k="${k}" data-v="${v}" aria-pressed="${S[k].includes(v)}">${ic(i)}${t}</button>`).join('')}</div>`;
+}
+function infoTip(label,body){ return `<details class="itip"><summary>${ic('info')}<span>${label}</span></summary><div>${body}</div></details>`; }
+function etaText(){
+  if (S.passport==='United States') return ['No eTA needed','US citizens can fly to Canada without an eTA. Bring your passport.'];
+  if (S.passport==='Canada') return ['Canadian passport','Travel with your valid Canadian passport.'];
+  if (needsVisa(S.passport)) return ['Canadian visa ready?','Your passport usually needs a Canadian visitor visa (or an eTA if you are eligible). Check before you fly.'];
+  return ['eTA for Canada approved?','Most visa-exempt travelers need an eTA before boarding a flight to Canada. It is quick to get online.'];
+}
+function checklist(){
+  const [t,b] = etaText();
+  const items = [['eta',t,b,'https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts.html'],['bp','Boarding pass on your phone','KL 0691 to Toronto, gate '+GT()+'. You need it at security and passport control.',''],['pp','Passport with you','You pass passport control on the way back to the non-Schengen gates.','']];
+  return `<section class="checklist"><h3 class="sec">Before you go</h3>${items.map(([k,t,b,u])=>`<button class="chk" data-act="check" data-v="${k}" aria-pressed="${!!S.checks[k]}"><i>${S.checks[k]?ic('check'):''}</i><span><b>${t}</b><small>${b}${u?` <a href="${u}" target="_blank" rel="noopener">Official info</a>`:''}</small></span></button>`).join('')}</section>`;
+}
+function alerts(){
+  let h='';
+  if (S.earlier) h += `<div class="alert urgent" role="alert">${ic('bell')}<div><b>KL 0691 now leaves 20 min earlier.</b> Boarding moved to ${BT()}. Every time in your plan is updated.</div></div>`;
+  if (S.gateChange) h += `<div class="info">${ic('bell')}<div><b>Gate change: KL 0691 now leaves from D3.</b> Still Pier D, walking time is about the same.</div></div>`;
+  return h;
+}
+function bufFeedback(){
+  return `<p class="fb">Boarding <b>${BT()}</b> · you'll be at gate ${GT()} <b>${S.buffer} min early</b>.</p>${S.buffer<30?`<p class="warn">${ic('info')}<span>Under 30 min is tight. The gate can close before you arrive.</span></p>`:''}`;
+}
+function delayInfo(){
+  if (!S.delay) return '';
+  return S.useDelay
+    ? `<div class="info">${ic('info')}<div><b>Using 45 of the 60 delay minutes.</b> You now plan with boarding at ${BT()}. We keep 15 min as reserve and alert you if the delay shrinks.<br><button class="link" data-act="useDelay" data-v="0">Undo, plan with 14:50</button></div></div>`
+    : `<div class="info">${ic('info')}<div><b>KL 0691 is delayed 60 min.</b> We still plan with the original boarding time, 14:50, because delays can shrink.<br><button class="btn small primary" data-act="useDelay" data-v="1">Use 45 extra min</button> <span class="soft-note">We keep 15 min as reserve.</span></div></div>`;
+}
+function flightCard(live){
+  const del = S.delay;
+  const status = S.earlier ? 'Departs 20 min earlier' : S.gateChange&&!del ? 'Gate changed' : del ? 'Delayed 60 min' : 'On time';
+  return `<article class="ticket" aria-label="Flight status">
+    <div class="t-top"><div><span class="t-label">Connecting flight</span><b class="t-fn">KL 0691</b></div><span class="t-status ${del||S.earlier||S.gateChange?'del':''}">${status}</span></div>
+    <div class="t-route"><div><b>AMS</b><span>Amsterdam</span></div><div class="t-line">${ic('plane')}</div><div><b>YYZ</b><span>Toronto</span></div></div>
+    <div class="t-perf"></div>
+    <dl class="t-grid">
+      <div class="anchor"><dt>Boarding</dt><dd>${boardTile(BT())}</dd></div>
+      <div><dt>Departs</dt><dd>${S.earlier?'<s>15:20</s> 15:00':del?'<s>15:20</s> 16:20':'15:20'}</dd></div>
+      <div><dt>Gate</dt><dd>${GT()} · Pier D</dd></div>
+      <div><dt>Area</dt><dd>Non-Schengen</dd></div>
+    </dl>
+    ${del?`<p class="t-note">New boarding 15:50. ${S.useDelay?`You plan with ${BT()}, keeping 15 min reserve.`:'GateAway keeps planning with 14:50.'}</p>`:''}
+    <p class="t-note">Arriving: KL 1692 from ${S.arrNS?'outside Schengen (demo)':'Lisbon, inside Schengen'} · lands ${esc(S.landing)}</p>
+    <div class="t-foot"><span>Last checked ${S.lastChecked}</span>${live?`<button class="link" data-act="refresh" ${S.refreshing?'disabled':''}>${S.refreshing?'<span class="spin sm"></span> Checking':ic('refresh')+' Refresh flight status'}</button>`:''}</div>
+  </article>`;
+}
+function verdictBanner(P){
+  const v = P.verdict, cls = {SAFE:'safe',MARGINAL:'marg',UNSAFE:'unsafe',BLOCKED:'blocked'}[v];
+  let main, sub = '', why = '';
+  if (v==='BLOCKED'){ main = "You can't leave the airport"; why = blockedReason(); }
+  else if (v==='UNSAFE'){ main = 'Stay airside today'; why = P.why==='train' ? 'Trains between Schiphol and Centraal are disrupted, so a safe return is not guaranteed.' : `Only ${dur(Math.max(0,P.baseCity))} in the city after the airport steps. Too little to go and come back safely.`; }
+  else {
+    main = `Be back at Schiphol by ${fmt(P.backBy)}`;
+    sub = `${fmt(P.dep)} train from Centraal · leave your last stop by ${fmt(P.leaveBy)} · ${dur(P.city)} in the city`;
+    const r = [];
+    if (P.peak) r.push('Peak hour at security adds 20 min.');
+    if (P.over>0) r.push(`Your stops run ${P.over} min past ${fmt(P.leaveBy)}.`);
+    why = r.join(' ');
+  }
+  return `<section class="verdict ${cls}" aria-live="polite"><span class="v-tag">${v}</span><div class="v-main"><b>${main}</b>${sub?`<span class="v-sub">${sub}</span>`:''}${why?`<span class="v-why">${why}</span>`:''}<span class="v-anchor">Boarding <b>${BT()}</b> at gate ${GT()} · you'll be there ${S.buffer} min early · <button class="link" data-act="buf">change</button></span></div></section>`;
+}
+function blockedReason(){
+  const own = needsVisa(S.passport);
+  return `${own?DEMONYM[S.passport]:'Indian'} passports need a Schengen visa to pass passport control${own?'':' (demo example)'}.`;
+}
+
+/* ---------- illustrations ---------- */
+function heroArt(){
+  const houses = [
+    {x:24,w:66,d:'M24 318V205h8v-12h8v-12h8v-12h18v12h8v12h8v12h8v113z',top:215},
+    {x:90,w:60,d:'M90 318V190c0-18 14-20 17-31 2-12 7-18 13-18s11 6 13 18c3 11 17 13 17 31v128z',top:198},
+    {x:150,w:58,d:'M150 318V178h10c0-12 6-15 9-20v-30h20v30c3 5 9 8 9 20h10v140z',top:186},
+    {x:208,w:62,d:'M208 318V210l31-44 31 44v108z',top:218},
+    {x:270,w:58,d:'M270 318V196h8v-10h8v-10h26v10h8v10h8v122z',top:206}
+  ];
+  let win = '';
+  houses.forEach(h=>{
+    const cols = 2, cw = 11, gap = (h.w - cols*cw)/3;
+    for (let y=h.top; y<286; y+=26) for (let c=0;c<cols;c++) win += `<rect x="${(h.x+gap+c*(cw+gap)).toFixed(1)}" y="${y}" width="${cw}" height="15" rx="5.5" fill="#2B4AB5" opacity=".85"/>`;
+    win += `<rect x="${h.x+h.w/2-7}" y="296" width="14" height="22" rx="7" fill="#16203F"/>`;
+  });
+  return `<svg viewBox="0 0 440 400" role="img" aria-label="Amsterdam canal houses with a dotted flight path to gate D7">
+    <circle cx="318" cy="92" r="62" fill="#E6EBF8"/>
+    <path d="M30 150C120 40 290 30 392 128" fill="none" stroke="#2B4AB5" stroke-width="2.6" stroke-dasharray="0.5 10" stroke-linecap="round"/>
+    <circle cx="30" cy="150" r="6" fill="#16203F"/>
+    <g transform="translate(380 112) rotate(132) scale(1.5)" fill="#16203F"><path d="${IC.plane.match(/d="([^"]+)"/)[1]}" transform="translate(-12 -12)"/></g>
+    ${houses.map(h=>`<path d="${h.d}" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('')}
+    ${win}
+    <line x1="388" y1="318" x2="388" y2="250" stroke="#16203F" stroke-width="3"/>
+    <rect x="346" y="206" width="84" height="50" rx="8" fill="#16203F"/>
+    <text x="388" y="229" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="700" fill="#FBF6E8">D7</text>
+    <text x="388" y="248" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#FBF6E8" opacity=".85">14:50</text>
+    <rect x="0" y="318" width="440" height="82" fill="#E6EBF8"/>
+    <path d="M10 342c14 0 14-6 28-6s14 6 28 6 14-6 28-6 14 6 28 6 14-6 28-6 14 6 28 6M180 364c14 0 14-6 28-6s14 6 28 6 14-6 28-6 14 6 28 6 14-6 28-6 14 6 28 6M40 384c14 0 14-5 28-5s14 5 28 5 14-5 28-5 14 5 28 5" fill="none" stroke="#2B4AB5" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <line x1="0" y1="318" x2="440" y2="318" stroke="#16203F" stroke-width="2.2"/>
+  </svg>`;
+}
+const stayArt = `<svg viewBox="0 0 120 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="56" height="36" rx="4"/><path d="M4 56h80l-6 8H10z"/><path d="M30 28h24M30 20h16"/><path d="M92 38h20v14a8 8 0 01-8 8h-4a8 8 0 01-8-8z"/><path d="M112 42h3a4 4 0 010 8h-3"/><path d="M98 24c0 4 4 4 4 8M106 24c0 4 4 4 4 8"/></svg>`;
+const exploreArt = `<svg viewBox="0 0 130 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 60V30h6v-7h6v-7h12v7h6v7h6v30"/><path d="M42 60V26c0-8 8-9 9-14 1-5 3-8 6-8s5 3 6 8c1 5 9 6 9 14v34"/><path d="M72 60V32l15-20 15 20v28"/><path d="M14 40h6M28 40h6M14 50h6M28 50h6M52 34h10M52 46h10M82 40h10M82 50h10"/><path d="M2 64h126"/><path d="M108 22c6-10 14-12 20-10" stroke-dasharray="1 6"/></svg>`;
+const doneArt = `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="56" r="46" fill="#E4F2E9"/><path d="M58 57l15 15 30-32" fill="none" stroke="#1D8654" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 110h120" stroke="#16203F" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+
+/* ---------- screens ---------- */
+function vWelcome(){
+  return `<section class="hero">
+    <div>
+      <p class="eyebrow">Layovers at Amsterdam Schiphol</p>
+      <h1>Your layover,<br><em>planned to the minute.</em></h1>
+      <p class="lede">Tell us your connection. We plan the hours in between and tell you exactly when to head back.</p>
+      <ul class="benefits">
+        <li><span class="bi">${ic('clock')}</span><div><b>Boarding time is the anchor</b><span>Every plan counts back from it.</span></div></li>
+        <li><span class="bi">${ic('route')}</span><div><b>Every step timed and mapped</b><span>Passport control, lockers, train, gate.</span></div></li>
+        <li><span class="bi">${ic('bell')}</span><div><b>A countdown that tells you when to go</b><span>Calm until it is time, clear when it is.</span></div></li>
+      </ul>
+      <button class="btn primary xl" data-act="go" data-v="flight">Plan my layover</button>
+    </div>
+    <div class="hero-art">${heroArt()}</div>
+  </section>`;
+}
+
+function vFlight(){
+  const t = S.ticket;
+  const up = t==='done'
+    ? `<div class="up-ok">${ic('check')}<div><b>Ticket read</b><span>KL 1692 Lisbon to Amsterdam, lands 08:35 · connecting KL 0691 to Toronto · one booking, so your bags go through to YYZ</span></div></div>`
+    : `<button class="btn secondary" data-act="upload" ${t==='reading'?'disabled':''}>${t==='reading'?'<span class="spin"></span> Reading your ticket':ic('upload')+' Upload PDF ticket'}</button><p class="hint">Demo: reading the ticket is simulated.</p>`;
+  return `${head('Your flights','Upload your ticket or check the details below.')}
+  <div class="upload ${t}">${up}</div>
+  <div class="grid2">
+    <label class="field"><span>Connecting flight</span><input data-bind="flightNo" value="${esc(S.flightNo)}" autocomplete="off" spellcheck="false"></label>
+    <label class="field"><span>Your arriving flight lands at</span><input type="time" data-bind="landing" value="${esc(S.landing)}"></label>
+  </div>
+  ${flightCard(false)}
+  ${cta('Continue','go','about')}`;
+}
+
+function vAbout(){
+  const vn = needsVisa(S.passport);
+  return `${head('About you','A few details change how long the airport takes.')}
+  <div class="form">
+    <label class="field"><span class="lab-ic">${ic('passport')}Passport</span><select data-bind="passport">${COUNTRIES.map(([c])=>`<option ${c===S.passport?'selected':''}>${c}</option>`).join('')}</select></label>
+    ${S.arrNS&&vn?`<label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
+    ${infoTip('Why do we ask?','You land outside the Schengen area. To leave Schiphol and go into Amsterdam, your passport needs a Schengen visa (a residence permit of a Schengen country also works). Without one you stay airside, and your Stay plan works fine.')}
+    ${!S.visa?`<p class="note">${DEMONYM[S.passport]} passports need a Schengen visa to leave the airport. You can still plan a stay airside.</p>`:''}`:''}
+    ${seg('Will your checked bags go through to Toronto?','bags',[['yes','Yes','tag','Through to YYZ'],['no','No','bagout','Collect at AMS'],['unsure','Not sure','question','We plan safe']],
+      (S.bagsFromTicket&&S.bags==='yes'?`<p class="plus">${ic('check')} Read from your ticket: one booking, bags go through to YYZ.</p>`:'')
+      +(S.bags==='unsure'?`<p class="plus">We plan as if you collect them: +30 min and a large locker. Better safe than rushed.</p>`:'')
+      +(S.bags==='no'?`<p class="plus">+30 min to collect and re-check your bags, plus a large locker in town.</p>`:'')
+      +infoTip('How do I know?','Look at the bag tag receipt you got at check-in, often stuck to your boarding pass. If it shows <b>YYZ</b>, your bags go straight to Toronto. If it shows <b>AMS</b>, you collect them here. One booking for both flights usually means they go through.'))}
+    ${seg('Carry-on','carry',[['small','Small bag','backpack','No locker'],['trolley','Cabin trolley','trolley','Medium locker'],['large','Large bag','suitcase','Large locker']], S.carry==='small'?`<p class="plus">No locker needed. Saves 20 min.</p>`:'')}
+    ${seg('Travelling','travel',[['alone','Alone','person'],['colleague','With a colleague','people'],['kids','With kids','family']], S.travel==='kids'?`<p class="plus">+10 min at passport control and security.</p>`:'')}
+    ${seg('Do you or anyone with you need step-free routes or assistance?','access',[['false','No','walk'],['true','Yes','access','Step-free + help']], S.access?`<p class="plus">We add time: +15 min on the way out, +10 min security, +10 min to the gate, +5 min to the station. City stops are step-free only.</p>${assistNote()}`:'')}
+    <div class="field slider">
+      <label for="buf1" class="lab-ic">${ic('clock')}<span>Be at my gate at least <b data-bufval>${S.buffer}</b> min before boarding</span></label>
+      <input id="buf1" type="range" min="15" max="120" step="5" value="${S.buffer}" data-bind="buffer">
+      <div class="scale"><span>15</span><span>120 min</span></div>
+      <div id="bufFb">${bufFeedback()}</div>
+    </div>
+  </div>
+  ${cta('Continue','go','choose')}`;
+}
+
+function vChoose(){
+  const P = plan(), recExplore = P.v0==='SAFE';
+  let reason;
+  if (recExplore) reason = `${dur(P.city)} in the city, back at Schiphol by ${fmt(P.backBy)}.`;
+  else if (P.v0==='MARGINAL') reason = `The city is possible but tight (${dur(P.city)}, peak-hour security). Staying is calmer.`;
+  else if (P.v0==='BLOCKED') reason = 'Your passport needs a Schengen visa to leave the airport.';
+  else reason = P.why==='train' ? 'Trains to the city are disrupted today.' : 'Not enough time to go into the city and back safely.';
+  const card = (m,title,desc,art) => `<button type="button" class="choice" data-act="pick" data-v="${m}" aria-pressed="${S.mode===m}">
+      ${(m==='explore')===recExplore?`<span class="badge">We recommend</span>`:''}
+      <span class="art">${art}</span><h3>${title}</h3><p>${desc}</p>
+      ${(m==='explore')===recExplore?`<p class="rec">${reason}</p>`:''}
+      <span class="sel"><i>${S.mode===m?ic('check'):''}</i>${S.mode===m?'Selected':'Select'}</span></button>`;
+  return `${head('What do you want to do?','Pick one. You can switch later.')}
+  <div class="choices">
+    ${card('stay','Stay: work, eat, rest',`Quiet spots with Wi-Fi and power, good food, all close to gate ${GT()}.`,stayArt)}
+    ${card('explore','Explore Amsterdam','Lockers, train, canals and a clear time to head back.',exploreArt)}
+  </div>
+  ${cta('Continue','go','prefs',!S.mode)}`;
+}
+
+function vPrefs(){
+  if (S.mode==='stay') return `${head('What do you need?',`We match places near gate ${GT()} to your choices.`)}
+    <div class="form"><div class="field"><span class="lab">Select all that matter</span>${chips('stayChips',S.travel==='kids'?[KIDS_CHIP,...STAY_CHIPS]:STAY_CHIPS)}</div></div>
+    ${cta('Show my plan','go','results')}`;
+  const note = (S.transport!=='train'?'We still plan with the train: ':'')+'it is the fastest and most predictable option (15 min, every 10 min, no traffic).';
+  return `${head('What do you like?','We pick stops that fit your time and taste.')}
+  <div class="form">
+    <div class="field"><span class="lab">Interests</span>${chips('interests',INTERESTS)}</div>
+    ${seg('How much do you want to spend in town?','budget',[['budget','Low','coin1','up to €30'],['mid','Medium','coin2','€30 to €50'],['premium','High','coin3','€50 and up']],`<p class="plus">For food and activities per person, train not included.</p>`)}
+    ${seg('Getting into town','transport',[['train','Train','train','15 min'],['bus','Bus','bus','about 30 min'],['taxi','Taxi','car','20 to 40 min']],`<p class="plus">${ic('train')} ${note.charAt(0).toUpperCase()+note.slice(1)}</p>`)}
+  </div>
+  ${cta('Show my plan','go','results')}`;
+}
+
+function vResults(){ return S.mode==='stay' ? vStay() : vExplore(); }
+
+function vStay(){
+  const P = plan(), spaces = pickSpaces();
+  if (!spaces.find(s=>s.id===S.space)) S.space = spaces[0].id;
+  const labels = STAY_CHIPS.filter(c=>S.stayChips.includes(c[0])).map(c=>c[1].toLowerCase()).join(', ');
+  const spaceCard = s => `<article class="pcard" data-act="selSpace" data-v="${s.id}" role="button" tabindex="0" aria-pressed="${S.space===s.id}">
+    <header><div><h4>${s.name}</h4><span class="where">${s.where}</span></div><span class="price">${s.price}</span></header>
+    <ul class="facts">
+      <li>${ic('quiet')}<span>Quiet</span><b>${dots(s.quiet)}</b></li>
+      <li>${ic('wifi')}<span>Wi-Fi</span><b>${s.wifi}</b></li>
+      <li>${ic('plug')}<span>Power</span><b>${s.power}</b></li>
+      <li>${ic('phone')}<span>Calls</span><b>${s.calls}</b></li>
+      <li>${ic('walk')}<span>${S.access?'To meeting point':`To gate ${GT()}`}</span><b>${s.walk} min walk</b></li>
+    </ul>
+    <div class="leave"><span>Leave this spot by</span><b>${fmt(spaceLeave(s))}</b></div>
+    ${mapA(gq('Schiphol Airport '+s.name))}
+  </article>`;
+  const foodCard = f => `<article class="pcard" data-act="selFood" data-v="${f.id}" role="button" tabindex="0" aria-pressed="${S.food===f.id}">
+    <header><div><h4>${f.name}</h4><span class="where">${f.kind}</span></div><span class="price">${f.price}</span></header>
+    <ul class="facts">
+      <li>${ic('clock')}<span>Wait</span><b>${f.wait} min</b></li>
+      <li>${ic('walk')}<span>${S.access?'To meeting point':`To gate ${GT()}`}</span><b>${f.walk} min walk</b></li>
+    </ul>
+    <p class="tip"><b>Tip</b>${f.tip}</p>
+    <div class="leave"><span>Order by</span><b>${fmt(orderBy(f))}</b></div>
+    ${mapA(gq('Schiphol Airport '+f.name))}
+  </article>`;
+  return `${head('Your stay plan','Work, eat and walk to the gate on time.')}
+  ${alerts()}
+  <section class="verdict safe"><span class="v-tag">SAFE</span><div class="v-main"><b>Boarding ${BT()} at gate ${GT()}</b><span class="v-anchor">You'll be there ${S.buffer} min early · <button class="link" data-act="buf">change</button></span></div></section>
+  ${delayInfo()}
+  ${S.access?`<h3 class="sec">Assistance</h3><article class="pcard assist"><header><div><h4>Assistance meeting point</h4><span class="where">Pier D, at the assistance call point next to passport control D</span></div><span class="price">Free</span></header>
+    <p class="tip">Press the call button or tell staff your flight. They take you through passport control and to gate ${GT()}.</p>
+    <div class="leave"><span>Be at the meeting point by</span><b>${fmt(assistMeet())}</b></div>${mapA(gq('Schiphol Airport assistance Pier D'))}</article>${assistNote()}`:''}
+  ${S.travel==='kids'&&S.stayChips.includes('kids')?`<h3 class="sec">For the kids</h3><div class="cards">${KIDSPOTS.map(k=>`<article class="pcard"><header><div><h4>${k.name}</h4><span class="where">${k.where}</span></div><span class="price">${k.price}</span></header>
+    <ul class="facts"><li>${ic('check')}<span>Good for</span><b>${k.ages}</b></li><li>${ic('walk')}<span>${S.access?'To meeting point':`To gate ${GT()}`}</span><b>${k.walk} min walk</b></li></ul>
+    <p class="tip"><b>Tip</b>${k.tip}</p><div class="leave"><span>Leave this spot by</span><b>${fmt(leaveFor(k.walk))}</b></div>${mapA(gq('Schiphol Airport '+k.name))}</article>`).join('')}</div>`:''}
+  <h3 class="sec">${S.travel==='kids'&&S.stayChips.includes('kids')?'Places to work or rest':'Places to work'} <small>${labels?'Matched to: '+labels:'Closest first'}</small></h3>
+  <div class="cards">${spaces.map(spaceCard).join('')}</div>
+  <h3 class="sec">Food <small>Order times include 20 min to eat</small></h3>
+  <div class="cards">${FOOD.map(foodCard).join('')}</div>
+  ${checklist()}
+  ${P.v0==='SAFE'?`<div class="aside">${ic('route')}<div><b>You'd also have had time to explore the city.</b><span>${dur(P.city)} in Amsterdam, back at Schiphol by ${fmt(P.backBy)}.</span><br><button class="link" data-act="cityPlan">See the city plan</button></div></div>`:''}
+  ${cta('Start my layover','startLive')}`;
+}
+
+function vExplore(){
+  const P = plan(), d = P.d;
+  let h = head('Your city plan',`Every step counts back from boarding at ${BT()}.`) + alerts() + verdictBanner(P) + delayInfo();
+  if (P.v0==='UNSAFE' || P.v0==='BLOCKED') return h + cta('Show my Stay plan','stayPlan');
+  if (S.access) h += `<div class="info">${ic('info')}<div><b>Planned step-free.</b> Extra time is built into every airport step, and all city stops have no steps. KLM's free assistance can meet you at arrival and again at Schiphol Plaza on your way back: request it ideally 48 h before your flight.</div></div>`;
+  const big = P.bigLocker, last = P.acts[P.acts.length-1];
+  const extras = [S.travel==='kids'?'+10 min with kids':'', S.access?'+15 min extra time included':'', P.nb?'+30 min to collect your checked bags':''].filter(Boolean).join(', ');
+  let prev = 'Amsterdam Centraal';
+  const actCard = a => { const o = prev; prev = a.q; const cost = typeof a.cost==='string'?a.cost:a.cost[S.budget];
+    return `<article class="act"><div class="act-h"><h5>${a.name}</h5><span class="when">${fmt(a.at)} to ${fmt(a.end)}</span></div>
+      <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('clock')}<span>Time needed</span><b>${dur(a.need)}</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}${S.travel==='kids'?`<li>${ic('check')}<span>Family</span><b>Kid-friendly</b></li>`:''}</ul>
+      <p class="tip"><b>Insider tip</b>${a.tip}</p><div class="act-f">${mapA(gd(o,a.q,'walking'))}<button class="btn small ghost" data-act="swap" data-v="${a.id}">${ic('swap')}Swap</button></div></article>`; };
+  h += `<ol class="plan">
+    <li><div class="step-h"><h4>${S.arrNS?'Passport control & exit':'Exit via Arrivals'}</h4><span class="when">${fmt(P.land)} · ${dur(d.passOut)}</span></div>
+      <p>${S.arrNS?'Follow the signs for Arrivals and Passport control. Keep your passport ready.':'You come from Lisbon, inside Schengen: no passport control on the way out. Follow the signs for Arrivals and Schiphol Plaza.'}${extras?` <b>${extras}.</b>`:''}</p>${mapA(gq('Schiphol Airport Arrivals Hall'))}</li>
+    <li>${!P.locker
+      ? `<div class="step-h"><h4>Luggage lockers</h4><span class="when">skipped</span></div><p>Small bag: no locker needed. Go straight to the train.</p>`
+      : `<div class="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span class="when">${fmt(P.exitAt)} · ${dur(d.locker)}</span></div><p>${big?'Large':'Medium'} locker, <b>${big?'€15':'€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.${P.nb?' Your checked bag comes off the belt here, so it goes in the locker too.':''}</p>`}
+      ${mapA(gq('Schiphol Plaza luggage lockers'))}</li>
+    <li><div class="step-h"><h4>Train to Amsterdam Centraal</h4><span class="when">${fmt(P.lockerEnd)} · ${dur(d.trainOut)}</span></div>
+      <p>Platform 1 or 2, right below Schiphol Plaza. Tap in with a contactless bank card or phone, tap out at Centraal. About <b>€6.20</b>. 15 min ride, a train every 10 min. You arrive around <b>${fmt(P.cityAt)}</b>.</p>${mapA(gd('Schiphol Airport station','Amsterdam Centraal','transit'),'Open in Google Maps (transit)')}</li>
+    <li><div class="step-h"><h4>In the city</h4><span class="when">${fmt(P.cityAt)} to ${fmt(P.leaveBy)} · ${dur(P.city)}</span></div>
+      <div class="acts">${P.acts.map(actCard).join('')}</div>
+      <p class="soft-note">Not your thing? Swap a stop or <button class="link" data-act="go" data-v="prefs">change your interests</button>.</p>
+      ${P.over<0?`<p class="soft">${dur(-P.over)} spare before you head back.</p>`:''}
+      ${P.over>0?`<p class="overmsg">Your stops run ${P.over} min past ${fmt(P.leaveBy)}. Trim a stop in the timeline below.</p>`:''}</li>
+    <li><div class="step-h"><h4>Head back</h4><span class="when">leave by ${fmt(P.leaveBy)}</span></div>
+      <p>Leave ${last?last.short:'your last stop'} by <b>${fmt(P.leaveBy)}</b>. Walk ${d.walkBack} min to Centraal and take the <b>${fmt(P.dep)}</b> train (arrives ${fmt(P.arr)}). Trains leave at :03, :13, :23 and so on.</p>
+      ${mapA(gd(last?last.q:'Dam Square Amsterdam','Amsterdam Centraal','walking'))}</li>
+    <li><div class="step-h"><h4>Bag, security, passport, gate</h4><span class="when">from ${fmt(P.backBy)}</span></div>
+      <dl class="mini">
+        ${P.locker?`<div><time>${fmt(P.backBy)}</time><dt>Collect your bag</dt><dd>${dur(d.bag)}</dd></div>`:''}
+        <div><time>${fmt(P.backBy+d.bag)}</time><dt>Security${P.peak?' (peak hour)':''}</dt><dd>${dur(d.security)}</dd></div>
+        <div><time>${fmt(P.backBy+d.bag+d.security)}</time><dt>Passport control</dt><dd>${dur(d.passBack)}</dd></div>
+        <div><time>${fmt(P.gateAt-d.walkGate)}</time><dt>Walk to gate ${GT()}</dt><dd>${dur(d.walkGate)}</dd></div>
+        <div class="fin"><time>${BT()}</time><dt>Boarding</dt><dd>${S.buffer} min early</dd></div>
+      </dl>${mapA(gq(`Schiphol Airport Gate ${GT()}`))}</li>
+  </ol>
+  ${timeline(P)}
+  ${checklist()}
+  <section class="planb"><h3 class="sec">Plan B: stay airside</h3>
+    <ul class="pb">
+      <li><b>Rijksmuseum Schiphol</b><span>Small free gallery on Holland Boulevard, past security.</span>${mapA(gq('Rijksmuseum Schiphol'))}</li>
+      <li><b>Airport Library</b><span>Quiet chairs, Dutch books and music, past security.</span>${mapA(gq('Schiphol Airport Library'))}</li>
+      <li><b>Your Stay plan</b><span>Workspaces and food close to gate ${GT()}.</span><button class="link" data-act="stayPlan">Show my Stay plan</button></li>
+    </ul>
+    <p class="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
+  </section>
+  ${cta('Start my layover','startLive')}`;
+  return h;
+}
+
+function tlRows(P){
+  const d = P.d, R = [];
+  R.push({label:'Land at Schiphol',start:P.land,ms:1});
+  R.push({key:'passOut',label:S.arrNS?'Passport control & exit':'Exit via Arrivals',start:P.land,dur:d.passOut,min:0});
+  if (P.locker) R.push({key:'locker',label:'Luggage locker, Schiphol Plaza',start:P.exitAt,dur:d.locker,min:0});
+  R.push({key:'trainOut',label:'Train to Amsterdam Centraal',start:P.lockerEnd,dur:d.trainOut,min:10});
+  P.acts.forEach(a=>{
+    R.push({key:'walk_'+a.id,label:`Walk to ${a.short}`,start:a.walkAt,dur:a.walk,min:0});
+    R.push({key:'act_'+a.id,label:a.name,start:a.at,dur:a.need,min:5,city:1});
+  });
+  if (P.over<0) R.push({label:'Spare time',start:P.actEnd,dur:-P.over,soft:1});
+  if (P.over>0) R.push({label:`Your stops run ${P.over} min past ${fmt(P.leaveBy)}`,start:P.leaveBy,over:1});
+  R.push({key:'walkBack',label:`Walk back to Centraal · leave by ${fmt(P.leaveBy)}`,start:P.leaveBy,dur:d.walkBack,min:0});
+  R.push({key:'trainBack',label:`${fmt(P.dep)} train to Schiphol`,start:P.dep,dur:d.trainBack,min:5});
+  if (P.backBy-P.arr>0) R.push({label:'Slack at Schiphol',start:P.arr,dur:P.backBy-P.arr,soft:1});
+  if (P.locker) R.push({key:'bag',label:'Collect your bag',start:P.backBy,dur:d.bag,min:0});
+  R.push({key:'security',label:'Security'+(P.peak?' (peak hour, +20)':''),start:P.backBy+d.bag,dur:d.security,min:5});
+  R.push({key:'passBack',label:'Passport control',start:P.backBy+d.bag+d.security,dur:d.passBack,min:5});
+  R.push({key:'walkGate',label:`Walk to gate ${GT()}`,start:P.gateAt-d.walkGate,dur:d.walkGate,min:0});
+  R.push({key:'buffer',label:`At gate ${GT()}`,start:P.gateAt,dur:S.buffer,min:15,buf:1});
+  R.push({label:'Boarding KL 0691',start:BOARD,ms:1});
+  return R;
+}
+function timeline(P){
+  const rows = S.tlOpen ? tlRows(P) : [];
+  return `<section class="tl ${S.tlOpen?'open':''}">
+    <button class="tl-head" data-act="tl" aria-expanded="${S.tlOpen}">${ic('clock')}<span><b>Minute by minute</b><small>Tap to adjust any step. Everything recalculates.</small></span>${ic('chev','chev')}</button>
+    ${S.tlOpen?`<ol class="tl-rows">${rows.map(r=>`<li class="tl-row ${r.ms?'ms':''} ${r.city?'city':''} ${r.soft?'soft':''} ${r.over?'over':''} ${r.buf?'buf':''}">
+      <time>${fmt(r.start)}</time>
+      <div class="tl-lab">${r.label}${r.buf?`<small>includes your ${S.buffer}-min buffer · <button class="link" data-act="buf">change</button></small>`:(r.dur!=null?`<small>${dur(r.dur)}</small>`:'')}</div>
+      ${r.key?`<div class="pm"><button data-act="adj" data-k="${r.key}" data-d="-5" aria-label="${esc(r.label)}: 5 min less">&minus;</button><button data-act="adj" data-k="${r.key}" data-d="5" aria-label="${esc(r.label)}: 5 min more">+</button></div>`:'<span></span>'}
+    </li>`).join('')}</ol>
+    <div class="tl-foot"><button class="link" data-act="resetAdj">${ic('refresh')}Reset to suggested times</button></div>`:''}
+  </section>`;
+}
+
+/* ---------- live mode ---------- */
+function liveModel(){
+  const P = plan();
+  if (S.mode==='stay'){
+    const sp = SPACES.find(s=>s.id===S.space) || pickSpaces()[0], f = FOOD.find(x=>x.id===S.food) || FOOD[0];
+    const gate = BOARD - S.buffer, fLeave = leaveFor(f.walk), lunch = Math.max(P.land+45, orderBy(f)-10);
+    const steps = [
+      {t:P.land,title:'Transfer to Pier D',sub:'Passport control for non-Schengen, then follow the D gates.',link:gq('Schiphol Airport Pier D')},
+      {t:P.land+30,title:S.travel==='kids'?`Play time at ${KIDSPOTS[0].name}`:`Work at ${sp.name}`,sub:`${sp.where} · ${sp.wifi} Wi-Fi`,link:gq('Schiphol Airport '+sp.name)},
+      {t:lunch,title:`Lunch at ${f.name}`,sub:`Order by ${fmt(orderBy(f))} · about ${f.wait} min wait`,link:gq('Schiphol Airport '+f.name)},
+      {t:fLeave,title:`Walk to gate ${GT()}`,sub:`${f.walk} min walk, 5 min spare`,link:gq(`Schiphol Airport Gate ${GT()}`)}
+    ];
+    if (S.access) steps.splice(3,1,
+      {t:fLeave,title:'Go to the assistance meeting point',sub:`Be there by ${fmt(assistMeet())} · Pier D, next to passport control D`,link:gq('Schiphol Airport assistance Pier D')},
+      {t:assistMeet(),title:`With assistance to gate ${GT()}`,sub:'Staff take you through passport control on a step-free route',link:gq(`Schiphol Airport Gate ${GT()}`)});
+    steps[0].sub = 'Passport control, then follow the signs to the D gates.';
+    return {steps,fb:3,target:fLeave,gate,autoAt:fLeave+5,lastName:f.name,walk:f.walk};
+  }
+  const d = P.d, steps = [], lv = S.live, now = Math.floor(lv.clock/60);
+  steps.push({t:P.land,title:S.arrNS?'Passport control & exit':'Exit via Arrivals',sub:S.arrNS?'Follow Arrivals and Passport control.':'No passport control from Lisbon. Follow Arrivals.',link:gq('Schiphol Airport Arrivals Hall')});
+  if (P.locker) steps.push({t:P.exitAt,title:'Luggage locker, Schiphol Plaza',sub:P.bigLocker?'Large locker · €15 per 24 h':'Medium locker · €12 per 24 h',link:gq('Schiphol Plaza luggage lockers')});
+  steps.push({t:P.lockerEnd,title:'Train to Amsterdam Centraal',sub:'Platform 1 or 2 · tap in with your card · about €6.20',link:gd('Schiphol Airport station','Amsterdam Centraal','transit')});
+  // live changes: the head-back time never moves, only the stops do
+  let t = P.cityAt, prev = 'Amsterdam Centraal'; const acts = [], dropped = [];
+  P.acts.forEach(a=>{
+    if (lv.skipped.includes(a.id)) return;
+    const need = a.need + (lv.extra[a.id]||0), r = {...a,need,walkAt:t,at:t+a.walk,end:t+a.walk+need};
+    if (acts.length && r.walkAt>now && r.end>P.leaveBy){ dropped.push(a); return; }
+    acts.push(r); t = r.end;
+  });
+  const firstAct = steps.length;
+  acts.forEach(a=>{ steps.push({t:a.walkAt,title:a.name,sub:`${a.walk} min walk · there ${fmt(a.at)} to ${fmt(a.end)}`,link:gd(prev,a.q,'walking'),act:a.id}); prev = a.q; });
+  const fb = steps.length;
+  // missed trains push the return; a taxi replaces the train
+  const dep = P.dep + 10*lv.missed, arr = lv.taxiAt!=null ? lv.taxiAt+25 : dep + d.trainBack;
+  const back0 = Math.max(P.backBy, arr), gateArr = back0 + d.bag + d.security + d.passBack + d.walkGate;
+  steps.push({t:P.leaveBy,title:'Walk back to Centraal',sub:`${d.walkBack} min walk · catch the ${fmt(dep)} train`,link:gd(prev,'Amsterdam Centraal','walking'),ret:1});
+  if (lv.taxiAt!=null) steps.push({t:lv.taxiAt,title:'Taxi to Schiphol',sub:`About 25 min · arrives around ${fmt(arr)}`,link:gd('Amsterdam Centraal','Schiphol Airport','driving'),ret:1});
+  else steps.push({t:dep,title:`${fmt(dep)} train to Schiphol`,sub:`Arrives ${fmt(arr)}${lv.missed?' · next train after the one you missed':''}`,link:gd('Amsterdam Centraal','Schiphol Airport station','transit'),ret:1});
+  if (P.locker) steps.push({t:back0,title:'Collect your bag',sub:'Schiphol Plaza lockers',link:gq('Schiphol Plaza luggage lockers')});
+  steps.push({t:back0+d.bag,title:'Security',sub:`About ${d.security} min`,link:gq('Schiphol Airport security')});
+  steps.push({t:back0+d.bag+d.security,title:'Passport control',sub:`About ${d.passBack} min`,link:gq('Schiphol Airport passport control Pier D')});
+  steps.push({t:gateArr-d.walkGate,title:`Walk to gate ${GT()}`,sub:`${d.walkGate} min`,link:gq(`Schiphol Airport Gate ${GT()}`)});
+  return {steps,fb,firstAct,dropped,target:P.leaveBy,gate:gateArr,early:BOARD-gateArr,autoAt:lv.taxiAt!=null?lv.taxiAt:dep,lastName:acts.length?acts[acts.length-1].short:'your last stop',walk:d.walkBack,dep,arr,P};
+}
+
+function vLive(){
+  if (!S.live) startLive();
+  const L = liveModel(), now = Math.floor(S.live.clock/60), stay = S.mode==='stay', left = L.target-now;
+  if (now>=L.autoAt) S.live.back = true;
+  let phase = now>=L.gate ? 'done' : S.live.back ? 'onway' : left<=0 ? 'red' : left<=30 ? 'amber' : 'calm';
+  S.live.done = phase==='done';
+  if (phase==='done') return `${head('Live','')}
+    <div class="count done" role="status"><span class="c-big">You reached gate ${GT()} · Boarding ${BT()} · Have a safe flight!</span></div>
+    <div class="done-card">${doneArt}<h2>You reached gate ${GT()}</h2><p>Boarding <b>${BT()}</b> · KL 0691 to Toronto</p><p>Have a safe flight!</p></div>
+    ${feedbackForm()}
+    <div class="actions static" style="justify-content:center"><button class="btn ${S.fb.sent?'primary':'ghost'}" data-act="restart">Restart demo</button></div>`;
+  let cur = 0; L.steps.forEach((s,i)=>{ if (s.t<=now) cur = i; });
+  if (phase==='onway' && cur<L.fb) cur = L.fb;
+  let bar;
+  if (phase==='calm'||phase==='amber') bar = `<div class="count ${phase}" role="timer"><span class="c-k">${stay?'Head to gate in':'Head back in'}</span><b class="c-big">${dur(left)}</b><span class="c-sub">Leave ${L.lastName} by ${fmt(L.target)}${stay?'':` · ${fmt(L.dep)} train`}</span></div>`;
+  else if (phase==='red') bar = `<div class="count red" role="alert"><b class="c-big">${stay?'HEAD TO GATE NOW':'HEAD BACK NOW'}</b><span class="c-sub">${stay?`Gate ${GT()} is ${L.walk} min away. Boarding ${BT()}.`:`The ${fmt(L.dep)} train leaves Centraal in ${Math.max(0,L.dep-now)} min. Walk ${L.walk} min.`}</span><button class="btn light" data-act="headBack">I'm on my way</button></div>`;
+  else bar = `<div class="count onway" role="status"><span class="c-k">On your way</span><b class="c-big">${L.steps[cur].title}</b><span class="c-sub">Boarding ${BT()} at ${GT()} · in ${dur(BOARD-now)}</span></div>`;
+  const curStep = L.steps[cur]||{};
+  let quick = '';
+  if (!stay && curStep.act && (phase==='calm'||phase==='amber')) quick = `<div class="quick"><span>Plans changed?</span><button class="btn small ghost" data-act="extend" data-v="${curStep.act}">${ic('clock')}Staying longer (+15 min)</button><button class="btn small ghost" data-act="skip" data-v="${curStep.act}">${ic('x')}Skip this stop</button></div>`;
+  if (!stay && (curStep.ret || phase==='red') && S.live.taxiAt==null) quick = `<div class="quick"><span>Something went wrong?</span><button class="btn small ghost" data-act="missed">${ic('train')}I missed my train</button></div>`;
+  let note = S.live.msg ? `<div class="info live-msg" role="status">${ic('info')}<div>${S.live.msg}</div></div>` : '';
+  if (!stay && (S.live.missed || S.live.taxiAt!=null)){
+    const e = L.early;
+    if (e>=15) note = `<div class="verdict safe"><span class="v-tag">SAFE</span><div class="v-main"><b>${S.live.taxiAt!=null?'Taxi booked in your plan':'Next train '+fmt(L.dep)+', arrives '+fmt(L.arr)}</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early instead of ${S.buffer}. Your buffer covers it.</span></div></div>`;
+    else if (e>=5) note = `<div class="verdict marg"><span class="v-tag">MARGINAL</span><div class="v-main"><b>Tight, but you make it</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early. Go straight through, no stops.</span></div></div>`;
+    else note = `<div class="verdict unsafe"><span class="v-tag">UNSAFE</span><div class="v-main"><b>The next train is too late</b><span class="v-sub">Take a taxi now: about 25 min to Schiphol. Or ask the KLM transfer desk for help.</span>${S.live.taxiAt==null?`<button class="btn small primary" data-act="taxi">Switch to taxi</button>`:''}</div></div>`;
+  }
+  return `${head(stay?'Your stay, live':'Your city trip, live','')}
+  ${alerts()}
+  ${bar}
+  ${note}
+  ${quick}
+  <div class="demo-strip"><span>Demo time <b>${fmt(now)}</b></span><button class="btn small inkb" data-act="jump15">Jump 15 min ahead</button><button class="btn small ghost" data-act="nextStep">Next step</button></div>
+  <ol class="lsteps">${L.steps.map((s,i)=>`<li class="lstep ${i<cur?'past':i===cur?'cur':''}" ${i===cur?'aria-current="step"':''}><time>${fmt(s.t)}</time><div><b>${s.title}</b><span>${s.sub}</span>${i===cur?`<div><a class="btn small primary dir" href="${s.link}" target="_blank" rel="noopener">${ic('pin')}Directions</a></div>`:''}</div></li>`).join('')}
+    <li class="lstep end"><time>${fmt(L.gate)}</time><div><b>At gate ${GT()}</b><span>${S.buffer} min early · boarding ${BT()}</span></div></li></ol>
+  ${flightCard(true)}`;
+}
+/* ---------- feedback after the layover: about 1 minute, 4 taps plus optional text ---------- */
+const FB_STEPS = {
+  explore:[['exit','Getting out'],['locker','Locker'],['trainOut','Train to town'],['stops','City stops'],['trainBack','Train back'],['security','Security & passport'],['gate','Walk to gate']],
+  stay:[['transfer','Transfer to Pier D'],['work','Workspace'],['food','Food'],['gate','Walk to gate']]
+};
+function fbChoice(k,opts,cls=''){
+  return `<div class="fb-opts ${cls}" role="group">${opts.map(([v,t,sub])=>`<button type="button" data-act="fbSet" data-k="${k}" data-v="${v}" aria-pressed="${S.fb[k]===v}"><span>${t}</span>${sub?`<small>${sub}</small>`:''}</button>`).join('')}</div>`;
+}
+function feedbackForm(){
+  const f = S.fb, stay = S.mode==='stay';
+  if (f.sent) return `<section class="fb-card fb-done" aria-live="polite">${ic('check')}<div><b>Thank you, that helps a lot.</b><span>Every answer makes the next plan more accurate.${f.contact?' We may reach out for a short chat.':''}</span></div></section>`;
+  const ready = f.conf && f.pmf;
+  return `<section class="fb-card" aria-labelledby="fbh">
+    <h3 id="fbh">How was your layover?</h3>
+    <p class="hint">About 1 minute. Your answers make the next plan more accurate.</p>
+    <div class="fb-q"><span class="fb-l"><i>1</i>How confident did you feel about making your connection?</span>
+      ${fbChoice('conf',[['1','1','Very stressed'],['2','2'],['3','3'],['4','4'],['5','5','Totally calm']],'scale')}</div>
+    <div class="fb-q"><span class="fb-l"><i>2</i>Were our time estimates right?</span>
+      ${fbChoice('times',[['tight','Too tight'],['right','About right'],['loose','Too generous']])}
+      ${f.times && f.times!=='right'?`<span class="fb-sub">Which steps were off?</span><div class="chips">${FB_STEPS[stay?'stay':'explore'].map(([v,t])=>`<button type="button" class="chip sm" data-act="fbStep" data-v="${v}" aria-pressed="${f.steps.includes(v)}">${t}</button>`).join('')}</div>`:''}</div>
+    <div class="fb-q"><span class="fb-l"><i>3</i>${stay?'Did the places fit what you needed?':'Did you follow the plan?'}</span>
+      ${fbChoice('follow',stay?[['yes','Yes, all of it'],['partly','Partly'],['no','Not really']]:[['all','Yes, all of it'],['some','Changed some stops'],['other','Did something else']])}</div>
+    <div class="fb-q"><span class="fb-l"><i>4</i>How would you feel if you could no longer use GateAway?</span>
+      ${fbChoice('pmf',[['very','Very disappointed'],['somewhat','Somewhat disappointed'],['not','Not disappointed']])}</div>
+    <div class="fb-q"><label class="fb-l" for="fbText"><i>5</i>What is the one thing we should improve? <em>Optional</em></label>
+      <textarea id="fbText" data-bind="fbText" rows="3" placeholder="e.g. the train platform was hard to find, I wanted more food options">${esc(f.text)}</textarea></div>
+    <label class="check fb-contact"><input type="checkbox" data-bind="fbContact" ${f.contact?'checked':''}><span>You can contact me for a 15-min chat about my layover</span></label>
+    ${f.contact?`<input type="email" data-bind="fbEmail" value="${esc(f.email)}" placeholder="your@email.com" autocomplete="email" aria-label="Email">`:''}
+    <button class="btn primary" data-act="fbSend" ${ready?'':'disabled'}>Send feedback</button>
+    ${ready?'':'<p class="hint">Answer questions 1 and 4 to send.</p>'}
+    <p class="disc">Demo: answers are saved only on this device. Export them from the demo menu.</p>
+  </section>`;
+}
+function fbStore(){ try { return JSON.parse(localStorage.getItem('gateaway_feedback')||'[]'); } catch(e){ return []; } }
+function fbExport(){
+  const rows = fbStore(); if (!rows.length) return;
+  const cols = Object.keys(rows[0]);
+  const csv = [cols.join(','), ...rows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'gateaway_feedback.csv'; a.click();
+}
+function startLive(){ S.live = {clock:toMin(S.landing)*60, back:false, done:false, extra:{}, skipped:[], missed:0, taxiAt:null, msg:''}; }
+
+/* ---------- rendering ---------- */
+function renderTop(){
+  $('#top').innerHTML = `<div class="top-in">
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2B4AB5"/><path d="M20.25 8.64A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round"/><path d="M21.6 18.4l2.9-3 2.8 3" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 11.5V16l3 2" fill="none" stroke="#FBF6E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Gate<i>Away</i></span></div>
+    <p class="promise"><span class="spark">${ic('spark')}</span><span><em>Make the most of your layover.</em><span class="lead"> We keep an eye on the clock.</span></span></p>
+    <button class="gear" data-act="gear" aria-label="Demo menu" aria-expanded="${!$('#demo').hidden}">${ic('gear')}</button>
+  </div>`;
+}
+function renderRail(){
+  const i = ORDER.indexOf(S.screen);
+  let extra = '';
+  if (i>=1){
+    const P = plan();
+    const back = S.mode==='explore' && (P.v0==='SAFE'||P.v0==='MARGINAL') && i>=4 ? `<small>Back at Schiphol by ${fmt(P.backBy)}</small>` : '';
+    extra = `<div class="anchor-card"><span>Boarding · KL 0691 · ${GT()}</span>${boardTile(BT())}<small>You'll be there ${S.buffer} min early</small>${back}</div>`;
+  }
+  $('#rail').innerHTML = `<nav class="steps">${NAMES.map((n,k)=>`<div class="st ${k<i?'done':k===i?'cur':''}"><span class="n">${k<i?ic('check'):k+1}</span>${n}</div>`).join('')}</nav>${extra}`;
+}
+function render(){
+  syncBoard();
+  const fn = {welcome:vWelcome,flight:vFlight,about:vAbout,choose:vChoose,prefs:vPrefs,results:vResults,live:vLive}[S.screen];
+  $('#main').innerHTML = `<div class="screen">${nav()}${fn()}</div>`;
+  renderRail();
+}
+function go(screen){
+  if (screen==='prefs' && !S.mode) return;
+  S.screen = screen;
+  if (screen==='live') startLive();
+  render();
+  window.scrollTo({top:0});
+  $('#main').focus({preventScroll:true});
+}
+function measure(){ document.documentElement.style.setProperty('--hh', $('#top').offsetHeight+'px'); }
+
+/* ---------- modal and demo menu ---------- */
+function openBuf(){
+  const m = $('#modal'); m.hidden = false;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bt">
+    <h3 id="bt">Time at the gate</h3>
+    <div class="field slider"><label for="buf2">Be at my gate at least <b data-bufval>${S.buffer}</b> min before boarding</label>
+      <input id="buf2" type="range" min="15" max="120" step="5" value="${S.buffer}" data-bind="buffer">
+      <div class="scale"><span>15</span><span>120 min</span></div><div id="bufFb">${bufFeedback()}</div></div>
+    <button class="btn primary" data-act="closeModal">Done</button></div>`;
+  $('#buf2').focus();
+}
+function openSwap(id){
+  const P = plan(), cur = P.acts.find(a=>a.id===id); if (!cur) return;
+  const inPlan = P.acts.map(a=>a.id);
+  const alts = ACTS.filter(a=>allowedAct(a) && !inPlan.includes(a.id)).map(a=>{
+    const delta = (a.walk+a.need) - (cur.walk+cur.need), spare = -(P.over + delta);
+    return {a,delta,spare,fits:spare>=0};
+  }).sort((x,y)=>(y.fits-x.fits) || y.a.tags.filter(t=>S.interests.includes(t)).length - x.a.tags.filter(t=>S.interests.includes(t)).length);
+  const m = $('#modal'); m.hidden = false;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw"><h3 id="sw">Swap ${esc(cur.name)}</h3>
+    <p class="hint">Same time slot, your head-back time stays ${fmt(P.leaveBy)}.</p>
+    <div class="swaps">${alts.length?alts.map(x=>`<button class="swap-opt" data-act="pickSwap" data-v="${id}:${x.a.id}" ${x.fits?'':'disabled'}><span><b>${x.a.name}</b><small>${dur(x.a.need)} · ${x.a.walk} min walk · ${typeof x.a.cost==='string'?x.a.cost:x.a.cost[S.budget]}</small></span><em>${x.fits?(x.spare?`Fits · ${x.spare} min spare`:'Fits exactly'):`Too long by ${-x.spare} min`}</em></button>`).join(''):'<p class="hint">No other stops fit your filters.</p>'}</div>
+    <button class="btn ghost" data-act="closeModal">Keep ${esc(cur.short)}</button></div>`;
+}
+function closeModal(){ $('#modal').hidden = true; $('#modal').innerHTML = ''; render(); }
+function renderDemo(){
+  $('#demo').innerHTML = `<div class="dm-h"><b>Demo controls</b><button class="icon" data-act="gear" aria-label="Close demo menu">${ic('x')}</button></div>
+    <p class="dm-l">Explore a persona flow</p>${Object.entries(PERSONAS).map(([k,p])=>`<button class="dm-persona" data-act="persona" data-v="${k}" aria-pressed="${S.persona===k}">${ic(p.icon)}<span><b>${p.label}</b><small>${p.desc}</small></span></button>`).join('')}
+    <p class="dm-l">Explore verdict</p>${DEMOS.map(([v,t])=>`<button class="dm-opt" data-act="demo" data-v="${v}" aria-pressed="${S.demo===v}"><i class="dot ${v}"></i>${t}</button>`).join('')}
+    <p class="dm-l">Flight events</p>${FLAGS.map(([k,t])=>`<button class="dm-opt" data-act="flag" data-v="${k}" aria-pressed="${!!S[k]}"><i class="tog">${S[k]?ic('check'):''}</i>${t}</button>`).join('')}
+    <p class="dm-l">Jump to screen</p><div class="dm-grid">${JUMPS.map(([v,t])=>`<button class="dm-j" data-act="jump" data-v="${v}">${t}</button>`).join('')}</div>
+    <p class="dm-l">Feedback collected on this device</p>
+    <div class="dm-fb"><span>${fbStore().length} response${fbStore().length===1?'':'s'}</span><button class="dm-j" data-act="fbExport" ${fbStore().length?'':'disabled'}>Download CSV</button><button class="dm-j" data-act="fbClear" ${fbStore().length?'':'disabled'}>Clear</button></div>
+    <button class="dm-reset" data-act="resetAll">Reset demo</button>`;
+}
+
+/* ---------- actions ---------- */
+const BACK = {flight:'welcome',about:'flight',choose:'about',prefs:'choose',results:'prefs',live:'results'};
+const A = {
+  go:v=>go(v),
+  back:()=>BACK[S.screen]&&go(BACK[S.screen]),
+  upload:()=>{ S.ticket='reading'; render(); setTimeout(()=>{ S.ticket='done'; S.flightNo='KL 0691'; S.landing='08:35'; S.bags='yes'; S.bagsFromTicket=true; if(S.screen==='flight') render(); },1400); },
+  set:(v,t)=>{ const k=t.dataset.k; S[k] = v==='true'?true:v==='false'?false:v; if(k==='bags') S.bagsFromTicket=false; if(k==='travel'||k==='access') S.swaps={}; if(k==='travel') S.stayChips = S.travel==='kids' ? [...new Set(['kids',...S.stayChips])] : S.stayChips.filter(c=>c!=='kids'); render(); },
+  chip:(v,t)=>{ const k=t.dataset.k, a=S[k]; S[k] = a.includes(v)?a.filter(x=>x!==v):[...a,v]; S.adj={}; S.swaps={}; render(); },
+  pick:v=>{ S.mode=v; render(); },
+  buf:()=>openBuf(),
+  closeModal:()=>closeModal(),
+  tl:()=>{ S.tlOpen=!S.tlOpen; render(); },
+  adj:(v,t)=>{
+    const k=t.dataset.k, dd=+t.dataset.d;
+    if (k==='buffer') S.buffer = clamp(S.buffer+dd,15,120);
+    else { const row = tlRows(plan()).find(r=>r.key===k); if (dd<0 && row && row.dur+dd<row.min) return; S.adj[k]=(S.adj[k]||0)+dd; }
+    render();
+  },
+  resetAdj:()=>{ S.adj={}; S.swaps={}; render(); },
+  selSpace:v=>{ S.space=v; render(); },
+  selFood:v=>{ S.food=v; render(); },
+  stayPlan:()=>{ S.mode='stay'; go('results'); },
+  cityPlan:()=>{ S.mode='explore'; go('results'); },
+  startLive:()=>go('live'),
+  jump15:()=>{ S.live.clock+=900; render(); },
+  nextStep:()=>{ const L=liveModel(), now=Math.floor(S.live.clock/60); const n=[...L.steps.map(s=>s.t),L.gate].find(t=>t>now); if(n!=null) S.live.clock=n*60; render(); },
+  headBack:()=>{ S.live.back=true; render(); },
+  refresh:()=>{ S.refreshing=true; render(); setTimeout(()=>{ S.refreshing=false; S.lastChecked = S.live?fmt(Math.floor(S.live.clock/60)):S.lastChecked; if(S.screen==='live') render(); },900); },
+  restart:()=>{ S=defaults(); go('welcome'); },
+  fbSet:(v,t)=>{ S.fb[t.dataset.k]=v; if(t.dataset.k==='times'&&v==='right') S.fb.steps=[]; render(); },
+  fbStep:v=>{ const a=S.fb.steps; S.fb.steps = a.includes(v)?a.filter(x=>x!==v):[...a,v]; render(); },
+  fbSend:()=>{
+    const f=S.fb, lv=S.live||{};
+    // answers plus the context of this layover, so feedback can be analysed per segment
+    const row = {time:new Date().toISOString(), persona:S.persona||'', mode:S.mode, travel:S.travel, access:S.access, buffer:S.buffer, bags:S.bags, carry:S.carry,
+      verdict:plan().verdict, confidence:f.conf, times:f.times, steps_off:f.steps.join('|'), followed_plan:f.follow, pmf:f.pmf, improve:f.text,
+      contact_ok:f.contact, email:f.contact?f.email:'', stays_extended:Object.keys(lv.extra||{}).length, stops_skipped:(lv.skipped||[]).length, missed_trains:lv.missed||0,
+      flight_events:['delay','gateChange','earlier'].filter(k=>S[k]).join('|')};
+    try { const all=fbStore(); all.push(row); localStorage.setItem('gateaway_feedback',JSON.stringify(all)); } catch(e){}
+    f.sent=true; render();
+  },
+  fbExport:()=>fbExport(),
+  fbClear:()=>{ try{ localStorage.removeItem('gateaway_feedback'); }catch(e){} renderDemo(); },
+  gear:()=>{ const d=$('#demo'); d.hidden=!d.hidden; if(!d.hidden) renderDemo(); renderTop(); },
+  demo:v=>{ S.demo=v; S.adj={}; renderDemo(); render(); },
+  jump:v=>{ if(v==='done'){ $('#demo').hidden=true; renderTop(); if(!S.mode) S.mode='explore'; go('live'); S.live.clock=(BOARD-5)*60; S.live.back=true; render(); return; }
+    const [s,m]=v.split(':'); if(m) S.mode=m; if((s==='prefs'||s==='results'||s==='live')&&!S.mode) S.mode='explore';
+    if (s==='live' && S.mode==='explore'){ const P=plan(); if(P.v0==='UNSAFE'||P.v0==='BLOCKED') S.mode='stay'; }
+    $('#demo').hidden=true; renderTop(); go(s); },
+  persona:v=>{ const keepDemo=S.demo; S=defaults(); Object.assign(S,JSON.parse(JSON.stringify(PERSONAS[v].set))); S.persona=v; S.demo=keepDemo; $('#demo').hidden=true; renderTop(); go('welcome'); },
+  check:v=>{ S.checks[v]=!S.checks[v]; render(); },
+  swap:v=>openSwap(v),
+  pickSwap:v=>{ const [from,to]=v.split(':'); const orig = Object.keys(S.swaps).find(k=>S.swaps[k]===from) || from; S.swaps[orig]=to; delete S.adj['walk_'+from]; delete S.adj['act_'+from]; closeModal(); },
+  useDelay:v=>{ S.useDelay = v==='1'; render(); },
+  flag:v=>{ S[v]=!S[v]; if(v==='delay'&&S.delay) S.earlier=false; if(v==='earlier'&&S.earlier){ S.delay=false; } if(!S.delay) S.useDelay=false; if(v==='arrNS'&&!S.arrNS) S.visa=false; renderDemo(); render(); },
+  extend:v=>{ S.live.extra[v]=(S.live.extra[v]||0)+15; const L=liveModel(); const curAct = (()=>{ let t=L.P.cityAt; for(const a of L.P.acts){ if(S.live.skipped.includes(a.id)) continue; const e=t+a.walk+a.need+(S.live.extra[a.id]||0); if(a.id===v) return e; t=e; } return 0; })();
+    S.live.msg = `Head-back time stays <b>${fmt(L.target)}</b>. `+(L.dropped.length?`We dropped ${L.dropped.map(a=>a.short).join(' and ')} so you don't have to rush.`:curAct>L.target?`Heads-up: this stop now runs ${curAct-L.target} min past it. We still call you back at ${fmt(L.target)}.`:'You still have time for the rest of your plan.'); render(); },
+  skip:v=>{ S.live.skipped.push(v); const L=liveModel(); S.live.msg = `Skipped. Head-back time stays <b>${fmt(L.target)}</b>.`+(L.steps.some(s=>s.act)?'':' Enjoy the extra time, we tell you when to go.'); render(); },
+  missed:()=>{ const L0=liveModel(); S.live.missed+=1; S.live.back=true; S.live.msg=''; S.live.clock=Math.max(S.live.clock,(L0.dep+1)*60); render(); },
+  taxi:()=>{ S.live.taxiAt=Math.floor(S.live.clock/60); render(); },
+  resetAll:()=>{ S=defaults(); $('#demo').hidden=true; renderTop(); go('welcome'); }
+};
+
+document.addEventListener('click',e=>{
+  if (e.target.id==='modal'){ closeModal(); return; }
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  if (t.tagName==='A') return;
+  A[t.dataset.act] && A[t.dataset.act](t.dataset.v,t,e);
+});
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape'){ if(!$('#modal').hidden) closeModal(); else if(!$('#demo').hidden){ $('#demo').hidden=true; renderTop(); } }
+  const t = e.target.closest && e.target.closest('[role=button][data-act]');
+  if (t && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); t.click(); }
+});
+document.addEventListener('input',e=>{
+  const t = e.target, k = t.dataset.bind; if (!k) return;
+  if (k==='buffer'){
+    S.buffer = +t.value;
+    document.querySelectorAll('[data-bufval]').forEach(x=>x.textContent=S.buffer);
+    const fb = document.getElementById('bufFb'); if (fb) fb.innerHTML = bufFeedback();
+    renderRail();
+  } else if (k==='flightNo') S.flightNo = t.value;
+  else if (k==='fbText') S.fb.text = t.value;
+  else if (k==='fbEmail') S.fb.email = t.value;
+  else if (k==='landing' && t.value) S.landing = t.value;
+});
+document.addEventListener('change',e=>{
+  const t = e.target, k = t.dataset.bind; if (!k) return;
+  if (k==='visa'){ S.visa = t.checked; render(); }
+  else if (k==='fbContact'){ S.fb.contact = t.checked; render(); }
+  else if (k==='passport'){ S.passport = t.value; render(); }
+  else if (k==='landing'){ S.landing = t.value || '08:35'; S.adj={}; }
+  else if (k==='buffer' && S.screen==='about'){ /* live feedback already updated */ }
+});
+
+/* simulated clock for live mode: one real second = one demo second */
+setInterval(()=>{
+  if (S.screen!=='live' || !S.live || S.live.done || !$('#modal').hidden) return;
+  const m0 = Math.floor(S.live.clock/60); S.live.clock += 1;
+  if (Math.floor(S.live.clock/60)!==m0) render();
+},1000);
+
+renderTop(); render(); measure();
+window.addEventListener('resize',measure);
+</script>
+</body>
+</html>
