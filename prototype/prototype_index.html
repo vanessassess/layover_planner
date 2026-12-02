@@ -142,6 +142,10 @@ input[type=text],input:not([type]),input[type=time],select{min-height:56px;borde
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 22px) 25px,calc(100% - 16px) 25px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
 input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0 4px var(--dsoft)}
 .hint{font-size:14px;color:var(--ink2);margin:0}
+.gate-hint{text-align:center;margin-top:8px}
+.no-carry{align-self:flex-start;font-size:15px}
+.no-carry[aria-pressed=true]{font-weight:700;text-decoration:none}
+.no-carry .ic{width:16px;height:16px}
 .check{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .check input{width:24px;height:24px;accent-color:var(--delft)}
 .note{margin:-10px 0 0;font-size:15px;color:var(--ink2);background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -617,7 +621,7 @@ const dots = n => `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(i
 /* ---------- state ---------- */
 function defaults(){ return {
   screen:'welcome', flightNo:'KL 0691', landing:'08:35', ticket:'idle',
-  passport:'Germany', visa:false, bags:'yes', bagsFromTicket:false, arrNS:false, carry:'trolley', travel:'alone', access:false, buffer:45,
+  passport:'', visa:false, bags:null, bagsFromTicket:false, arrNS:false, carry:null, travel:'alone', access:null, buffer:45,
   mode:null, stayChips:['quiet','power','food'], interests:['food','canals'], budget:'mid', transport:'train',
   adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, tlOpen:false, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
 };}
@@ -650,7 +654,7 @@ function allowedAct(a){
 function plan(){
   syncBoard();
   const land = toMin(S.landing);
-  const kids = S.travel==='kids', pwd = S.access, nb = S.bags!=='yes', locker = S.carry!=='small' || nb;
+  const kids = S.travel==='kids', pwd = S.access, nb = S.bags!=='yes', locker = !['small','none'].includes(S.carry) || nb;
   const build = (peak,useAdj) => {
     const A = k => useAdj ? (S.adj[k]||0) : 0;
     const d = {
@@ -921,7 +925,7 @@ function vAbout(){
   const vn = needsVisa(S.passport);
   return `${head('About you','A few details change how much time you have available.')}
   <div class="form">
-    <div class="field"><label for="pp" class="lab-ic">${ic('passport')}Passport country</label><select id="pp" data-bind="passport">${COUNTRIES.map(([c])=>`<option ${c===S.passport?'selected':''}>${c}</option>`).join('')}</select>
+    <div class="field"><label for="pp" class="lab-ic">${ic('passport')}Passport country</label><select id="pp" data-bind="passport"><option value="" disabled ${S.passport?'':'selected'}>Select your country</option>${COUNTRIES.map(([c])=>`<option ${c===S.passport?'selected':''}>${c}</option>`).join('')}</select>
     ${infoTip('Why do we ask?','We only ask for the country on your passport, nothing else. It decides which visa and entry rules apply, for leaving Schiphol and for your onward flight to Canada.')}</div>
     ${S.arrNS&&vn?`<div class="field"><label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
     ${infoTip('Why do we ask?','You land outside the Schengen area. To leave Schiphol and go into Amsterdam, your passport needs a Schengen visa (a residence permit of a Schengen country also works). Without one you stay airside, and your Stay plan works fine.')}
@@ -931,7 +935,8 @@ function vAbout(){
       +(S.bags==='unsure'?`<p class="plus">We plan as if you collect them: +30 min and a large locker. Better safe than rushed.</p>`:'')
       +(S.bags==='no'?`<p class="plus">+30 min to collect and re-check your bags, plus a large locker in town.</p>`:'')
       +infoTip('How do I know?','Look at the bag tag receipt you got at check-in, often stuck to your boarding pass. If it shows <b>YYZ</b>, your bags go straight to Toronto. If it shows <b>AMS</b>, you collect them here. One booking for both flights usually means they go through.'))}
-    ${seg('Carry-on','carry',[['small','Small bag','backpack','No locker'],['trolley','Cabin trolley','trolley','Medium locker'],['large','Large bag','suitcase','Large locker']], S.carry==='small'?`<p class="plus">No locker needed. Saves 20 min.</p>`:'')}
+    ${seg('Carry-on','carry',[['small','Small bag','backpack','No locker'],['trolley','Cabin trolley','trolley','Medium locker'],['large','Large bag','suitcase','Large locker']], (S.carry==='small'||S.carry==='none'?`<p class="plus">No locker needed. Saves 20 min.</p>`:'')
+      +`<button class="link no-carry" data-act="set" data-k="carry" data-v="none" aria-pressed="${S.carry==='none'}">${S.carry==='none'?ic('check')+' ':''}I don't have any carry-on</button>`)}
     ${seg('Travelling','travel',[['alone','Alone','person'],['colleague','With a colleague','people'],['kids','With kids','family']], S.travel==='kids'?`<p class="plus">+10 min at passport control and security.</p>`:'')}
     ${seg('Do you or anyone with you need step-free routes or assistance?','access',[['false','No','walk'],['true','Yes','access','Step-free + help']], S.access?`<p class="plus">We add time: +15 min on the way out, +10 min security, +10 min to the gate, +5 min to the station. City stops are step-free only.</p>${assistNote()}`:'')}
     <div class="field slider">
@@ -941,7 +946,10 @@ function vAbout(){
       <div id="bufFb">${bufFeedback()}</div>
     </div>
   </div>
-  ${cta('Continue','go','choose')}`;
+  ${(() => { // nothing is pre-selected, so every question needs an answer before we can plan
+    const done = S.passport && S.bags && S.carry && S.access!==null;
+    return cta('Continue','go','choose',!done) + (done?'':'<p class="hint gate-hint">Answer all questions to continue.</p>');
+  })()}`;
 }
 
 function vChoose(){
