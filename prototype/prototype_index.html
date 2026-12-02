@@ -30,17 +30,19 @@ a{color:var(--delft2)}
 .top{position:sticky;top:0;z-index:30;background:rgba(244,240,230,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
-.brand i{font-style:italic;color:var(--delft)}
-.promise{order:-1;flex-basis:calc(100% + 32px);margin:-10px -16px 4px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;background:var(--ink);color:#FBF6E8;font-size:14px;font-weight:500;text-align:center;line-height:1.3}
-.promise .spark{width:22px;height:22px;border-radius:50%;background:var(--delft);display:grid;place-items:center;flex:none}
-.promise .spark .ic{width:14px;height:14px;color:#fff}
-.promise em{font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.08em;letter-spacing:.005em}
-.promise .lead{opacity:.85}
+.brand i{font-style:normal;font-weight:700;color:var(--delft)}
 .gear{order:2;width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:none;display:grid;place-items:center;color:var(--ink3);cursor:pointer;opacity:.7}
 .gear:hover{opacity:1;border-color:var(--line)}
-@media(min-width:760px){.promise{order:1;flex-basis:auto;margin:0 4px 0 0;padding:7px 16px 7px 7px;border-radius:999px;font-size:14.5px;box-shadow:0 8px 20px -14px rgba(22,32,63,.9)}.top-in{padding:12px 24px}}
-@media(max-width:340px){.promise .lead{display:none}}
-
+.lang{order:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--delft2);font-weight:700;font-size:14px;cursor:pointer}
+.lang .ic{width:19px;height:19px}
+.lang[aria-expanded=true]{border-color:var(--delft)}
+.langmenu{position:fixed;top:calc(var(--hh) + 6px);right:64px;z-index:50;width:220px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -20px rgba(22,32,63,.5);padding:6px}
+.lm-opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-weight:600;cursor:pointer;text-align:left}
+.lm-opt[aria-checked=true]{background:var(--dsoft);color:var(--delft2)}
+.lm-opt[disabled]{color:var(--ink3);cursor:default}
+.lm-opt small{font-size:12.5px;font-weight:500}
+.lm-opt .ic{width:16px;height:16px}
+@media(min-width:760px){.top-in{padding:12px 24px}}
 /* layout */
 .shell{max-width:1180px;margin:0 auto;padding:0 16px 40px}
 .rail{display:none}
@@ -62,13 +64,13 @@ main{width:100%;max-width:760px;min-width:0}
 .anchor-card .board span{background:#33427A;color:#fff}
 
 /* nav and progress */
-.nav{display:flex;align-items:center;gap:12px;margin:14px 0 18px;min-height:44px}
+.nav{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 0;min-height:68px;position:sticky;top:var(--hh);z-index:15;background:var(--paper);box-shadow:0 1px 0 var(--line)}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
 .back.hide{display:none}
 .prog{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2);font-weight:600}
 .prog .bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden}
 .prog .bar i{display:block;height:100%;background:var(--delft);border-radius:5px;transition:width .35s ease}
-@media(min-width:760px){.nav{margin-top:0}.prog .bar{display:none}.prog{align-items:flex-end}}
+@media(min-width:760px){.nav{margin-top:-12px}.prog .bar{display:none}.prog{align-items:flex-end}}
 
 .screen{animation:rise .32s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -104,7 +106,7 @@ h1,h2,h3,h4,h5{margin:0}
 /* welcome */
 .hero{display:grid;gap:18px;padding-top:4px}
 .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(38px,7vw,58px);line-height:1.03;letter-spacing:-.015em;margin:10px 0 14px}
-.hero h1 em{color:var(--delft);font-style:italic}
+.hero h1 em{color:var(--delft);font-style:normal;font-weight:600}
 .lede{font-size:19px;color:var(--ink2);margin:0 0 22px;max-width:34ch}
 .benefits{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:14px}
 .benefits li{display:flex;gap:14px;align-items:flex-start}
@@ -112,7 +114,22 @@ h1,h2,h3,h4,h5{margin:0}
 .benefits b{display:block;font-size:17px}
 .benefits span{color:var(--ink2);font-size:15.5px}
 .hero-art{order:-1;max-width:420px;width:100%;justify-self:center}
+/* phones: smaller picture and the main button right under the intro, benefits below it */
+@media(max-width:759px){
+  .hero-art{max-width:250px}
+  .hero-text{display:flex;flex-direction:column}
+  .hero-text .btn{order:4;margin-bottom:26px}
+  .hero-text .benefits{order:5;margin-bottom:8px}
+  .hero h1{font-size:clamp(34px,9vw,44px)}
+  .lede{font-size:17.5px;margin-bottom:18px}
+}
+@media(min-width:760px) and (max-width:1099px){.hero-art{max-width:340px}}
 .hero-art svg{width:100%;height:auto;display:block}
+.hero-art .city{opacity:0;transition:opacity .9s ease}
+.hero-art .city.on{opacity:1}
+.eyebrow.cities{display:grid}
+.eyebrow.cities span{grid-area:1/1;opacity:0;transition:opacity .9s ease}
+.eyebrow.cities span.on{opacity:1}
 @media(min-width:1100px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:28px}.hero-art{order:0}}
 
 /* forms */
@@ -125,6 +142,10 @@ input[type=text],input:not([type]),input[type=time],select{min-height:56px;borde
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 22px) 25px,calc(100% - 16px) 25px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
 input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0 4px var(--dsoft)}
 .hint{font-size:14px;color:var(--ink2);margin:0}
+.gate-hint{text-align:center;margin-top:8px}
+.no-carry{align-self:flex-start;font-size:15px}
+.no-carry[aria-pressed=true]{font-weight:700;text-decoration:none}
+.no-carry .ic{width:16px;height:16px}
 .check{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .check input{width:24px;height:24px;accent-color:var(--delft)}
 .note{margin:-10px 0 0;font-size:15px;color:var(--ink2);background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -147,8 +168,25 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 /* upload */
 .upload{background:var(--card);border:1.5px dashed #C9C0AA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .upload.done{border-style:solid;border-color:var(--line)}
-.up-ok{display:flex;gap:12px;align-items:flex-start}
+.up-ok{display:flex;gap:12px;align-items:center;animation:rise .35s ease}
+.scan{display:flex;gap:16px;align-items:center}
+.scan-doc{position:relative;width:46px;height:58px;border:2px solid var(--delft);border-radius:8px;background:var(--paper);padding:10px 8px;display:grid;gap:6px;align-content:start;overflow:hidden;flex:none}
+.scan-doc i{display:block;height:3px;border-radius:2px;background:#C9C0AA}
+.scan-doc i:nth-child(2){width:70%}.scan-doc i:nth-child(4){width:50%}
+.scan-bar{position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(transparent,rgba(46,77,186,.35));border-bottom:2px solid var(--delft);animation:scan 1s ease-in-out infinite alternate}
+@keyframes scan{to{transform:translateY(44px)}}
+.scan-txt b{display:block}
+.scan-steps{display:grid;color:var(--ink2);font-size:15px}
+.scan-steps span{grid-area:1/1;opacity:0;animation:stepfade 1.4s linear forwards}
+.scan-steps span:nth-child(2){animation-delay:.47s}.scan-steps span:nth-child(3){animation-delay:.94s}
+@keyframes stepfade{0%{opacity:0}8%{opacity:1}30%{opacity:1}36%{opacity:0}}
+.scan-steps span:nth-child(3){animation-name:stepfadelast}
+@keyframes stepfadelast{0%{opacity:0}20%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.scan-bar{animation:none}.scan-steps span{animation:none}.scan-steps span:first-child{opacity:1}}
 .up-ok .ic{color:var(--delft);background:var(--dsoft);border-radius:50%;padding:6px;width:34px;height:34px}
+.manual-link{margin-top:12px}
+.manual-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
+.manual-box .grid2{margin-top:0}
 .up-ok b{display:block}.up-ok span{color:var(--ink2);font-size:15px}
 
 /* flight ticket */
@@ -172,11 +210,33 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .t-grid dd{margin:3px 0 0;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
 .t-grid .anchor{grid-column:1/-1}
 @media(min-width:560px){.t-grid{grid-template-columns:auto 1fr 1fr 1fr;align-items:end}.t-grid .anchor{grid-column:auto;padding-right:10px}}
+.legs{margin:20px 0 4px;display:grid;gap:0}
+.leg{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px -22px rgba(22,32,63,.5);overflow:hidden}
+.leg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 0}
+.leg-main{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:8px 16px 12px}
+.leg-route{display:grid;gap:2px}
+.leg-route>span{display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px}
+.leg-route>span .ic{width:18px;height:18px;color:var(--delft);transform:rotate(90deg)}
+.leg-route small{color:var(--ink2);font-size:14px}
+.leg-key{text-align:right;display:grid;gap:4px;justify-items:end}
+.leg-key .board{transform:scale(.8);transform-origin:right bottom;margin-top:-6px}
+.leg-time{font-family:var(--mono);font-size:22px}
+.leg-more{border-top:1px dashed var(--line)}
+.leg-more summary{cursor:pointer;list-style:none;padding:10px 16px;font-size:14.5px;font-weight:600;color:var(--delft);display:flex;align-items:center;gap:6px}
+.leg-more summary::-webkit-details-marker{display:none}
+.leg-more summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.leg-more[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+.leg-more .t-grid{padding:0 16px 14px;width:100%;box-sizing:border-box}
+.leg-foot{padding:9px 16px;background:var(--paper2);border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.leg-gap{display:flex;align-items:center;gap:10px;padding:10px 6px;font-size:13px;color:var(--ink3);font-weight:600;letter-spacing:.04em}
+.leg-gap span{flex:1;border-top:2px dotted var(--line)}
 .t-note{margin:0 18px 14px;font-size:14.5px;color:var(--ink2)}
 .t-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:var(--paper2);border-top:1px solid var(--line);border-radius:0 0 22px 22px;font-size:14px;color:var(--ink2);min-height:52px}
 .board{display:inline-flex;gap:3px;align-items:center;font-family:var(--mono);font-weight:700}
 .board span{background:var(--ink);color:#FBF6E8;border-radius:6px;width:30px;height:42px;display:grid;place-items:center;font-size:26px;position:relative;overflow:hidden}
 .board span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.board .est-q{margin-left:6px;width:22px;height:22px;border-radius:50%;background:var(--delft);color:#fff;display:grid;place-items:center;font-family:inherit;font-size:14px;align-self:flex-start;cursor:help}
+.board.est span{opacity:.82}
 .board i{font-style:normal;font-size:24px;color:var(--ink);padding:0 1px}
 .anchor-card .board i{color:var(--paper)}
 
@@ -306,7 +366,7 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .disc{font-size:13.5px;color:var(--ink2);margin:14px 0 0}
 
 /* live */
-.count{position:sticky;top:calc(var(--hh) + 8px);z-index:12;border-radius:22px;padding:18px 20px;margin:0 0 14px;color:#fff;background:var(--ink);display:flex;flex-direction:column;gap:2px;box-shadow:0 14px 30px -18px rgba(22,32,63,.8)}
+.count{position:sticky;top:calc(var(--hh) + 76px);z-index:12;border-radius:22px;padding:18px 20px;margin:0 0 14px;color:#fff;background:var(--ink);display:flex;flex-direction:column;gap:2px;box-shadow:0 14px 30px -18px rgba(22,32,63,.8)}
 .count .c-k{font-size:14px;font-weight:650;letter-spacing:.04em;opacity:.9}
 .count .c-big{font-family:var(--serif);font-size:clamp(30px,6vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
 .count .c-sub{font-size:15.5px;opacity:.95}
@@ -385,6 +445,19 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .fb-done b{display:block;font-size:18px}.fb-done span{color:var(--ink2)}
 .dm-fb{display:flex;align-items:center;gap:6px}.dm-fb span{margin-right:auto;font-weight:650}
 .dm-j[disabled]{opacity:.5;cursor:not-allowed}
+.field{position:relative}
+.sections{gap:14px}
+.sections>.field{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sections>.field>.itip summary{top:8px;right:8px}
+.sections #bufFb:empty{display:none}
+.sections .seg button:not([aria-pressed=true]){background:var(--paper)}
+.field>.itip{margin-top:-8px}
+.field>.itip summary{position:absolute;top:-8px;right:-8px;width:40px;height:40px;justify-content:center;border-radius:50%}
+.field>.itip summary:hover{background:var(--dsoft)}
+.field>.itip summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.field>.itip[open] summary{background:var(--dsoft)}
+.field:has(>.itip)>:first-child{padding-right:40px}
+.field>.itip[open]{margin-top:0}
 .itip{margin-top:-6px}
 .lab-ic{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15.5px}
 .lab-ic .ic{width:20px;height:20px;color:var(--delft);flex:none}
@@ -426,6 +499,7 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
   <aside class="rail" id="rail" aria-label="Progress"></aside>
   <main id="main" tabindex="-1"></main>
 </div>
+<div class="langmenu" id="langmenu" hidden role="menu" aria-label="Language"></div>
 <div class="demo" id="demo" hidden role="dialog" aria-label="Demo controls"></div>
 <div class="modal" id="modal" hidden></div>
 
@@ -448,34 +522,27 @@ const SPACES = [
   {id:'polder',name:'Polder Lounge',where:'Lounge level above Pier D',quiet:4,wifi:'200 Mbps',power:'Every seat',calls:'Phone booths',price:'€45 day pass',walk:9,tags:['quiet','power','calls','rest','food'],paid:true},
   {id:'tulip',name:'Tulip Rest Cabins',where:'Next to Lounge 3',quiet:5,wifi:'80 Mbps',power:'In each cabin',calls:'Private cabin',price:'€29 per hour',walk:12,tags:['quiet','rest','calls','power'],paid:true}
 ];
-const KIDSPOTS = [
-  {name:'Little Pilots Play Deck',where:'Holland Boulevard, near Pier D',price:'Free',ages:'Ages 2 to 10',walk:6,tip:'Soft play and a plane cockpit to climb into. Benches for parents with outlets.'},
-  {name:'Family Room Pier D',where:'Next to gate D4',price:'Free',ages:'Babies and toddlers',walk:4,tip:'Quiet room with changing tables, a nursing corner and a bottle warmer.'}
-];
 const FOOD = [
   {id:'pot',name:'Hollandse Pot',kind:'Dutch kitchen',price:'€16 to €22',wait:10,walk:5,tip:'The stamppot comes out fastest. Ask for a runway window table.'},
   {id:'noodle',name:'Noord Noodle Bar',kind:'Ramen and rice bowls',price:'€14 to €19',wait:8,walk:7,tip:'Order at the kiosk by the entrance to skip the counter queue.'},
   {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€6 to €11',wait:3,walk:2,tip:'Best flat white on Pier D. Grab and go if you are short on time.'}
 ];
 const ACTS = [
-  {id:'cruise',order:0,kid:true,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['canals','architecture'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
-  {id:'haarlem',order:1,stepFree:true,kid:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','markets'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
+  {id:'cruise',order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['canals','architecture'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
+  {id:'haarlem',order:1,stepFree:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','markets'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
   {id:'jordaan',order:2,name:'Jordaan & Brouwersgracht stroll',short:'Brouwersgracht',tags:['canals','architecture','history'],walk:10,need:45,cost:'Free',tip:'Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.',q:'Brouwersgracht Amsterdam'},
-  {id:'ferry',order:0.5,pwdOnly:true,stepFree:true,kid:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['canals','architecture'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
-  {id:'nemo',order:0.7,kidsOnly:true,kid:true,stepFree:true,name:'NEMO Science Museum',short:'NEMO',tags:['architecture'],walk:12,need:75,cost:'About €17 per person',tip:'Five floors of hands-on science. The sloping rooftop square has a great view of the city.',q:'NEMO Science Museum Amsterdam'},
-  {id:'artis',order:4.5,kidsOnly:true,kid:true,stepFree:true,name:'Artis Zoo',short:'Artis',tags:['history'],walk:25,need:75,cost:'About €27 per person',tip:'Head straight to the butterfly pavilion and the aquarium, both close to the entrance.',q:'Artis Amsterdam'},
-  {id:'noorder',order:3,stepFree:true,kid:true,name:'Noordermarkt',short:'Noordermarkt',tags:['markets','food'],walk:5,need:25,cost:'Free to browse',tip:'Farmers market on Saturdays, flea market on Mondays, apple pie cafés every day.',q:'Noordermarkt Amsterdam'},
+  {id:'ferry',order:0.5,pwdOnly:true,stepFree:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['canals','architecture'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
+  {id:'noorder',order:3,stepFree:true,name:'Noordermarkt',short:'Noordermarkt',tags:['markets','food'],walk:5,need:25,cost:'Free to browse',tip:'Farmers market on Saturdays, flea market on Mondays, apple pie cafés every day.',q:'Noordermarkt Amsterdam'},
   {id:'begijn',order:4,name:'Begijnhof courtyard',short:'Begijnhof',tags:['history','architecture'],walk:18,need:25,cost:'Free',tip:'A hidden, silent courtyard. Residents live here, so speak softly.',q:'Begijnhof Amsterdam'},
   {id:'rijks',order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['art','history'],walk:30,need:75,cost:'About €25',tip:'Book a timed ticket online and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam'}
 ];
-const KIDS_CHIP = ['kids','Kids: play area & family room','family'];
 const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
 const INTERESTS = [['food','Food','cup'],['canals','Canals','wave'],['art','Art','frame'],['history','History','column'],['markets','Markets','basket'],['architecture','Architecture','house']];
 const DEMOS = [['auto','Auto (from your inputs)'],['safe','SAFE'],['marginal','MARGINAL · peak-hour warning'],['unsafe','UNSAFE · train disruption'],['blocked','BLOCKED · non-Schengen arrival, no visa']];
 const FLAGS = [['delay','Flight delayed 60 min'],['gateChange','Gate change to D3'],['earlier','Departure 20 min earlier'],['arrNS','Arriving from outside Schengen']];
 const PERSONAS = {
-  stayer:{label:'Productive Stayer',icon:'laptop',desc:'Business traveler, stays airside, needs a quiet place to work.',set:{passport:'United States',visa:false,bags:'yes',carry:'trolley',travel:'alone',access:false,buffer:45,mode:'stay',stayChips:['quiet','power','calls','food']}},
-  explorer:{label:'Spontaneous Explorer',icon:'route',desc:'Unsure about leaving the airport, wants every step and a clear time to head back.',set:{passport:'Germany',visa:false,bags:'yes',carry:'trolley',travel:'alone',access:false,buffer:45,mode:'explore',interests:['food','canals'],budget:'budget'}}
+  stayer:{label:'Productive Stayer',icon:'laptop',desc:'Business traveler, stays airside, needs a quiet place to work.',set:{passport:'United States',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'stay',stayChips:['quiet','power','calls','food']}},
+  explorer:{label:'Spontaneous Explorer',icon:'route',desc:'Unsure about leaving the airport, wants every step and a clear time to head back.',set:{passport:'Germany',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'explore',interests:['food','canals'],budget:'budget'}}
 };
 const JUMPS = [['done','Gate reached + feedback'],['welcome','Welcome'],['flight','Flight'],['about','About you'],['choose','What do you want?'],['prefs:stay','Prefs · Stay'],['prefs:explore','Prefs · Explore'],['results:stay','Results · Stay'],['results:explore','Results · Explore'],['live:stay','Live · Stay'],['live:explore','Live · Explore']];
 
@@ -496,9 +563,9 @@ const IC = {
   suitcase:'<rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M8 7v13M16 7v13"/>',
   person:'<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20.5a6.5 6.5 0 0113 0"/>',
   people:'<circle cx="9" cy="7.5" r="3"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M3 20a6 6 0 0112 0M14.5 14.2A5 5 0 0121 19"/>',
-  family:'<circle cx="7.5" cy="6.5" r="2.6"/><circle cx="16.5" cy="6.5" r="2.6"/><circle cx="12" cy="13" r="1.9"/><path d="M3 20v-4a4.5 4.5 0 019 0M12 20v-4a4.5 4.5 0 019 0M9.5 20a2.5 2.5 0 015 0"/>',
   access:'<circle cx="11" cy="4.5" r="1.8"/><path d="M11 7.5V13h5l2.5 5.5M11 10h4.5M8 10.5a5.5 5.5 0 107.5 7.5"/>',
   passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   shield:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   back:'<path d="M15 18l-6-6 6-6"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -543,13 +610,15 @@ const gq = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 const gd = (o,d,mode) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=${mode}`;
 const mapA = (url,label='Open in Google Maps') => `<a class="maplink" href="${url}" target="_blank" rel="noopener">${ic('pin')}${label}</a>`;
 const needsVisa = c => (COUNTRIES.find(x=>x[0]===c)||[0,0])[1]===1;
-const boardTile = t => `<span class="board" aria-label="${t}"><span>${t[0]}</span><span>${t[1]}</span><i>:</i><span>${t[3]}</span><span>${t[4]}</span></span>`;
+// after a schedule change the airline has not confirmed a new boarding time yet, so we mark it as estimated
+const boardEst = () => S.earlier || S.delay;
+const boardTile = t => `<span class="board ${boardEst()?'est':''}" aria-label="${boardEst()?`about ${t}, estimated`:t}"><span>${t[0]}</span><span>${t[1]}</span><i>:</i><span>${t[3]}</span><span>${t[4]}</span>${boardEst()?'<b class="est-q" title="Estimated: new boarding time not confirmed by the airline yet">?</b>':''}</span>`;
 const dots = n => `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 
 /* ---------- state ---------- */
 function defaults(){ return {
   screen:'welcome', flightNo:'KL 0691', landing:'08:35', ticket:'idle',
-  passport:'Germany', visa:false, bags:'yes', bagsFromTicket:false, arrNS:false, carry:'trolley', travel:'alone', access:false, buffer:45,
+  passport:'', visa:false, bags:null, bagsFromTicket:false, arrNS:false, carry:null,  access:null, buffer:45,
   mode:null, stayChips:['quiet','power','food'], interests:['food','canals'], budget:'mid', transport:'train',
   adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, tlOpen:false, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
 };}
@@ -558,8 +627,7 @@ let S = defaults();
 /* ---------- time model ---------- */
 function pickActs(budget){
   const sc0 = a => a.tags.filter(t=>S.interests.includes(t)).length;
-  const kidB = a => (S.travel==='kids' && a.kidsOnly) ? 1 : 0;
-  const sc = a => sc0(a)+kidB(a);
+  const sc = sc0;
   const ranked = ACTS.filter(allowedAct).sort((a,b)=>sc(b)-sc(a)||a.order-b.order);
   const out = []; let used = 0;
   for (const a of ranked){
@@ -573,26 +641,24 @@ function pickActs(budget){
 }
 function allowedAct(a){
   if (S.access && !a.stepFree) return false;
-  if (S.travel==='kids' && !a.kid) return false;
   if (a.pwdOnly && !S.access) return false;
-  if (a.kidsOnly && S.travel!=='kids') return false;
   return true;
 }
 
 function plan(){
   syncBoard();
   const land = toMin(S.landing);
-  const kids = S.travel==='kids', pwd = S.access, nb = S.bags!=='yes', locker = S.carry!=='small' || nb;
+  const pwd = S.access, nb = S.bags!=='yes', locker = !['small','none'].includes(S.carry) || nb;
   const build = (peak,useAdj) => {
     const A = k => useAdj ? (S.adj[k]||0) : 0;
     const d = {
-      passOut: Math.max(0,(S.arrNS?40:20)+(kids?10:0)+(pwd?15:0)+(nb?30:0)+A('passOut')),
+      passOut: Math.max(0,(S.arrNS?40:20)+(pwd?15:0)+(nb?30:0)+A('passOut')),
       locker: locker ? Math.max(0,15+A('locker')) : 0,
       trainOut: Math.max(10,25+(pwd?5:0)+A('trainOut')),
       walkBack: Math.max(0,13+A('walkBack')),
       trainBack: Math.max(5,15+A('trainBack')),
       bag: locker ? Math.max(0,5+A('bag')) : 0,
-      security: Math.max(5,20+(kids?10:0)+(pwd?10:0)+(nb?30:0)+(peak?20:0)+A('security')),
+      security: Math.max(5,20+(pwd?10:0)+(nb?30:0)+(peak?20:0)+A('security')),
       passBack: Math.max(5,15+A('passBack')),
       walkGate: Math.max(0,15+(pwd?10:0)+A('walkGate'))
     };
@@ -654,13 +720,14 @@ function nav(){
 function cta(label,act,v,disabled){ return `<div class="actions"><button class="btn primary" data-act="${act}" ${v?`data-v="${v}"`:''} ${disabled?'disabled':''}>${label}</button></div>`; }
 function seg(label,k,opts,hint){
   const cur = String(S[k]);
-  const LIC = {bags:'tag',carry:'suitcase',travel:'people',access:'access',budget:'euro',transport:'route'};
+  const LIC = {bags:'tag',carry:'suitcase',access:'access',budget:'euro',transport:'route'};
   return `<div class="field"><span class="lab lab-ic" id="l_${k}">${LIC[k]?ic(LIC[k]):''}${label}</span><div class="seg ${opts.length===4?'four':''}" role="group" aria-labelledby="l_${k}">${opts.map(([v,t,i,sub])=>`<button type="button" class="${i?'withic':''}" data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}">${i?ic(i):''}<span class="st-t">${t}</span>${sub?`<span class="st-s">${sub}</span>`:''}</button>`).join('')}</div>${hint||''}</div>`;
 }
 function chips(k,list){
   return `<div class="chips" role="group">${list.map(([v,t,i])=>`<button type="button" class="chip" data-act="chip" data-k="${k}" data-v="${v}" aria-pressed="${S[k].includes(v)}">${ic(i)}${t}</button>`).join('')}</div>`;
 }
-function infoTip(label,body){ return `<details class="itip"><summary>${ic('info')}<span>${label}</span></summary><div>${body}</div></details>`; }
+// help icon sits to the right of its question (absolute in .field); the text opens below the answers
+function infoTip(label,body){ return `<details class="itip"><summary aria-label="${label}" title="${label}">${ic('info')}<span>${label}</span></summary><div>${body}</div></details>`; }
 function etaText(){
   if (S.passport==='United States') return ['No eTA needed','US citizens can fly to Canada without an eTA. Bring your passport.'];
   if (S.passport==='Canada') return ['Canadian passport','Travel with your valid Canadian passport.'];
@@ -678,8 +745,9 @@ function alerts(){
   if (S.gateChange) h += `<div class="info">${ic('bell')}<div><b>Gate change: KL 0691 now leaves from D3.</b> Still Pier D, walking time is about the same.</div></div>`;
   return h;
 }
-function bufFeedback(){
-  return `<p class="fb">Boarding <b>${BT()}</b> · you'll be at gate ${GT()} <b>${S.buffer} min early</b>.</p>${S.buffer<30?`<p class="warn">${ic('info')}<span>Under 30 min is tight. The gate can close before you arrive.</span></p>`:''}`;
+// short = only the warning (About you); the full line stays in the buffer sheet
+function bufFeedback(short){
+  return `${short?'':`<p class="fb">Boarding <b>${BT()}</b> · you'll be at gate ${GT()} <b>${S.buffer} min early</b>.</p>`}${S.buffer<30?`<p class="warn">${ic('info')}<span>Under 30 min is tight. The gate can close before you arrive.</span></p>`:''}`;
 }
 function delayInfo(){
   if (!S.delay) return '';
@@ -740,17 +808,36 @@ function heroArt(){
     for (let y=h.top; y<286; y+=26) for (let c=0;c<cols;c++) win += `<rect x="${(h.x+gap+c*(cw+gap)).toFixed(1)}" y="${y}" width="${cw}" height="15" rx="5.5" fill="#2B4AB5" opacity=".85"/>`;
     win += `<rect x="${h.x+h.w/2-7}" y="296" width="14" height="22" rx="7" fill="#16203F"/>`;
   });
-  return `<svg viewBox="0 0 440 400" role="img" aria-label="Amsterdam canal houses with a dotted flight path to gate D7">
+  // Lisbon: houses stepping up the hill to the castle, suspension bridge over the river
+  const lisH = [[10,250,38],[48,234,34],[82,218,36],[118,202,34],[152,188,46]];
+  let lis = lisH.map(([x,y,w])=>`<path d="M${x} 318V${y}l${w/2} -16 ${w/2} 16v${318-y}z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('');
+  lisH.forEach(([x,y,w])=>{ for(let yy=y+10; yy<300; yy+=24) lis += `<rect x="${x+w/2-5}" y="${yy}" width="10" height="13" rx="5" fill="#2B4AB5" opacity=".85"/>`; });
+  lis += `<path d="M150 188V160h7v-8h8v8h8v-8h8v8h8v-8h8v8h7v28z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="276" y="198" width="9" height="120" fill="#16203F"/><rect x="396" y="198" width="9" height="120" fill="#16203F"/>
+    <path d="M222 292Q252 262 280 200Q340 300 400 200Q422 246 440 262" fill="none" stroke="#2B4AB5" stroke-width="2.6"/>
+    <path d="M300 238V292M320 256V292M340 262V292M360 256V292M380 238V292M246 270V292M262 248V292M418 240V292" stroke="#2B4AB5" stroke-width="1.4"/>
+    <line x1="222" y1="292" x2="440" y2="292" stroke="#16203F" stroke-width="3"/>`;
+  // Singapore: three towers carrying the sky deck, two garden trees
+  let sin = [200,246,292].map(x=>`<path d="M${x} 318L${x+3} 176H${x+33}L${x+36} 318z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('');
+  [200,246,292].forEach(x=>{ for(let y=190; y<304; y+=18) sin += `<rect x="${x+9}" y="${y}" width="18" height="8" rx="4" fill="#2B4AB5" opacity=".85"/>`; });
+  sin += `<path d="M186 172Q262 158 346 164L350 176Q264 172 190 184z" fill="#16203F"/>
+    ${[66,122].map(x=>`<path d="M${x-4} 318L${x-2} 248H${x+2}L${x+4} 318z" fill="#16203F"/><path d="M${x} 250L${x-28} 226H${x+28}z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x} 250V226M${x-14} 238L${x-18} 226M${x+14} 238L${x+18} 226" stroke="#2B4AB5" stroke-width="1.6"/>`).join('')}
+    <path d="M370 318V232h22v86M398 318V206h24v112" fill="none" stroke="#16203F" stroke-width="2" opacity=".35"/>`;
+  return `<svg viewBox="0 0 440 400" role="img" aria-label="City skyline with a dotted flight path">
     <circle cx="318" cy="92" r="62" fill="#E6EBF8"/>
     <path d="M30 150C120 40 290 30 392 128" fill="none" stroke="#2B4AB5" stroke-width="2.6" stroke-dasharray="0.5 10" stroke-linecap="round"/>
     <circle cx="30" cy="150" r="6" fill="#16203F"/>
     <g transform="translate(380 112) rotate(132) scale(1.5)" fill="#16203F"><path d="${IC.plane.match(/d="([^"]+)"/)[1]}" transform="translate(-12 -12)"/></g>
+    <g class="city on" data-i="0">
     ${houses.map(h=>`<path d="${h.d}" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('')}
     ${win}
     <line x1="388" y1="318" x2="388" y2="250" stroke="#16203F" stroke-width="3"/>
     <rect x="346" y="206" width="84" height="50" rx="8" fill="#16203F"/>
     <text x="388" y="229" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="700" fill="#FBF6E8">D7</text>
     <text x="388" y="248" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#FBF6E8" opacity=".85">14:50</text>
+    </g>
+    <g class="city" data-i="1">${lis}</g>
+    <g class="city" data-i="2">${sin}</g>
     <rect x="0" y="318" width="440" height="82" fill="#E6EBF8"/>
     <path d="M10 342c14 0 14-6 28-6s14 6 28 6 14-6 28-6 14 6 28 6 14-6 28-6 14 6 28 6M180 364c14 0 14-6 28-6s14 6 28 6 14-6 28-6 14 6 28 6 14-6 28-6 14 6 28 6M40 384c14 0 14-5 28-5s14 5 28 5 14-5 28-5 14 5 28 5" fill="none" stroke="#2B4AB5" stroke-width="2" stroke-linecap="round" opacity=".7"/>
     <line x1="0" y1="318" x2="440" y2="318" stroke="#16203F" stroke-width="2.2"/>
@@ -763,8 +850,8 @@ const doneArt = `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" c
 /* ---------- screens ---------- */
 function vWelcome(){
   return `<section class="hero">
-    <div>
-      <p class="eyebrow">Layovers at Amsterdam Schiphol</p>
+    <div class="hero-text">
+      <p class="eyebrow cities" aria-live="polite"><span class="on" data-i="0">Layovers at Amsterdam Schiphol</span><span data-i="1">Layovers at Lisbon · coming soon</span><span data-i="2">Layovers at Singapore Changi · coming soon</span></p>
       <h1>Your layover,<br><em>planned to the minute.</em></h1>
       <p class="lede">Tell us your connection. We plan the hours in between and tell you exactly when to head back.</p>
       <ul class="benefits">
@@ -778,45 +865,85 @@ function vWelcome(){
   </section>`;
 }
 
+/* compact itinerary for the flight screen: inbound (status only) + outbound (planning anchor) */
+function legCard({dir,fn,from,fromCity,to,toCity,status,warn,keyLabel,keyVal,details,foot}){
+  return `<article class="leg" aria-label="${dir} flight ${fn}">
+    <div class="leg-top"><span class="t-label">${dir}</span><span class="t-status ${warn?'del':''}">${status}</span></div>
+    <div class="leg-main">
+      <div class="leg-route"><b class="t-fn">${fn}</b><span>${from} ${ic('plane')} ${to}</span><small>${fromCity} to ${toCity}</small></div>
+      <div class="leg-key"><span class="t-label">${keyLabel}</span>${keyVal}</div>
+    </div>
+    <details class="leg-more"><summary>More details</summary><dl class="t-grid">${details.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></details>
+    ${foot?`<div class="leg-foot">${foot}</div>`:''}
+  </article>`;
+}
+function itinerary(){
+  // inbound: scheduled 08:10, actual landing from ticket or manual entry; demo shows it 25 min late
+  const sched = toMin('08:10'), late = toMin(S.landing) - sched;
+  const inStatus = late>5 ? `Landed · ${late} min late` : late<-5 ? `Landed · ${-late} min early` : 'Landed on time';
+  const del = S.delay;
+  const outStatus = S.earlier ? 'Departs 20 min earlier' : S.gateChange&&!del ? 'Gate changed' : del ? 'Delayed 60 min' : 'On time';
+  return `<div class="legs">
+    ${legCard({dir:'Arriving',fn:'KL 1692',from:'LIS',fromCity:'Lisbon',to:'AMS',toCity:'Amsterdam',status:inStatus,warn:late>5,
+      keyLabel:'Landed',keyVal:`<b class="leg-time">${esc(S.landing)}</b>`,
+      details:[['Scheduled','08:10'],['Landed',esc(S.landing)],['From','Lisbon, inside Schengen'],['Bags','Checked through to YYZ']]})}
+    <div class="leg-gap" aria-hidden="true"><span></span>Layover at Schiphol<span></span></div>
+    ${legCard({dir:'Connecting',fn:esc(S.flightNo)||'KL 0691',from:'AMS',fromCity:'Amsterdam',to:'YYZ',toCity:'Toronto',status:outStatus,warn:del||S.earlier||S.gateChange,
+      keyLabel:'Boarding',keyVal:boardTile(BT()),
+      details:[['Departs',S.earlier?'<s>15:20</s> 15:00':del?'<s>15:20</s> 16:20':'15:20'],['Gate',`${GT()} · Pier D`]],
+      foot:`Last checked ${S.lastChecked}`})}
+  </div>`;
+}
 function vFlight(){
   const t = S.ticket;
+  // three states: idle (button), reading (scan animation), done (short confirmation)
   const up = t==='done'
-    ? `<div class="up-ok">${ic('check')}<div><b>Ticket read</b><span>KL 1692 Lisbon to Amsterdam, lands 08:35 · connecting KL 0691 to Toronto · one booking, so your bags go through to YYZ</span></div></div>`
-    : `<button class="btn secondary" data-act="upload" ${t==='reading'?'disabled':''}>${t==='reading'?'<span class="spin"></span> Reading your ticket':ic('upload')+' Upload PDF ticket'}</button><p class="hint">Demo: reading the ticket is simulated.</p>`;
-  return `${head('Your flights','Upload your ticket or check the details below.')}
-  <div class="upload ${t}">${up}</div>
-  <div class="grid2">
+    ? `<div class="up-ok">${ic('check')}<b>Ticket read</b></div>`
+    : t==='reading'
+    ? `<div class="scan" role="status" aria-live="polite"><div class="scan-doc" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="scan-bar"></span></div><div class="scan-txt"><b>Reading your ticket</b><span class="scan-steps"><span>Finding your flights</span><span>Checking times and gates</span><span>Checking your bags</span></span></div></div>`
+    : `<button class="btn secondary" data-act="upload">${ic('upload')} Upload PDF ticket</button><p class="hint">Demo: reading the ticket is simulated.</p>`;
+  // flight data comes from the ticket; manual entry is only the fallback
+  const manual = t==='manual', ready = t==='done' || manual;
+  return `${head('Your flights','Upload your ticket and we read your flights.')}
+  ${manual ? '' : `<div class="upload ${t}">${up}</div>`}
+  ${t==='idle' ? `<button class="link manual-link" data-act="manual">Enter flight details manually</button>` : ''}
+  ${manual ? `<div class="manual-box"><div class="grid2">
     <label class="field"><span>Connecting flight</span><input data-bind="flightNo" value="${esc(S.flightNo)}" autocomplete="off" spellcheck="false"></label>
     <label class="field"><span>Your arriving flight lands at</span><input type="time" data-bind="landing" value="${esc(S.landing)}"></label>
-  </div>
-  ${flightCard(false)}
-  ${cta('Continue','go','about')}`;
+  </div><button class="link" data-act="upload">Upload PDF ticket instead</button></div>` : ''}
+  ${ready ? itinerary() : ''}
+  ${t==='done' ? `<button class="link manual-link" data-act="manual">Not the right data? Change manually</button>` : ''}
+  ${cta('Continue','go','about',!ready)}`;
 }
 
 function vAbout(){
   const vn = needsVisa(S.passport);
-  return `${head('About you','A few details change how long the airport takes.')}
-  <div class="form">
-    <label class="field"><span class="lab-ic">${ic('passport')}Passport</span><select data-bind="passport">${COUNTRIES.map(([c])=>`<option ${c===S.passport?'selected':''}>${c}</option>`).join('')}</select></label>
-    ${S.arrNS&&vn?`<label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
+  return `${head('About you','A few details change how much time you have available.')}
+  <div class="form sections">
+    <div class="field"><label for="pp" class="lab-ic">${ic('passport')}Passport country</label><select id="pp" data-bind="passport"><option value="" disabled ${S.passport?'':'selected'}>Select your country</option>${COUNTRIES.map(([c])=>`<option ${c===S.passport?'selected':''}>${c}</option>`).join('')}</select>
+    ${infoTip('Why do we ask?','We only ask for the country on your passport, nothing else. It decides which visa and entry rules apply, for leaving Schiphol and for your onward flight to Canada.')}</div>
+    ${S.arrNS&&vn?`<div class="field"><label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
     ${infoTip('Why do we ask?','You land outside the Schengen area. To leave Schiphol and go into Amsterdam, your passport needs a Schengen visa (a residence permit of a Schengen country also works). Without one you stay airside, and your Stay plan works fine.')}
-    ${!S.visa?`<p class="note">${DEMONYM[S.passport]} passports need a Schengen visa to leave the airport. You can still plan a stay airside.</p>`:''}`:''}
-    ${seg('Will your checked bags go through to Toronto?','bags',[['yes','Yes','tag','Through to YYZ'],['no','No','bagout','Collect at AMS'],['unsure','Not sure','question','We plan safe']],
+    ${!S.visa?`<p class="note">${DEMONYM[S.passport]} passports need a Schengen visa to leave the airport. You can still plan a stay airside.</p>`:''}</div>`:''}
+    ${seg('Will your checked bags go through to Toronto?','bags',[['no','No','bagout','Collect at AMS'],['yes','Yes','tag','Through to YYZ'],['unsure','Not sure','question','We plan safe']],
       (S.bagsFromTicket&&S.bags==='yes'?`<p class="plus">${ic('check')} Read from your ticket: one booking, bags go through to YYZ.</p>`:'')
       +(S.bags==='unsure'?`<p class="plus">We plan as if you collect them: +30 min and a large locker. Better safe than rushed.</p>`:'')
       +(S.bags==='no'?`<p class="plus">+30 min to collect and re-check your bags, plus a large locker in town.</p>`:'')
       +infoTip('How do I know?','Look at the bag tag receipt you got at check-in, often stuck to your boarding pass. If it shows <b>YYZ</b>, your bags go straight to Toronto. If it shows <b>AMS</b>, you collect them here. One booking for both flights usually means they go through.'))}
-    ${seg('Carry-on','carry',[['small','Small bag','backpack','No locker'],['trolley','Cabin trolley','trolley','Medium locker'],['large','Large bag','suitcase','Large locker']], S.carry==='small'?`<p class="plus">No locker needed. Saves 20 min.</p>`:'')}
-    ${seg('Travelling','travel',[['alone','Alone','person'],['colleague','With a colleague','people'],['kids','With kids','family']], S.travel==='kids'?`<p class="plus">+10 min at passport control and security.</p>`:'')}
+    ${seg('Carry-on','carry',[['small','Small bag','backpack','No locker'],['trolley','Cabin trolley','trolley','Medium locker'],['large','Large bag','suitcase','Large locker']], (S.carry==='small'||S.carry==='none'?`<p class="plus">No locker needed. Saves 20 min.</p>`:'')
+      +`<button class="link no-carry" data-act="set" data-k="carry" data-v="none" aria-pressed="${S.carry==='none'}">${S.carry==='none'?ic('check')+' ':''}I don't have any carry-on</button>`)}
     ${seg('Do you or anyone with you need step-free routes or assistance?','access',[['false','No','walk'],['true','Yes','access','Step-free + help']], S.access?`<p class="plus">We add time: +15 min on the way out, +10 min security, +10 min to the gate, +5 min to the station. City stops are step-free only.</p>${assistNote()}`:'')}
     <div class="field slider">
       <label for="buf1" class="lab-ic">${ic('clock')}<span>Be at my gate at least <b data-bufval>${S.buffer}</b> min before boarding</span></label>
       <input id="buf1" type="range" min="15" max="120" step="5" value="${S.buffer}" data-bind="buffer">
       <div class="scale"><span>15</span><span>120 min</span></div>
-      <div id="bufFb">${bufFeedback()}</div>
+      <div id="bufFb" data-short="1">${bufFeedback(true)}</div>
     </div>
   </div>
-  ${cta('Continue','go','choose')}`;
+  ${(() => { // nothing is pre-selected, so every question needs an answer before we can plan
+    const done = S.passport && S.bags && S.carry && S.access!==null;
+    return cta('Continue','go','choose',!done) + (done?'':'<p class="hint gate-hint">Answer all questions to continue.</p>');
+  })()}`;
 }
 
 function vChoose(){
@@ -841,7 +968,7 @@ function vChoose(){
 
 function vPrefs(){
   if (S.mode==='stay') return `${head('What do you need?',`We match places near gate ${GT()} to your choices.`)}
-    <div class="form"><div class="field"><span class="lab">Select all that matter</span>${chips('stayChips',S.travel==='kids'?[KIDS_CHIP,...STAY_CHIPS]:STAY_CHIPS)}</div></div>
+    <div class="form"><div class="field"><span class="lab">Select all that matter</span>${chips('stayChips',STAY_CHIPS)}</div></div>
     ${cta('Show my plan','go','results')}`;
   const note = (S.transport!=='train'?'We still plan with the train: ':'')+'it is the fastest and most predictable option (15 min, every 10 min, no traffic).';
   return `${head('What do you like?','We pick stops that fit your time and taste.')}
@@ -888,10 +1015,7 @@ function vStay(){
   ${S.access?`<h3 class="sec">Assistance</h3><article class="pcard assist"><header><div><h4>Assistance meeting point</h4><span class="where">Pier D, at the assistance call point next to passport control D</span></div><span class="price">Free</span></header>
     <p class="tip">Press the call button or tell staff your flight. They take you through passport control and to gate ${GT()}.</p>
     <div class="leave"><span>Be at the meeting point by</span><b>${fmt(assistMeet())}</b></div>${mapA(gq('Schiphol Airport assistance Pier D'))}</article>${assistNote()}`:''}
-  ${S.travel==='kids'&&S.stayChips.includes('kids')?`<h3 class="sec">For the kids</h3><div class="cards">${KIDSPOTS.map(k=>`<article class="pcard"><header><div><h4>${k.name}</h4><span class="where">${k.where}</span></div><span class="price">${k.price}</span></header>
-    <ul class="facts"><li>${ic('check')}<span>Good for</span><b>${k.ages}</b></li><li>${ic('walk')}<span>${S.access?'To meeting point':`To gate ${GT()}`}</span><b>${k.walk} min walk</b></li></ul>
-    <p class="tip"><b>Tip</b>${k.tip}</p><div class="leave"><span>Leave this spot by</span><b>${fmt(leaveFor(k.walk))}</b></div>${mapA(gq('Schiphol Airport '+k.name))}</article>`).join('')}</div>`:''}
-  <h3 class="sec">${S.travel==='kids'&&S.stayChips.includes('kids')?'Places to work or rest':'Places to work'} <small>${labels?'Matched to: '+labels:'Closest first'}</small></h3>
+  <h3 class="sec">Places to work <small>${labels?'Matched to: '+labels:'Closest first'}</small></h3>
   <div class="cards">${spaces.map(spaceCard).join('')}</div>
   <h3 class="sec">Food <small>Order times include 20 min to eat</small></h3>
   <div class="cards">${FOOD.map(foodCard).join('')}</div>
@@ -906,11 +1030,11 @@ function vExplore(){
   if (P.v0==='UNSAFE' || P.v0==='BLOCKED') return h + cta('Show my Stay plan','stayPlan');
   if (S.access) h += `<div class="info">${ic('info')}<div><b>Planned step-free.</b> Extra time is built into every airport step, and all city stops have no steps. KLM's free assistance can meet you at arrival and again at Schiphol Plaza on your way back: request it ideally 48 h before your flight.</div></div>`;
   const big = P.bigLocker, last = P.acts[P.acts.length-1];
-  const extras = [S.travel==='kids'?'+10 min with kids':'', S.access?'+15 min extra time included':'', P.nb?'+30 min to collect your checked bags':''].filter(Boolean).join(', ');
+  const extras = [S.access?'+15 min extra time included':'', P.nb?'+30 min to collect your checked bags':''].filter(Boolean).join(', ');
   let prev = 'Amsterdam Centraal';
   const actCard = a => { const o = prev; prev = a.q; const cost = typeof a.cost==='string'?a.cost:a.cost[S.budget];
     return `<article class="act"><div class="act-h"><h5>${a.name}</h5><span class="when">${fmt(a.at)} to ${fmt(a.end)}</span></div>
-      <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('clock')}<span>Time needed</span><b>${dur(a.need)}</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}${S.travel==='kids'?`<li>${ic('check')}<span>Family</span><b>Kid-friendly</b></li>`:''}</ul>
+      <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('clock')}<span>Time needed</span><b>${dur(a.need)}</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}</ul>
       <p class="tip"><b>Insider tip</b>${a.tip}</p><div class="act-f">${mapA(gd(o,a.q,'walking'))}<button class="btn small ghost" data-act="swap" data-v="${a.id}">${ic('swap')}Swap</button></div></article>`; };
   h += `<ol class="plan">
     <li><div class="step-h"><h4>${S.arrNS?'Passport control & exit':'Exit via Arrivals'}</h4><span class="when">${fmt(P.land)} · ${dur(d.passOut)}</span></div>
@@ -996,7 +1120,7 @@ function liveModel(){
     const gate = BOARD - S.buffer, fLeave = leaveFor(f.walk), lunch = Math.max(P.land+45, orderBy(f)-10);
     const steps = [
       {t:P.land,title:'Transfer to Pier D',sub:'Passport control for non-Schengen, then follow the D gates.',link:gq('Schiphol Airport Pier D')},
-      {t:P.land+30,title:S.travel==='kids'?`Play time at ${KIDSPOTS[0].name}`:`Work at ${sp.name}`,sub:`${sp.where} · ${sp.wifi} Wi-Fi`,link:gq('Schiphol Airport '+sp.name)},
+      {t:P.land+30,title:`Work at ${sp.name}`,sub:`${sp.where} · ${sp.wifi} Wi-Fi`,link:gq('Schiphol Airport '+sp.name)},
       {t:lunch,title:`Lunch at ${f.name}`,sub:`Order by ${fmt(orderBy(f))} · about ${f.wait} min wait`,link:gq('Schiphol Airport '+f.name)},
       {t:fLeave,title:`Walk to gate ${GT()}`,sub:`${f.walk} min walk, 5 min spare`,link:gq(`Schiphol Airport Gate ${GT()}`)}
     ];
@@ -1118,7 +1242,7 @@ function startLive(){ S.live = {clock:toMin(S.landing)*60, back:false, done:fals
 function renderTop(){
   $('#top').innerHTML = `<div class="top-in">
     <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2B4AB5"/><path d="M20.25 8.64A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round"/><path d="M21.6 18.4l2.9-3 2.8 3" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 11.5V16l3 2" fill="none" stroke="#FBF6E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Gate<i>Away</i></span></div>
-    <p class="promise"><span class="spark">${ic('spark')}</span><span><em>Make the most of your layover.</em><span class="lead"> We keep an eye on the clock.</span></span></p>
+    <button class="lang" data-act="lang" aria-label="Language: English" aria-expanded="${!$('#langmenu').hidden}">${ic('globe')}<span>EN</span></button>
     <button class="gear" data-act="gear" aria-label="Demo menu" aria-expanded="${!$('#demo').hidden}">${ic('gear')}</button>
   </div>`;
 }
@@ -1141,6 +1265,7 @@ function render(){
 function go(screen){
   if (screen==='prefs' && !S.mode) return;
   S.screen = screen;
+  if(!$('#langmenu').hidden){ $('#langmenu').hidden=true; renderTop(); }
   if (screen==='live') startLive();
   render();
   window.scrollTo({top:0});
@@ -1189,8 +1314,9 @@ const BACK = {flight:'welcome',about:'flight',choose:'about',prefs:'choose',resu
 const A = {
   go:v=>go(v),
   back:()=>BACK[S.screen]&&go(BACK[S.screen]),
+  manual:()=>{ S.ticket='manual'; render(); },
   upload:()=>{ S.ticket='reading'; render(); setTimeout(()=>{ S.ticket='done'; S.flightNo='KL 0691'; S.landing='08:35'; S.bags='yes'; S.bagsFromTicket=true; if(S.screen==='flight') render(); },1400); },
-  set:(v,t)=>{ const k=t.dataset.k; S[k] = v==='true'?true:v==='false'?false:v; if(k==='bags') S.bagsFromTicket=false; if(k==='travel'||k==='access') S.swaps={}; if(k==='travel') S.stayChips = S.travel==='kids' ? [...new Set(['kids',...S.stayChips])] : S.stayChips.filter(c=>c!=='kids'); render(); },
+  set:(v,t)=>{ const k=t.dataset.k; S[k] = v==='true'?true:v==='false'?false:v; if(k==='bags') S.bagsFromTicket=false; if(k==='access') S.swaps={}; render(); },
   chip:(v,t)=>{ const k=t.dataset.k, a=S[k]; S[k] = a.includes(v)?a.filter(x=>x!==v):[...a,v]; S.adj={}; S.swaps={}; render(); },
   pick:v=>{ S.mode=v; render(); },
   buf:()=>openBuf(),
@@ -1218,7 +1344,7 @@ const A = {
   fbSend:()=>{
     const f=S.fb, lv=S.live||{};
     // answers plus the context of this layover, so feedback can be analysed per segment
-    const row = {time:new Date().toISOString(), persona:S.persona||'', mode:S.mode, travel:S.travel, access:S.access, buffer:S.buffer, bags:S.bags, carry:S.carry,
+    const row = {time:new Date().toISOString(), persona:S.persona||'', mode:S.mode, access:S.access, buffer:S.buffer, bags:S.bags, carry:S.carry,
       verdict:plan().verdict, confidence:f.conf, times:f.times, steps_off:f.steps.join('|'), followed_plan:f.follow, pmf:f.pmf, improve:f.text,
       contact_ok:f.contact, email:f.contact?f.email:'', stays_extended:Object.keys(lv.extra||{}).length, stops_skipped:(lv.skipped||[]).length, missed_trains:lv.missed||0,
       flight_events:['delay','gateChange','earlier'].filter(k=>S[k]).join('|')};
@@ -1227,7 +1353,11 @@ const A = {
   },
   fbExport:()=>fbExport(),
   fbClear:()=>{ try{ localStorage.removeItem('gateaway_feedback'); }catch(e){} renderDemo(); },
-  gear:()=>{ const d=$('#demo'); d.hidden=!d.hidden; if(!d.hidden) renderDemo(); renderTop(); },
+  lang:()=>{ const m=$('#langmenu'); m.hidden=!m.hidden; $('#demo').hidden=true;
+    // dummy switch: only English exists in the prototype
+    m.innerHTML = [['English','EN',true],['Português','PT'],['Deutsch','DE'],['Nederlands','NL'],['Español','ES']].map(([n,c,on])=>`<button class="lm-opt" role="menuitemradio" aria-checked="${!!on}" ${on?'':'disabled'}><span>${n}</span><small>${on?ic('check'):'coming soon'}</small></button>`).join('');
+    renderTop(); },
+  gear:()=>{ $('#langmenu').hidden=true;  const d=$('#demo'); d.hidden=!d.hidden; if(!d.hidden) renderDemo(); renderTop(); },
   demo:v=>{ S.demo=v; S.adj={}; renderDemo(); render(); },
   jump:v=>{ if(v==='done'){ $('#demo').hidden=true; renderTop(); if(!S.mode) S.mode='explore'; go('live'); S.live.clock=(BOARD-5)*60; S.live.back=true; render(); return; }
     const [s,m]=v.split(':'); if(m) S.mode=m; if((s==='prefs'||s==='results'||s==='live')&&!S.mode) S.mode='explore';
@@ -1254,7 +1384,7 @@ document.addEventListener('click',e=>{
   A[t.dataset.act] && A[t.dataset.act](t.dataset.v,t,e);
 });
 document.addEventListener('keydown',e=>{
-  if (e.key==='Escape'){ if(!$('#modal').hidden) closeModal(); else if(!$('#demo').hidden){ $('#demo').hidden=true; renderTop(); } }
+  if (e.key==='Escape'){ if(!$('#langmenu').hidden){ $('#langmenu').hidden=true; renderTop(); } else if(!$('#modal').hidden) closeModal(); else if(!$('#demo').hidden){ $('#demo').hidden=true; renderTop(); } }
   const t = e.target.closest && e.target.closest('[role=button][data-act]');
   if (t && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); t.click(); }
 });
@@ -1263,7 +1393,7 @@ document.addEventListener('input',e=>{
   if (k==='buffer'){
     S.buffer = +t.value;
     document.querySelectorAll('[data-bufval]').forEach(x=>x.textContent=S.buffer);
-    const fb = document.getElementById('bufFb'); if (fb) fb.innerHTML = bufFeedback();
+    const fb = document.getElementById('bufFb'); if (fb) fb.innerHTML = bufFeedback(!!fb.dataset.short);
     renderRail();
   } else if (k==='flightNo') S.flightNo = t.value;
   else if (k==='fbText') S.fb.text = t.value;
@@ -1287,6 +1417,12 @@ setInterval(()=>{
 },1000);
 
 renderTop(); render(); measure();
+let cityIdx = 0;
+setInterval(()=>{
+  if (S.screen!=='welcome' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  cityIdx = (cityIdx+1)%3;
+  document.querySelectorAll('.hero-art .city, .eyebrow.cities span').forEach(el=>el.classList.toggle('on', +el.dataset.i===cityIdx));
+},3500);
 window.addEventListener('resize',measure);
 </script>
 </body>
