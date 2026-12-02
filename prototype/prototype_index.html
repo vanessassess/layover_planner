@@ -114,6 +114,16 @@ h1,h2,h3,h4,h5{margin:0}
 .benefits b{display:block;font-size:17px}
 .benefits span{color:var(--ink2);font-size:15.5px}
 .hero-art{order:-1;max-width:420px;width:100%;justify-self:center}
+/* phones: smaller picture and the main button right under the intro, benefits below it */
+@media(max-width:759px){
+  .hero-art{max-width:250px}
+  .hero-text{display:flex;flex-direction:column}
+  .hero-text .btn{order:4;margin-bottom:26px}
+  .hero-text .benefits{order:5;margin-bottom:8px}
+  .hero h1{font-size:clamp(34px,9vw,44px)}
+  .lede{font-size:17.5px;margin-bottom:18px}
+}
+@media(min-width:760px) and (max-width:1099px){.hero-art{max-width:340px}}
 .hero-art svg{width:100%;height:auto;display:block}
 @media(min-width:1100px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:28px}.hero-art{order:0}}
 
@@ -767,7 +777,7 @@ const doneArt = `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" c
 /* ---------- screens ---------- */
 function vWelcome(){
   return `<section class="hero">
-    <div>
+    <div class="hero-text">
       <p class="eyebrow">Layovers at Amsterdam Schiphol</p>
       <h1>Your layover,<br><em>planned to the minute.</em></h1>
       <p class="lede">Tell us your connection. We plan the hours in between and tell you exactly when to head back.</p>
