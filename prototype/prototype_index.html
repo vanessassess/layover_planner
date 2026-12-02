@@ -164,7 +164,21 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 /* upload */
 .upload{background:var(--card);border:1.5px dashed #C9C0AA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .upload.done{border-style:solid;border-color:var(--line)}
-.up-ok{display:flex;gap:12px;align-items:flex-start}
+.up-ok{display:flex;gap:12px;align-items:center;animation:rise .35s ease}
+.scan{display:flex;gap:16px;align-items:center}
+.scan-doc{position:relative;width:46px;height:58px;border:2px solid var(--delft);border-radius:8px;background:var(--paper);padding:10px 8px;display:grid;gap:6px;align-content:start;overflow:hidden;flex:none}
+.scan-doc i{display:block;height:3px;border-radius:2px;background:#C9C0AA}
+.scan-doc i:nth-child(2){width:70%}.scan-doc i:nth-child(4){width:50%}
+.scan-bar{position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(transparent,rgba(46,77,186,.35));border-bottom:2px solid var(--delft);animation:scan 1s ease-in-out infinite alternate}
+@keyframes scan{to{transform:translateY(44px)}}
+.scan-txt b{display:block}
+.scan-steps{display:grid;color:var(--ink2);font-size:15px}
+.scan-steps span{grid-area:1/1;opacity:0;animation:stepfade 1.4s linear forwards}
+.scan-steps span:nth-child(2){animation-delay:.47s}.scan-steps span:nth-child(3){animation-delay:.94s}
+@keyframes stepfade{0%{opacity:0}8%{opacity:1}30%{opacity:1}36%{opacity:0}}
+.scan-steps span:nth-child(3){animation-name:stepfadelast}
+@keyframes stepfadelast{0%{opacity:0}20%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.scan-bar{animation:none}.scan-steps span{animation:none}.scan-steps span:first-child{opacity:1}}
 .up-ok .ic{color:var(--delft);background:var(--dsoft);border-radius:50%;padding:6px;width:34px;height:34px}
 .manual-link{margin-top:12px}
 .manual-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
@@ -821,9 +835,12 @@ function vWelcome(){
 
 function vFlight(){
   const t = S.ticket;
+  // three states: idle (button), reading (scan animation), done (short confirmation)
   const up = t==='done'
-    ? `<div class="up-ok">${ic('check')}<div><b>Ticket read</b><span>KL 1692 Lisbon to Amsterdam, lands 08:35 · connecting KL 0691 to Toronto · one booking, so your bags go through to YYZ</span></div></div>`
-    : `<button class="btn secondary" data-act="upload" ${t==='reading'?'disabled':''}>${t==='reading'?'<span class="spin"></span> Reading your ticket':ic('upload')+' Upload PDF ticket'}</button><p class="hint">Demo: reading the ticket is simulated.</p>`;
+    ? `<div class="up-ok">${ic('check')}<b>Ticket read</b></div>`
+    : t==='reading'
+    ? `<div class="scan" role="status" aria-live="polite"><div class="scan-doc" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="scan-bar"></span></div><div class="scan-txt"><b>Reading your ticket</b><span class="scan-steps"><span>Finding your flights</span><span>Checking times and gates</span><span>Checking your bags</span></span></div></div>`
+    : `<button class="btn secondary" data-act="upload">${ic('upload')} Upload PDF ticket</button><p class="hint">Demo: reading the ticket is simulated.</p>`;
   // flight data comes from the ticket; manual entry is only the fallback
   const manual = t==='manual', ready = t==='done' || manual;
   return `${head('Your flights','Upload your ticket and we read your flights.')}
