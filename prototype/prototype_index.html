@@ -33,6 +33,15 @@ a{color:var(--delft2)}
 .brand i{font-style:normal;font-weight:700;color:var(--delft)}
 .gear{order:2;width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:none;display:grid;place-items:center;color:var(--ink3);cursor:pointer;opacity:.7}
 .gear:hover{opacity:1;border-color:var(--line)}
+.lang{order:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--delft2);font-weight:700;font-size:14px;cursor:pointer}
+.lang .ic{width:19px;height:19px}
+.lang[aria-expanded=true]{border-color:var(--delft)}
+.langmenu{position:fixed;top:calc(var(--hh) + 6px);right:64px;z-index:50;width:220px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -20px rgba(22,32,63,.5);padding:6px}
+.lm-opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-weight:600;cursor:pointer;text-align:left}
+.lm-opt[aria-checked=true]{background:var(--dsoft);color:var(--delft2)}
+.lm-opt[disabled]{color:var(--ink3);cursor:default}
+.lm-opt small{font-size:12.5px;font-weight:500}
+.lm-opt .ic{width:16px;height:16px}
 @media(min-width:760px){.top-in{padding:12px 24px}}
 /* layout */
 .shell{max-width:1180px;margin:0 auto;padding:0 16px 40px}
@@ -419,6 +428,7 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
   <aside class="rail" id="rail" aria-label="Progress"></aside>
   <main id="main" tabindex="-1"></main>
 </div>
+<div class="langmenu" id="langmenu" hidden role="menu" aria-label="Language"></div>
 <div class="demo" id="demo" hidden role="dialog" aria-label="Demo controls"></div>
 <div class="modal" id="modal" hidden></div>
 
@@ -492,6 +502,7 @@ const IC = {
   family:'<circle cx="7.5" cy="6.5" r="2.6"/><circle cx="16.5" cy="6.5" r="2.6"/><circle cx="12" cy="13" r="1.9"/><path d="M3 20v-4a4.5 4.5 0 019 0M12 20v-4a4.5 4.5 0 019 0M9.5 20a2.5 2.5 0 015 0"/>',
   access:'<circle cx="11" cy="4.5" r="1.8"/><path d="M11 7.5V13h5l2.5 5.5M11 10h4.5M8 10.5a5.5 5.5 0 107.5 7.5"/>',
   passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   shield:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   back:'<path d="M15 18l-6-6 6-6"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -1111,6 +1122,7 @@ function startLive(){ S.live = {clock:toMin(S.landing)*60, back:false, done:fals
 function renderTop(){
   $('#top').innerHTML = `<div class="top-in">
     <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2B4AB5"/><path d="M20.25 8.64A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round"/><path d="M21.6 18.4l2.9-3 2.8 3" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 11.5V16l3 2" fill="none" stroke="#FBF6E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Gate<i>Away</i></span></div>
+    <button class="lang" data-act="lang" aria-label="Language: English" aria-expanded="${!$('#langmenu').hidden}">${ic('globe')}<span>EN</span></button>
     <button class="gear" data-act="gear" aria-label="Demo menu" aria-expanded="${!$('#demo').hidden}">${ic('gear')}</button>
   </div>`;
 }
@@ -1133,6 +1145,7 @@ function render(){
 function go(screen){
   if (screen==='prefs' && !S.mode) return;
   S.screen = screen;
+  if(!$('#langmenu').hidden){ $('#langmenu').hidden=true; renderTop(); }
   if (screen==='live') startLive();
   render();
   window.scrollTo({top:0});
@@ -1219,7 +1232,11 @@ const A = {
   },
   fbExport:()=>fbExport(),
   fbClear:()=>{ try{ localStorage.removeItem('gateaway_feedback'); }catch(e){} renderDemo(); },
-  gear:()=>{ const d=$('#demo'); d.hidden=!d.hidden; if(!d.hidden) renderDemo(); renderTop(); },
+  lang:()=>{ const m=$('#langmenu'); m.hidden=!m.hidden; $('#demo').hidden=true;
+    // dummy switch: only English exists in the prototype
+    m.innerHTML = [['English','EN',true],['Português','PT'],['Deutsch','DE'],['Nederlands','NL'],['Español','ES']].map(([n,c,on])=>`<button class="lm-opt" role="menuitemradio" aria-checked="${!!on}" ${on?'':'disabled'}><span>${n}</span><small>${on?ic('check'):'coming soon'}</small></button>`).join('');
+    renderTop(); },
+  gear:()=>{ $('#langmenu').hidden=true;  const d=$('#demo'); d.hidden=!d.hidden; if(!d.hidden) renderDemo(); renderTop(); },
   demo:v=>{ S.demo=v; S.adj={}; renderDemo(); render(); },
   jump:v=>{ if(v==='done'){ $('#demo').hidden=true; renderTop(); if(!S.mode) S.mode='explore'; go('live'); S.live.clock=(BOARD-5)*60; S.live.back=true; render(); return; }
     const [s,m]=v.split(':'); if(m) S.mode=m; if((s==='prefs'||s==='results'||s==='live')&&!S.mode) S.mode='explore';
@@ -1246,7 +1263,7 @@ document.addEventListener('click',e=>{
   A[t.dataset.act] && A[t.dataset.act](t.dataset.v,t,e);
 });
 document.addEventListener('keydown',e=>{
-  if (e.key==='Escape'){ if(!$('#modal').hidden) closeModal(); else if(!$('#demo').hidden){ $('#demo').hidden=true; renderTop(); } }
+  if (e.key==='Escape'){ if(!$('#langmenu').hidden){ $('#langmenu').hidden=true; renderTop(); } else if(!$('#modal').hidden) closeModal(); else if(!$('#demo').hidden){ $('#demo').hidden=true; renderTop(); } }
   const t = e.target.closest && e.target.closest('[role=button][data-act]');
   if (t && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); t.click(); }
 });
