@@ -195,6 +195,8 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .t-label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:700}
 .t-fn{font-family:var(--mono);font-size:21px}
 .t-status{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--dsoft);color:var(--delft2);white-space:nowrap}
+.mini-flight .mf-main{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}
+.mini-flight .mf-main>div{display:flex;flex-direction:column;gap:8px}
 .t-status.del{background:var(--ink);color:var(--paper)}
 .t-route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:8px 18px 18px}
 .t-route b{font-family:var(--serif);font-size:36px;display:block;line-height:1;font-weight:600}
@@ -487,6 +489,10 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .swap-opt:hover:not([disabled]){border-color:var(--delft)}
 .swap-opt[disabled]{opacity:.5;cursor:not-allowed}
 .swap-opt b{display:block}.swap-opt small{color:var(--ink2);font-size:14px}
+.swap-opt[aria-pressed=true]{border-color:var(--delft);background:var(--delft);color:#fff;box-shadow:0 0 0 4px var(--dsoft)}
+.swap-opt[aria-pressed=true] small,.swap-opt[aria-pressed=true] em{color:#fff}
+.swap-opt em .ic{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.sec>.ic{width:22px;height:22px;color:var(--delft);align-self:center}
 .swap-opt em{font-style:normal;font-size:13.5px;font-weight:700;color:var(--delft2);white-space:nowrap}
 .tog{width:18px;height:18px;border-radius:5px;border:2px solid var(--ink3);display:grid;place-items:center;flex:none}
 .tog .ic{width:13px;height:13px}
@@ -626,7 +632,7 @@ const dots = n => `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(i
 function defaults(){ return {
   screen:'welcome', hub:0, flightNo:'KL 0691', landing:'08:35', ticket:'idle',
   passport:'', visa:false, bags:null, bagsFromTicket:false, arrNS:false, carry:null,  access:null, buffer:45,
-  mode:null, stayChips:['quiet','power','food'], interests:['food','canals'], budget:'mid', transport:'train',
+  mode:null, stayChips:[], interests:['food','canals'], budget:'mid', transport:'train',
   adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, tlOpen:false, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
 };}
 let S = defaults();
@@ -762,22 +768,13 @@ function delayInfo(){
     ? `<div class="info">${ic('info')}<div><b>Using 45 of the 60 delay minutes.</b> You now plan with boarding at ${BT()}. We keep 15 min as reserve and alert you if the delay shrinks.<br><button class="link" data-act="useDelay" data-v="0">Undo, plan with 14:50</button></div></div>`
     : `<div class="info">${ic('info')}<div><b>KL 0691 is delayed 60 min.</b> We still plan with the original boarding time, 14:50, because delays can shrink.<br><button class="btn small primary" data-act="useDelay" data-v="1">Use 45 extra min</button> <span class="soft-note">We keep 15 min as reserve.</span></div></div>`;
 }
-function flightCard(live){
-  const del = S.delay;
+/* compact next-flight overview for the live screen: boarding time, status, refresh */
+function flightMini(){
+  const del = S.delay, warn = del||S.earlier||S.gateChange;
   const status = S.earlier ? 'Departs 20 min earlier' : S.gateChange&&!del ? 'Gate changed' : del ? 'Delayed 60 min' : 'On time';
-  return `<article class="ticket" aria-label="Flight status">
-    <div class="t-top"><div><span class="t-label">Connecting flight</span><b class="t-fn">KL 0691</b></div><span class="t-status ${del||S.earlier||S.gateChange?'del':''}">${status}</span></div>
-    <div class="t-route"><div><b>AMS</b><span>Amsterdam</span></div><div class="t-line">${ic('plane')}</div><div><b>YYZ</b><span>Toronto</span></div></div>
-    <div class="t-perf"></div>
-    <dl class="t-grid">
-      <div class="anchor"><dt>Boarding</dt><dd>${boardTile(BT())}</dd></div>
-      <div><dt>Departs</dt><dd>${S.earlier?'<s>15:20</s> 15:00':del?'<s>15:20</s> 16:20':'15:20'}</dd></div>
-      <div><dt>Gate</dt><dd>${GT()} · Pier D</dd></div>
-      <div><dt>Area</dt><dd>Non-Schengen</dd></div>
-    </dl>
-    ${del?`<p class="t-note">New boarding 15:50. ${S.useDelay?`You plan with ${BT()}, keeping 15 min reserve.`:'GateAway keeps planning with 14:50.'}</p>`:''}
-    <p class="t-note">Arriving: KL 1692 from ${S.arrNS?'outside Schengen (demo)':'Lisbon, inside Schengen'} · lands ${esc(S.landing)}</p>
-    <div class="t-foot"><span>Last checked ${S.lastChecked}</span>${live?`<button class="link" data-act="refresh" ${S.refreshing?'disabled':''}>${S.refreshing?'<span class="spin sm"></span> Checking':ic('refresh')+' Refresh flight status'}</button>`:''}</div>
+  return `<article class="ticket mini-flight" aria-label="Next flight">
+    <div class="mf-main"><div><span class="t-label">Boarding · KL 0691 · gate ${GT()}</span>${boardTile(BT())}</div><span class="t-status ${warn?'del':''}">${status}</span></div>
+    <div class="t-foot"><span>Last checked ${S.lastChecked}</span><button class="link" data-act="refresh" ${S.refreshing?'disabled':''}>${S.refreshing?'<span class="spin sm"></span> Checking':ic('refresh')+' Refresh flight status'}</button></div>
   </article>`;
 }
 function verdictBanner(P){
@@ -982,9 +979,10 @@ function vChoose(){
 }
 
 function vPrefs(){
-  if (S.mode==='stay') return `${head('What do you need?',`We match places near gate ${GT()} to your choices.`)}
+  // nothing is pre-selected: the plan needs at least one choice to match against
+  if (S.mode==='stay') return `${head('What do you need?','Tell us what matters to you. We match it to the places available at the airport and suggest the best fit.')}
     <div class="form"><div class="field"><span class="lab">Select all that matter</span>${chips('stayChips',STAY_CHIPS)}</div></div>
-    ${cta('Show my plan','go','results')}`;
+    ${cta('Show my plan','go','results',!S.stayChips.length)}${S.stayChips.length?'':'<p class="hint gate-hint">Select at least one to continue.</p>'}`;
   const note = (S.transport!=='train'?'We still plan with the train: ':'')+'it is the fastest and most predictable option (15 min, every 10 min, no traffic).';
   return `${head('What do you like?','We pick stops that fit your time and taste.')}
   <div class="form">
@@ -1001,7 +999,9 @@ function vStay(){
   const P = plan(), spaces = pickSpaces();
   if (!spaces.find(s=>s.id===S.space)) S.space = spaces[0].id;
   const labels = STAY_CHIPS.filter(c=>S.stayChips.includes(c[0])).map(c=>c[1].toLowerCase()).join(', ');
-  const spaceCard = s => `<article class="pcard" data-act="selSpace" data-v="${s.id}" role="button" tabindex="0" aria-pressed="${S.space===s.id}">
+  const sp = spaces.find(s=>s.id===S.space), fd = FOOD.find(f=>f.id===S.food) || FOOD[0];
+  const swapBtn = k => `<div class="act-f"><span></span><button class="btn small ghost" data-act="staySwap" data-v="${k}">${ic('swap')}Swap</button></div>`;
+  const spaceCard = s => `<article class="pcard">
     <header><div><h4>${s.name}</h4><span class="where">${s.where}</span></div><span class="price">${s.price}</span></header>
     <ul class="facts">
       <li>${ic('quiet')}<span>Quiet</span><b>${dots(s.quiet)}</b></li>
@@ -1011,9 +1011,9 @@ function vStay(){
       <li>${ic('walk')}<span>${S.access?'To meeting point':`To gate ${GT()}`}</span><b>${s.walk} min walk</b></li>
     </ul>
     <div class="leave"><span>Leave this spot by</span><b>${fmt(spaceLeave(s))}</b></div>
-    ${mapA(gq('Schiphol Airport '+s.name))}
+    ${swapBtn('space')}
   </article>`;
-  const foodCard = f => `<article class="pcard" data-act="selFood" data-v="${f.id}" role="button" tabindex="0" aria-pressed="${S.food===f.id}">
+  const foodCard = f => `<article class="pcard">
     <header><div><h4>${f.name}</h4><span class="where">${f.kind}</span></div><span class="price">${f.price}</span></header>
     <ul class="facts">
       <li>${ic('clock')}<span>Wait</span><b>${f.wait} min</b></li>
@@ -1021,19 +1021,19 @@ function vStay(){
     </ul>
     <p class="tip"><b>Tip</b>${f.tip}</p>
     <div class="leave"><span>Order by</span><b>${fmt(orderBy(f))}</b></div>
-    ${mapA(gq('Schiphol Airport '+f.name))}
+    ${swapBtn('food')}
   </article>`;
   return `${head('Your stay plan','Work, eat and walk to the gate on time.')}
   ${alerts()}
   <section class="verdict safe"><span class="v-tag">SAFE</span><div class="v-main"><b>Boarding ${BT()} at gate ${GT()}</b><span class="v-anchor">You'll be there ${S.buffer} min early · <button class="link" data-act="buf">change</button></span></div></section>
   ${delayInfo()}
-  ${S.access?`<h3 class="sec">Assistance</h3><article class="pcard assist"><header><div><h4>Assistance meeting point</h4><span class="where">Pier D, at the assistance call point next to passport control D</span></div><span class="price">Free</span></header>
+  ${S.access?`<h3 class="sec">${ic('access')}Assistance</h3><article class="pcard assist"><header><div><h4>Assistance meeting point</h4><span class="where">Pier D, at the assistance call point next to passport control D</span></div><span class="price">Free</span></header>
     <p class="tip">Press the call button or tell staff your flight. They take you through passport control and to gate ${GT()}.</p>
-    <div class="leave"><span>Be at the meeting point by</span><b>${fmt(assistMeet())}</b></div>${mapA(gq('Schiphol Airport assistance Pier D'))}</article>${assistNote()}`:''}
-  <h3 class="sec">Places to work <small>${labels?'Matched to: '+labels:'Closest first'}</small></h3>
-  <div class="cards">${spaces.map(spaceCard).join('')}</div>
-  <h3 class="sec">Food <small>Order times include 20 min to eat</small></h3>
-  <div class="cards">${FOOD.map(foodCard).join('')}</div>
+    <div class="leave"><span>Be at the meeting point by</span><b>${fmt(assistMeet())}</b></div></article>${assistNote()}`:''}
+  <h3 class="sec">${ic('laptop')}Place to work <small>${labels?'Matched to: '+labels:'Closest first'}</small></h3>
+  <div class="cards">${spaceCard(sp)}</div>
+  <h3 class="sec">${ic('cup')}Food <small>Order times include 20 min to eat</small></h3>
+  <div class="cards">${foodCard(fd)}</div>
   ${checklist()}
   ${P.v0==='SAFE'?`<div class="aside">${ic('route')}<div><b>You'd also have had time to explore the city.</b><span>${dur(P.city)} in Amsterdam, back at Schiphol by ${fmt(P.backBy)}.</span><br><button class="link" data-act="cityPlan">See the city plan</button></div></div>`:''}
   ${cta('Start my layover','startLive')}`;
@@ -1209,7 +1209,7 @@ function vLive(){
   <div class="demo-strip"><span>Demo time <b>${fmt(now)}</b></span><button class="btn small inkb" data-act="jump15">Jump 15 min ahead</button><button class="btn small ghost" data-act="nextStep">Next step</button></div>
   <ol class="lsteps">${L.steps.map((s,i)=>`<li class="lstep ${i<cur?'past':i===cur?'cur':''}" ${i===cur?'aria-current="step"':''}><time>${fmt(s.t)}</time><div><b>${s.title}</b><span>${s.sub}</span>${i===cur?`<div><a class="btn small primary dir" href="${s.link}" target="_blank" rel="noopener">${ic('pin')}Directions</a></div>`:''}</div></li>`).join('')}
     <li class="lstep end"><time>${fmt(L.gate)}</time><div><b>At gate ${GT()}</b><span>${S.buffer} min early · boarding ${BT()}</span></div></li></ol>
-  ${flightCard(true)}`;
+  ${flightMini()}`;
 }
 /* ---------- feedback after the layover: about 1 minute, 4 taps plus optional text ---------- */
 const FB_STEPS = {
@@ -1312,6 +1312,16 @@ function openSwap(id){
     <div class="swaps">${alts.length?alts.map(x=>`<button class="swap-opt" data-act="pickSwap" data-v="${id}:${x.a.id}" ${x.fits?'':'disabled'}><span><b>${x.a.name}</b><small>${dur(x.a.need)} · ${x.a.walk} min walk · ${typeof x.a.cost==='string'?x.a.cost:x.a.cost[S.budget]}</small></span><em>${x.fits?(x.spare?`Fits · ${x.spare} min spare`:'Fits exactly'):`Too long by ${-x.spare} min`}</em></button>`).join(''):'<p class="hint">No other stops fit your filters.</p>'}</div>
     <button class="btn ghost" data-act="closeModal">Keep ${esc(cur.short)}</button></div>`;
 }
+function openStaySwap(k){
+  const space = k==='space', list = space ? pickSpaces() : FOOD, cur = space ? S.space : S.food;
+  const sub = x => space ? `${x.where} · ${x.wifi} Wi-Fi · ${x.walk} min to gate ${GT()}` : `${x.kind} · ${x.price} · ${x.wait} min wait`;
+  const when = x => space ? `Leave by ${fmt(spaceLeave(x))}` : `Order by ${fmt(orderBy(x))}`;
+  const m = $('#modal'); m.hidden = false;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssw"><h3 id="ssw">${space?'Choose a place to work':'Choose where to eat'}</h3>
+    <p class="hint">${space?'Best match for your choices first.':'All close to gate '+GT()+'.'} Your gate time stays the same.</p>
+    <div class="swaps">${list.map(x=>`<button class="swap-opt" data-act="pickStay" data-v="${k}:${x.id}" aria-pressed="${x.id===cur}"><span><b>${x.name}</b><small>${sub(x)}</small></span><em>${x.id===cur?ic('check')+'Planned':when(x)}</em></button>`).join('')}</div>
+    <button class="btn ghost" data-act="closeModal">Keep ${esc(list.find(x=>x.id===cur)?.name||'this')}</button></div>`;
+}
 function closeModal(){ $('#modal').hidden = true; $('#modal').innerHTML = ''; render(); }
 function renderDemo(){
   $('#demo').innerHTML = `<div class="dm-h"><b>Demo controls</b><button class="icon" data-act="gear" aria-label="Close demo menu">${ic('x')}</button></div>
@@ -1333,7 +1343,7 @@ const A = {
   manual:()=>{ S.ticket='manual'; render(); },
   upload:()=>{ S.ticket='reading'; render(); setTimeout(()=>{ S.ticket='done'; S.flightNo='KL 0691'; S.landing='08:35'; S.bags='yes'; S.bagsFromTicket=true; if(S.screen==='flight') render(); },1400); },
   set:(v,t)=>{ const k=t.dataset.k; S[k] = v==='true'?true:v==='false'?false:v; if(k==='bags') S.bagsFromTicket=false; if(k==='access') S.swaps={}; render(); },
-  chip:(v,t)=>{ const k=t.dataset.k, a=S[k]; S[k] = a.includes(v)?a.filter(x=>x!==v):[...a,v]; S.adj={}; S.swaps={}; render(); },
+  chip:(v,t)=>{ const k=t.dataset.k, a=S[k]; S[k] = a.includes(v)?a.filter(x=>x!==v):[...a,v]; S.adj={}; S.swaps={}; if(k==='stayChips') S.space=null; render(); },
   pick:v=>{ S.mode=v; render(); },
   buf:()=>openBuf(),
   closeModal:()=>closeModal(),
@@ -1345,8 +1355,8 @@ const A = {
     render();
   },
   resetAdj:()=>{ S.adj={}; S.swaps={}; render(); },
-  selSpace:v=>{ S.space=v; render(); },
-  selFood:v=>{ S.food=v; render(); },
+  staySwap:v=>openStaySwap(v),
+  pickStay:v=>{ const [k,id]=v.split(':'); if(k==='space') S.space=id; else S.food=id; closeModal(); },
   stayPlan:()=>{ S.mode='stay'; go('results'); },
   cityPlan:()=>{ S.mode='explore'; go('results'); },
   startLive:()=>go('live'),
