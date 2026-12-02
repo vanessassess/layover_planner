@@ -511,6 +511,13 @@ let BOARD = BASE_BOARD;
 function syncBoard(){ BOARD = BASE_BOARD + (S.earlier?-20:0) + (S.delay&&S.useDelay?45:0); }
 const BT = () => fmt(BOARD);
 const GT = () => S.gateChange ? 'D3' : 'D7';
+/* layover airports, same order as the welcome page skylines; only Amsterdam has full plan data */
+const HUBS = [{code:'AMS',city:'Amsterdam',airport:'Amsterdam Schiphol',desc:'Lockers, train, canals and a clear time to head back.'},{code:'LIS',city:'Lisbon',airport:'Lisbon',desc:'Metro, old town viewpoints and a clear time to head back.'},{code:'SIN',city:'Singapore',airport:'Singapore Changi',desc:'MRT, Marina Bay and a clear time to head back.'}];
+const HUB = () => HUBS[S.hub] || HUBS[0];
+/* scheduled departure 15:20, moved by flight events; layover = landing to departure */
+const DEP = () => 15*60+20 + (S.earlier?-20:0) + (S.delay?60:0);
+const layoverMin = () => DEP() - toMin(S.landing);
+const SHORT_LAYOVER = 4*60; // under this we recommend staying, whatever the city time
 const ORDER = ['welcome','flight','about','choose','prefs','results','live'];
 const NAMES = ['Welcome','Flight','About you','Your choice','Preferences','Your plan','Live'];
 const COUNTRIES = [['Germany',0],['Netherlands',0],['Portugal',0],['France',0],['United Kingdom',0],['United States',0],['Canada',0],['Brazil',0],['Japan',0],['Australia',0],['India',1],['China',1],['Nigeria',1],['South Africa',1]];
@@ -539,7 +546,7 @@ const ACTS = [
 const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
 const INTERESTS = [['food','Food','cup'],['canals','Canals','wave'],['art','Art','frame'],['history','History','column'],['markets','Markets','basket'],['architecture','Architecture','house']];
 const DEMOS = [['auto','Auto (from your inputs)'],['safe','SAFE'],['marginal','MARGINAL · peak-hour warning'],['unsafe','UNSAFE · train disruption'],['blocked','BLOCKED · non-Schengen arrival, no visa']];
-const FLAGS = [['delay','Flight delayed 60 min'],['gateChange','Gate change to D3'],['earlier','Departure 20 min earlier'],['arrNS','Arriving from outside Schengen']];
+const FLAGS = [['shortLay','Short layover: lands 11:40 (3 h 40 min)'],['delay','Flight delayed 60 min'],['gateChange','Gate change to D3'],['earlier','Departure 20 min earlier'],['arrNS','Arriving from outside Schengen']];
 const PERSONAS = {
   stayer:{label:'Productive Stayer',icon:'laptop',desc:'Business traveler, stays airside, needs a quiet place to work.',set:{passport:'United States',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'stay',stayChips:['quiet','power','calls','food']}},
   explorer:{label:'Spontaneous Explorer',icon:'route',desc:'Unsure about leaving the airport, wants every step and a clear time to head back.',set:{passport:'Germany',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'explore',interests:['food','canals'],budget:'budget'}}
@@ -617,10 +624,10 @@ const dots = n => `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(i
 
 /* ---------- state ---------- */
 function defaults(){ return {
-  screen:'welcome', flightNo:'KL 0691', landing:'08:35', ticket:'idle',
+  screen:'welcome', hub:0, flightNo:'KL 0691', landing:'08:35', ticket:'idle',
   passport:'', visa:false, bags:null, bagsFromTicket:false, arrNS:false, carry:null,  access:null, buffer:45,
   mode:null, stayChips:['quiet','power','food'], interests:['food','canals'], budget:'mid', transport:'train',
-  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, tlOpen:false, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
+  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, tlOpen:false, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
 };}
 let S = defaults();
 
@@ -794,7 +801,8 @@ function blockedReason(){
 }
 
 /* ---------- illustrations ---------- */
-function heroArt(){
+/* skylines shared by the welcome hero and the Explore card, one per layover airport (index = HUBS order) */
+function skylines(){
   const houses = [
     {x:24,w:66,d:'M24 318V205h8v-12h8v-12h8v-12h18v12h8v12h8v12h8v113z',top:215},
     {x:90,w:60,d:'M90 318V190c0-18 14-20 17-31 2-12 7-18 13-18s11 6 13 18c3 11 17 13 17 31v128z',top:198},
@@ -823,14 +831,18 @@ function heroArt(){
   sin += `<path d="M186 172Q262 158 346 164L350 176Q264 172 190 184z" fill="#16203F"/>
     ${[66,122].map(x=>`<path d="M${x-4} 318L${x-2} 248H${x+2}L${x+4} 318z" fill="#16203F"/><path d="M${x} 250L${x-28} 226H${x+28}z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x} 250V226M${x-14} 238L${x-18} 226M${x+14} 238L${x+18} 226" stroke="#2B4AB5" stroke-width="1.6"/>`).join('')}
     <path d="M370 318V232h22v86M398 318V206h24v112" fill="none" stroke="#16203F" stroke-width="2" opacity=".35"/>`;
+  const ams = houses.map(h=>`<path d="${h.d}" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('') + win;
+  return [ams,lis,sin];
+}
+function heroArt(){
+  const [ams,lis,sin] = skylines();
   return `<svg viewBox="0 0 440 400" role="img" aria-label="City skyline with a dotted flight path">
     <circle cx="318" cy="92" r="62" fill="#E6EBF8"/>
     <path d="M30 150C120 40 290 30 392 128" fill="none" stroke="#2B4AB5" stroke-width="2.6" stroke-dasharray="0.5 10" stroke-linecap="round"/>
     <circle cx="30" cy="150" r="6" fill="#16203F"/>
     <g transform="translate(380 112) rotate(132) scale(1.5)" fill="#16203F"><path d="${IC.plane.match(/d="([^"]+)"/)[1]}" transform="translate(-12 -12)"/></g>
     <g class="city on" data-i="0">
-    ${houses.map(h=>`<path d="${h.d}" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('')}
-    ${win}
+    ${ams}
     <line x1="388" y1="318" x2="388" y2="250" stroke="#16203F" stroke-width="3"/>
     <rect x="346" y="206" width="84" height="50" rx="8" fill="#16203F"/>
     <text x="388" y="229" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="700" fill="#FBF6E8">D7</text>
@@ -844,7 +856,8 @@ function heroArt(){
   </svg>`;
 }
 const stayArt = `<svg viewBox="0 0 120 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="56" height="36" rx="4"/><path d="M4 56h80l-6 8H10z"/><path d="M30 28h24M30 20h16"/><path d="M92 38h20v14a8 8 0 01-8 8h-4a8 8 0 01-8-8z"/><path d="M112 42h3a4 4 0 010 8h-3"/><path d="M98 24c0 4 4 4 4 8M106 24c0 4 4 4 4 8"/></svg>`;
-const exploreArt = `<svg viewBox="0 0 130 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 60V30h6v-7h6v-7h12v7h6v7h6v30"/><path d="M42 60V26c0-8 8-9 9-14 1-5 3-8 6-8s5 3 6 8c1 5 9 6 9 14v34"/><path d="M72 60V32l15-20 15 20v28"/><path d="M14 40h6M28 40h6M14 50h6M28 50h6M52 34h10M52 46h10M82 40h10M82 50h10"/><path d="M2 64h126"/><path d="M108 22c6-10 14-12 20-10" stroke-dasharray="1 6"/></svg>`;
+/* Explore card: only the skyline of the layover airport's city, same drawing as the welcome page */
+const hubArt = () => `<svg viewBox="0 150 440 172" role="img" aria-label="${HUB().city} skyline">${skylines()[S.hub]}<rect x="0" y="318" width="440" height="4" fill="#E6EBF8"/><line x1="0" y1="318" x2="440" y2="318" stroke="#16203F" stroke-width="2.2"/></svg>`;
 const doneArt = `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="56" r="46" fill="#E4F2E9"/><path d="M58 57l15 15 30-32" fill="none" stroke="#1D8654" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 110h120" stroke="#16203F" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 
 /* ---------- screens ---------- */
@@ -879,14 +892,14 @@ function legCard({dir,fn,from,fromCity,to,toCity,status,warn,keyLabel,keyVal,det
 }
 function itinerary(){
   // inbound: scheduled 08:10, actual landing from ticket or manual entry; demo shows it 25 min late
-  const sched = toMin('08:10'), late = toMin(S.landing) - sched;
+  const schedT = S.shortLay ? '11:15' : '08:10', sched = toMin(schedT), late = toMin(S.landing) - sched;
   const inStatus = late>5 ? `Landed · ${late} min late` : late<-5 ? `Landed · ${-late} min early` : 'Landed on time';
   const del = S.delay;
   const outStatus = S.earlier ? 'Departs 20 min earlier' : S.gateChange&&!del ? 'Gate changed' : del ? 'Delayed 60 min' : 'On time';
   return `<div class="legs">
     ${legCard({dir:'Arriving',fn:'KL 1692',from:'LIS',fromCity:'Lisbon',to:'AMS',toCity:'Amsterdam',status:inStatus,warn:late>5,
       keyLabel:'Landed',keyVal:`<b class="leg-time">${esc(S.landing)}</b>`,
-      details:[['Scheduled','08:10'],['Landed',esc(S.landing)],['From','Lisbon, inside Schengen'],['Bags','Checked through to YYZ']]})}
+      details:[['Scheduled',schedT],['Landed',esc(S.landing)],['From','Lisbon, inside Schengen'],['Bags','Checked through to YYZ']]})}
     <div class="leg-gap" aria-hidden="true"><span></span>Layover at Schiphol<span></span></div>
     ${legCard({dir:'Connecting',fn:esc(S.flightNo)||'KL 0691',from:'AMS',fromCity:'Amsterdam',to:'YYZ',toCity:'Toronto',status:outStatus,warn:del||S.earlier||S.gateChange,
       keyLabel:'Boarding',keyVal:boardTile(BT()),
@@ -947,9 +960,11 @@ function vAbout(){
 }
 
 function vChoose(){
-  const P = plan(), recExplore = P.v0==='SAFE';
+  const P = plan(), lay = layoverMin(), short = lay < SHORT_LAYOVER;
+  const recExplore = P.v0==='SAFE' && !short;
   let reason;
-  if (recExplore) reason = `${dur(P.city)} in the city, back at Schiphol by ${fmt(P.backBy)}.`;
+  if (short && P.v0!=='BLOCKED') reason = `Your layover is ${dur(lay)}. Under 4 hours, staying airside is the calmer choice.`;
+  else if (recExplore) reason = `${dur(P.city)} in the city, back at Schiphol by ${fmt(P.backBy)}.`;
   else if (P.v0==='MARGINAL') reason = `The city is possible but tight (${dur(P.city)}, peak-hour security). Staying is calmer.`;
   else if (P.v0==='BLOCKED') reason = 'Your passport needs a Schengen visa to leave the airport.';
   else reason = P.why==='train' ? 'Trains to the city are disrupted today.' : 'Not enough time to go into the city and back safely.';
@@ -961,7 +976,7 @@ function vChoose(){
   return `${head('What do you want to do?','Pick one. You can switch later.')}
   <div class="choices">
     ${card('stay','Stay: work, eat, rest',`Quiet spots with Wi-Fi and power, good food, all close to gate ${GT()}.`,stayArt)}
-    ${card('explore','Explore Amsterdam','Lockers, train, canals and a clear time to head back.',exploreArt)}
+    ${card('explore',`Explore ${HUB().city}`,HUB().desc,hubArt())}
   </div>
   ${cta('Continue','go','prefs',!S.mode)}`;
 }
@@ -1301,6 +1316,7 @@ function closeModal(){ $('#modal').hidden = true; $('#modal').innerHTML = ''; re
 function renderDemo(){
   $('#demo').innerHTML = `<div class="dm-h"><b>Demo controls</b><button class="icon" data-act="gear" aria-label="Close demo menu">${ic('x')}</button></div>
     <p class="dm-l">Explore a persona flow</p>${Object.entries(PERSONAS).map(([k,p])=>`<button class="dm-persona" data-act="persona" data-v="${k}" aria-pressed="${S.persona===k}">${ic(p.icon)}<span><b>${p.label}</b><small>${p.desc}</small></span></button>`).join('')}
+    <p class="dm-l">Layover airport (Explore card on screen 4)</p>${HUBS.map((h,i)=>`<button class="dm-opt" data-act="hub" data-v="${i}" aria-pressed="${S.hub===i}"><i class="tog">${S.hub===i?ic('check'):''}</i>${h.airport} · ${h.code}</button>`).join('')}
     <p class="dm-l">Explore verdict</p>${DEMOS.map(([v,t])=>`<button class="dm-opt" data-act="demo" data-v="${v}" aria-pressed="${S.demo===v}"><i class="dot ${v}"></i>${t}</button>`).join('')}
     <p class="dm-l">Flight events</p>${FLAGS.map(([k,t])=>`<button class="dm-opt" data-act="flag" data-v="${k}" aria-pressed="${!!S[k]}"><i class="tog">${S[k]?ic('check'):''}</i>${t}</button>`).join('')}
     <p class="dm-l">Jump to screen</p><div class="dm-grid">${JUMPS.map(([v,t])=>`<button class="dm-j" data-act="jump" data-v="${v}">${t}</button>`).join('')}</div>
@@ -1358,6 +1374,7 @@ const A = {
     m.innerHTML = [['English','EN',true],['Português','PT'],['Deutsch','DE'],['Nederlands','NL'],['Español','ES']].map(([n,c,on])=>`<button class="lm-opt" role="menuitemradio" aria-checked="${!!on}" ${on?'':'disabled'}><span>${n}</span><small>${on?ic('check'):'coming soon'}</small></button>`).join('');
     renderTop(); },
   gear:()=>{ $('#langmenu').hidden=true;  const d=$('#demo'); d.hidden=!d.hidden; if(!d.hidden) renderDemo(); renderTop(); },
+  hub:v=>{ S.hub=+v; renderDemo(); render(); },
   demo:v=>{ S.demo=v; S.adj={}; renderDemo(); render(); },
   jump:v=>{ if(v==='done'){ $('#demo').hidden=true; renderTop(); if(!S.mode) S.mode='explore'; go('live'); S.live.clock=(BOARD-5)*60; S.live.back=true; render(); return; }
     const [s,m]=v.split(':'); if(m) S.mode=m; if((s==='prefs'||s==='results'||s==='live')&&!S.mode) S.mode='explore';
@@ -1368,7 +1385,7 @@ const A = {
   swap:v=>openSwap(v),
   pickSwap:v=>{ const [from,to]=v.split(':'); const orig = Object.keys(S.swaps).find(k=>S.swaps[k]===from) || from; S.swaps[orig]=to; delete S.adj['walk_'+from]; delete S.adj['act_'+from]; closeModal(); },
   useDelay:v=>{ S.useDelay = v==='1'; render(); },
-  flag:v=>{ S[v]=!S[v]; if(v==='delay'&&S.delay) S.earlier=false; if(v==='earlier'&&S.earlier){ S.delay=false; } if(!S.delay) S.useDelay=false; if(v==='arrNS'&&!S.arrNS) S.visa=false; renderDemo(); render(); },
+  flag:v=>{ S[v]=!S[v]; if(v==='delay'&&S.delay) S.earlier=false; if(v==='earlier'&&S.earlier){ S.delay=false; } if(!S.delay) S.useDelay=false; if(v==='arrNS'&&!S.arrNS) S.visa=false; if(v==='shortLay'){ S.landing = S.shortLay ? '11:40' : '08:35'; S.adj={}; } renderDemo(); render(); },
   extend:v=>{ S.live.extra[v]=(S.live.extra[v]||0)+15; const L=liveModel(); const curAct = (()=>{ let t=L.P.cityAt; for(const a of L.P.acts){ if(S.live.skipped.includes(a.id)) continue; const e=t+a.walk+a.need+(S.live.extra[a.id]||0); if(a.id===v) return e; t=e; } return 0; })();
     S.live.msg = `Head-back time stays <b>${fmt(L.target)}</b>. `+(L.dropped.length?`We dropped ${L.dropped.map(a=>a.short).join(' and ')} so you don't have to rush.`:curAct>L.target?`Heads-up: this stop now runs ${curAct-L.target} min past it. We still call you back at ${fmt(L.target)}.`:'You still have time for the rest of your plan.'); render(); },
   skip:v=>{ S.live.skipped.push(v); const L=liveModel(); S.live.msg = `Skipped. Head-back time stays <b>${fmt(L.target)}</b>.`+(L.steps.some(s=>s.act)?'':' Enjoy the extra time, we tell you when to go.'); render(); },
