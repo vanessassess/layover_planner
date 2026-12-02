@@ -163,6 +163,8 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .slider .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-top:-6px}
 .slider b{font-variant-numeric:tabular-nums;color:var(--delft2);font-size:19px}
 .fb{margin:6px 0 0;font-size:16px}
+.warn.light{font-weight:400}
+.warn.light b{font-weight:700}
 .warn{margin:8px 0 0;display:flex;gap:8px;align-items:flex-start;background:var(--marg-bg);border:1.5px solid var(--marg);color:#6E4802;padding:10px 14px;border-radius:12px;font-size:15px;font-weight:600}
 
 /* upload */
@@ -992,9 +994,9 @@ function vPrefs(){
     ${cta('Show my plan','go','results',!S.stayChips.length)}${S.stayChips.length?'':'<p class="hint gate-hint">Select at least one to continue.</p>'}`;
   const toTrain = `<button class="link" data-act="set" data-k="transport" data-v="train">Switch to the train</button>`;
   const note = S.transport==='taxi'
-    ? `<p class="warn">${ic('info')}<span>Are you sure? Traffic can add 15 to 30 min at rush hour, and a taxi costs €50 to €65 each way. The train is faster and more reliable (15 min, every 10 min). We add a traffic buffer, so you get less time in town. ${toTrain}</span></p>`
+    ? `<p class="warn light">${ic('info')}<span><b>Are you sure?</b> Traffic can add <b>15 to 30 min</b> at rush hour, and a taxi costs €50 to €65 each way. The train is faster and more reliable (<b>15 min</b>, every 10 min). We add a traffic buffer, so you get less time in town. ${toTrain}</span></p>`
     : S.transport==='bus'
-    ? `<p class="warn">${ic('info')}<span>The bus takes about 30 min and stops at Leidseplein, a 15 min walk from the center, so you get less time in town. The train is faster and more reliable (15 min, every 10 min). ${toTrain}</span></p>`
+    ? `<p class="warn light">${ic('info')}<span><b>Are you sure?</b> The bus takes about <b>30 min</b> and stops at Leidseplein, a <b>15 min</b> walk from the center, so you get less time in town. The train is faster and more reliable (<b>15 min</b>, every 10 min). ${toTrain}</span></p>`
     : `<p class="plus">${ic('train')} ${S.transport?'Good choice: the':'Tip: the'} train is the fastest and most reliable option (15 min, every 10 min, no traffic).</p>`;
   const done = S.interests.length && S.budget && S.transport;
   return `${head('What do you like?','We pick stops that fit your time and taste.')}
