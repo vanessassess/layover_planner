@@ -338,33 +338,15 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .mini .fin{background:var(--ink);color:var(--paper)}.mini .fin dd{color:var(--paper);opacity:.85}
 
 /* timeline */
-.tl{border:1.5px solid var(--line);border-radius:22px;background:var(--card);margin:8px 0 0;overflow:hidden}
-.tl-head{width:100%;display:flex;gap:14px;align-items:center;padding:16px 18px;background:none;border:0;cursor:pointer;text-align:left;min-height:72px}
-.tl-head>span{flex:1;display:flex;flex-direction:column}
-.tl-head small{color:var(--ink2);font-size:14.5px}
-.tl-head .ic{color:var(--delft)}
-.tl-head .chev{transition:transform .2s;color:var(--ink2)}
-.tl.open .tl-head .chev{transform:rotate(180deg)}
-.tl-rows{list-style:none;margin:0;padding:0}
-.tl-row{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:8px 14px 8px 18px;border-top:1px solid var(--line);min-height:62px}
-.tl-row time{font-family:var(--mono);font-weight:700;font-size:15px}
-.tl-lab{display:flex;flex-direction:column;font-weight:600;font-size:15.5px;line-height:1.3;min-width:0}
-.tl-lab small{font-weight:500;color:var(--ink2);font-size:13.5px}
-.tl-row.ms{background:var(--paper2)}
-.tl-row.city .tl-lab{color:var(--delft2)}
-.tl-row.soft .tl-lab{font-style:italic;color:var(--ink2)}
-.tl-row.over{background:var(--marg-bg)}
-.tl-row.over .tl-lab{color:#6E4802}
-.tl-row.buf{background:var(--dsoft)}
-.pm{display:flex;gap:6px}
+.pm{display:flex;gap:6px;align-items:center}
+.pm b{min-width:64px;text-align:center;font-weight:650}
+.pm button[disabled]{opacity:.4;cursor:not-allowed}
+.stay-time{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px}
+.stay-time>span{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:15px}
+.stay-time .ic{width:19px;height:19px;color:var(--delft)}
 .pm button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:22px;font-weight:600;cursor:pointer;line-height:1}
 .pm button:hover{border-color:var(--delft);color:var(--delft2)}
-.tl-foot{padding:10px 18px 16px;border-top:1px solid var(--line)}
 
-.planb{margin-top:30px}
-.pb{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.pb li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;gap:2px}
-.pb span{color:var(--ink2);font-size:15px}
 .disc{font-size:13.5px;color:var(--ink2);margin:14px 0 0}
 
 /* live */
@@ -541,21 +523,23 @@ const FOOD = [
   {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€6 to €11',wait:3,walk:2,tip:'Best flat white on Pier D. Grab and go if you are short on time.'}
 ];
 const ACTS = [
-  {id:'cruise',order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['canals','architecture'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
-  {id:'haarlem',order:1,stepFree:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','markets'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
-  {id:'jordaan',order:2,name:'Jordaan & Brouwersgracht stroll',short:'Brouwersgracht',tags:['canals','architecture','history'],walk:10,need:45,cost:'Free',tip:'Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.',q:'Brouwersgracht Amsterdam'},
-  {id:'ferry',order:0.5,pwdOnly:true,stepFree:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['canals','architecture'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
-  {id:'noorder',order:3,stepFree:true,name:'Noordermarkt',short:'Noordermarkt',tags:['markets','food'],walk:5,need:25,cost:'Free to browse',tip:'Farmers market on Saturdays, flea market on Mondays, apple pie cafés every day.',q:'Noordermarkt Amsterdam'},
-  {id:'begijn',order:4,name:'Begijnhof courtyard',short:'Begijnhof',tags:['history','architecture'],walk:18,need:25,cost:'Free',tip:'A hidden, silent courtyard. Residents live here, so speak softly.',q:'Begijnhof Amsterdam'},
-  {id:'rijks',order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['art','history'],walk:30,need:75,cost:'About €25',tip:'Book a timed ticket online and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam'}
+  {id:'cruise',order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['nature'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
+  {id:'haarlem',order:1,stepFree:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','shopping'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
+  {id:'jordaan',order:2,name:'Jordaan & Brouwersgracht stroll',short:'Brouwersgracht',tags:['cafe','shopping','nature'],walk:10,need:45,cost:'Free',tip:'Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.',q:'Brouwersgracht Amsterdam'},
+  {id:'ferry',order:0.5,pwdOnly:true,stepFree:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['nature'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
+  {id:'noorder',order:3,stepFree:true,name:'Noordermarkt',short:'Noordermarkt',tags:['shopping','food','cafe'],walk:5,need:25,cost:'Free to browse',tip:'Farmers market on Saturdays, flea market on Mondays, apple pie cafés every day.',q:'Noordermarkt Amsterdam'},
+  {id:'begijn',order:4,name:'Begijnhof courtyard',short:'Begijnhof',tags:['museum'],walk:18,need:25,cost:'Free',tip:'A hidden, silent courtyard. Residents live here, so speak softly.',q:'Begijnhof Amsterdam'},
+  {id:'bike',order:0.7,name:'Bike ride along the IJ',short:'the bike ride',tags:['sports','nature'],walk:4,need:50,cost:{budget:'€12',mid:'€15',premium:'€25 e-bike'},tip:'Rent at the bike shop on the east side of Centraal. Ride along the water to the Eastern Docklands and back, no city traffic.',q:'Bike rental Amsterdam Centraal'},
+  {id:'koffie',order:2.5,stepFree:true,name:'Coffee at a canal-side café',short:'the café',tags:['cafe','food'],walk:8,need:25,cost:{budget:'€5',mid:'€8',premium:'€14 with cake'},tip:'Grab a table by the window and watch the boats go by. Most cafés here take cards only.',q:'Cafe Brouwersgracht Amsterdam'},
+  {id:'rijks',order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['museum'],walk:30,need:75,cost:'About €25',tip:'Book a timed ticket online and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam'}
 ];
 const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
-const INTERESTS = [['food','Food','cup'],['canals','Canals','wave'],['art','Art','frame'],['history','History','column'],['markets','Markets','basket'],['architecture','Architecture','house']];
+const INTERESTS = [['museum','Museum','frame'],['food','Food','fork'],['cafe','Café','cup'],['shopping','Shopping','basket'],['sports','Sports','ball'],['nature','Nature','leaf']];
 const DEMOS = [['auto','Auto (from your inputs)'],['safe','SAFE'],['marginal','MARGINAL · peak-hour warning'],['unsafe','UNSAFE · train disruption'],['blocked','BLOCKED · non-Schengen arrival, no visa']];
 const FLAGS = [['shortLay','Short layover: lands 11:40 (3 h 40 min)'],['delay','Flight delayed 60 min'],['gateChange','Gate change to D3'],['earlier','Departure 20 min earlier'],['arrNS','Arriving from outside Schengen']];
 const PERSONAS = {
   stayer:{label:'Productive Stayer',icon:'laptop',desc:'Business traveler, stays airside, needs a quiet place to work.',set:{passport:'United States',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'stay',stayChips:['quiet','power','calls','food']}},
-  explorer:{label:'Spontaneous Explorer',icon:'route',desc:'Unsure about leaving the airport, wants every step and a clear time to head back.',set:{passport:'Germany',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'explore',interests:['food','canals'],budget:'budget'}}
+  explorer:{label:'Spontaneous Explorer',icon:'route',desc:'Unsure about leaving the airport, wants every step and a clear time to head back.',set:{passport:'Germany',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'explore',interests:['food','cafe'],budget:'budget',transport:'train'}}
 };
 const JUMPS = [['done','Gate reached + feedback'],['welcome','Welcome'],['flight','Flight'],['about','About you'],['choose','What do you want?'],['prefs:stay','Prefs · Stay'],['prefs:explore','Prefs · Explore'],['results:stay','Results · Stay'],['results:explore','Results · Explore'],['live:stay','Live · Stay'],['live:explore','Live · Explore']];
 
@@ -607,6 +591,9 @@ const IC = {
   column:'<path d="M4 20h16M5 8h14M12 3l8 5H4zM7 8v12M12 8v12M17 8v12"/>',
   basket:'<path d="M4 10h16l-1.8 9H5.8zM8 10l3-6M16 10l-3-6M9 14v2M12 14v2M15 14v2"/>',
   house:'<path d="M6 21V9l3-3V3h6v3l3 3v12zM10 21v-5h4v5M10 11h4"/>',
+  fork:'<path d="M7 3v7a2 2 0 002 2v9M5 3v5M9 3v5M16 21V3c-2 1-3 4-3 8h3"/>',
+  ball:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6c3 2.5 3 9.5 0 12M18 6c-3 2.5-3 9.5 0 12"/>',
+  leaf:'<path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="M5 19l8-8"/>',
   laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 18h18"/>'
 };
 const ic = (n,c='') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
@@ -632,8 +619,8 @@ const dots = n => `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(i
 function defaults(){ return {
   screen:'welcome', hub:0, flightNo:'KL 0691', landing:'08:35', ticket:'idle',
   passport:'', visa:false, bags:null, bagsFromTicket:false, arrNS:false, carry:null,  access:null, buffer:45,
-  mode:null, stayChips:[], interests:['food','canals'], budget:'mid', transport:'train',
-  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, tlOpen:false, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
+  mode:null, stayChips:[], interests:[], budget:null, transport:null,
+  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
 };}
 let S = defaults();
 
@@ -652,6 +639,7 @@ function pickActs(budget){
   const res = out.map(a=>{ const r = S.swaps[a.id] && ACTS.find(x=>x.id===S.swaps[a.id]); return r || a; });
   return res.filter((a,i)=>res.findIndex(x=>x.id===a.id)===i).sort((a,b)=>a.order-b.order);
 }
+const costOf = a => typeof a.cost==='string' ? a.cost : a.cost[S.budget||'mid'];
 function allowedAct(a){
   if (S.access && !a.stepFree) return false;
   if (a.pwdOnly && !S.access) return false;
@@ -983,14 +971,15 @@ function vPrefs(){
   if (S.mode==='stay') return `${head('What do you need?','Tell us what matters to you. We match it to the places available at the airport and suggest the best fit.')}
     <div class="form"><div class="field"><span class="lab">Select all that matter</span>${chips('stayChips',STAY_CHIPS)}</div></div>
     ${cta('Show my plan','go','results',!S.stayChips.length)}${S.stayChips.length?'':'<p class="hint gate-hint">Select at least one to continue.</p>'}`;
-  const note = (S.transport!=='train'?'We still plan with the train: ':'')+'it is the fastest and most predictable option (15 min, every 10 min, no traffic).';
+  const note = (S.transport==='train'?'':S.transport?'We still plan with the train: ':'We plan with the train: ')+'it is the fastest and most predictable option (15 min, every 10 min, no traffic).';
+  const done = S.interests.length && S.budget && S.transport;
   return `${head('What do you like?','We pick stops that fit your time and taste.')}
   <div class="form">
     <div class="field"><span class="lab">Interests</span>${chips('interests',INTERESTS)}</div>
     ${seg('How much do you want to spend in town?','budget',[['budget','Low','coin1','up to €30'],['mid','Medium','coin2','€30 to €50'],['premium','High','coin3','€50 and up']],`<p class="plus">For food and activities per person, train not included.</p>`)}
-    ${seg('Getting into town','transport',[['train','Train','train','15 min'],['bus','Bus','bus','about 30 min'],['taxi','Taxi','car','20 to 40 min']],`<p class="plus">${ic('train')} ${note.charAt(0).toUpperCase()+note.slice(1)}</p>`)}
+    ${seg('Getting into town','transport',[['train','Train','train','about €6'],['bus','Bus','bus','€6 to €7'],['taxi','Taxi','car','€50 to €65']],`<p class="plus">${ic('train')} ${note.charAt(0).toUpperCase()+note.slice(1)}</p>`)}
   </div>
-  ${cta('Show my plan','go','results')}`;
+  ${cta('Show my plan','go','results',!done)}${done?'':'<p class="hint gate-hint">Answer all questions to continue.</p>'}`;
 }
 
 function vResults(){ return S.mode==='stay' ? vStay() : vExplore(); }
@@ -1047,9 +1036,10 @@ function vExplore(){
   const big = P.bigLocker, last = P.acts[P.acts.length-1];
   const extras = [S.access?'+15 min extra time included':'', P.nb?'+30 min to collect your checked bags':''].filter(Boolean).join(', ');
   let prev = 'Amsterdam Centraal';
-  const actCard = a => { const o = prev; prev = a.q; const cost = typeof a.cost==='string'?a.cost:a.cost[S.budget];
+  const actCard = a => { const o = prev; prev = a.q; const cost = costOf(a);
     return `<article class="act"><div class="act-h"><h5>${a.name}</h5><span class="when">${fmt(a.at)} to ${fmt(a.end)}</span></div>
-      <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('clock')}<span>Time needed</span><b>${dur(a.need)}</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}</ul>
+      <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}</ul>
+      <div class="stay-time"><span>${ic('clock')}Time there</span><div class="pm"><button data-act="adj" data-k="act_${a.id}" data-d="-5" aria-label="${esc(a.name)}: 5 min less" ${a.need<=5?'disabled':''}>&minus;</button><b>${dur(a.need)}</b><button data-act="adj" data-k="act_${a.id}" data-d="5" aria-label="${esc(a.name)}: 5 min more">+</button></div></div>
       <p class="tip"><b>Insider tip</b>${a.tip}</p><div class="act-f">${mapA(gd(o,a.q,'walking'))}<button class="btn small ghost" data-act="swap" data-v="${a.id}">${ic('swap')}Swap</button></div></article>`; };
   h += `<ol class="plan">
     <li><div class="step-h"><h4>${S.arrNS?'Passport control & exit':'Exit via Arrivals'}</h4><span class="when">${fmt(P.land)} · ${dur(d.passOut)}</span></div>
@@ -1062,9 +1052,9 @@ function vExplore(){
       <p>Platform 1 or 2, right below Schiphol Plaza. Tap in with a contactless bank card or phone, tap out at Centraal. About <b>€6.20</b>. 15 min ride, a train every 10 min. You arrive around <b>${fmt(P.cityAt)}</b>.</p>${mapA(gd('Schiphol Airport station','Amsterdam Centraal','transit'),'Open in Google Maps (transit)')}</li>
     <li><div class="step-h"><h4>In the city</h4><span class="when">${fmt(P.cityAt)} to ${fmt(P.leaveBy)} · ${dur(P.city)}</span></div>
       <div class="acts">${P.acts.map(actCard).join('')}</div>
-      <p class="soft-note">Not your thing? Swap a stop or <button class="link" data-act="go" data-v="prefs">change your interests</button>.</p>
+      <p class="soft-note">Not your thing? Swap a stop or <button class="link" data-act="go" data-v="prefs">change your interests</button>.${Object.keys(S.adj).length?` <button class="link" data-act="resetAdj">Reset to suggested times</button>`:''}</p>
       ${P.over<0?`<p class="soft">${dur(-P.over)} spare before you head back.</p>`:''}
-      ${P.over>0?`<p class="overmsg">Your stops run ${P.over} min past ${fmt(P.leaveBy)}. Trim a stop in the timeline below.</p>`:''}</li>
+      ${P.over>0?`<p class="overmsg">Your stops run ${P.over} min past ${fmt(P.leaveBy)}. Shorten or swap a stop.</p>`:''}</li>
     <li><div class="step-h"><h4>Head back</h4><span class="when">leave by ${fmt(P.leaveBy)}</span></div>
       <p>Leave ${last?last.short:'your last stop'} by <b>${fmt(P.leaveBy)}</b>. Walk ${d.walkBack} min to Centraal and take the <b>${fmt(P.dep)}</b> train (arrives ${fmt(P.arr)}). Trains leave at :03, :13, :23 and so on.</p>
       ${mapA(gd(last?last.q:'Dam Square Amsterdam','Amsterdam Centraal','walking'))}</li>
@@ -1077,54 +1067,11 @@ function vExplore(){
         <div class="fin"><time>${BT()}</time><dt>Boarding</dt><dd>${S.buffer} min early</dd></div>
       </dl>${mapA(gq(`Schiphol Airport Gate ${GT()}`))}</li>
   </ol>
-  ${timeline(P)}
   ${checklist()}
-  <section class="planb"><h3 class="sec">Plan B: stay airside</h3>
-    <ul class="pb">
-      <li><b>Rijksmuseum Schiphol</b><span>Small free gallery on Holland Boulevard, past security.</span>${mapA(gq('Rijksmuseum Schiphol'))}</li>
-      <li><b>Airport Library</b><span>Quiet chairs, Dutch books and music, past security.</span>${mapA(gq('Schiphol Airport Library'))}</li>
-      <li><b>Your Stay plan</b><span>Workspaces and food close to gate ${GT()}.</span><button class="link" data-act="stayPlan">Show my Stay plan</button></li>
-    </ul>
-    <p class="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
-  </section>
+  <p class="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
+  <div class="aside rather">${ic('laptop')}<div><b>Would you rather stay inside the airport?</b><span>Work, eat and rest close to gate ${GT()}, no train needed.</span><br><button class="link" data-act="rather">Plan a stay at the airport instead</button></div></div>
   ${cta('Start my layover','startLive')}`;
   return h;
-}
-
-function tlRows(P){
-  const d = P.d, R = [];
-  R.push({label:'Land at Schiphol',start:P.land,ms:1});
-  R.push({key:'passOut',label:S.arrNS?'Passport control & exit':'Exit via Arrivals',start:P.land,dur:d.passOut,min:0});
-  if (P.locker) R.push({key:'locker',label:'Luggage locker, Schiphol Plaza',start:P.exitAt,dur:d.locker,min:0});
-  R.push({key:'trainOut',label:'Train to Amsterdam Centraal',start:P.lockerEnd,dur:d.trainOut,min:10});
-  P.acts.forEach(a=>{
-    R.push({key:'walk_'+a.id,label:`Walk to ${a.short}`,start:a.walkAt,dur:a.walk,min:0});
-    R.push({key:'act_'+a.id,label:a.name,start:a.at,dur:a.need,min:5,city:1});
-  });
-  if (P.over<0) R.push({label:'Spare time',start:P.actEnd,dur:-P.over,soft:1});
-  if (P.over>0) R.push({label:`Your stops run ${P.over} min past ${fmt(P.leaveBy)}`,start:P.leaveBy,over:1});
-  R.push({key:'walkBack',label:`Walk back to Centraal · leave by ${fmt(P.leaveBy)}`,start:P.leaveBy,dur:d.walkBack,min:0});
-  R.push({key:'trainBack',label:`${fmt(P.dep)} train to Schiphol`,start:P.dep,dur:d.trainBack,min:5});
-  if (P.backBy-P.arr>0) R.push({label:'Slack at Schiphol',start:P.arr,dur:P.backBy-P.arr,soft:1});
-  if (P.locker) R.push({key:'bag',label:'Collect your bag',start:P.backBy,dur:d.bag,min:0});
-  R.push({key:'security',label:'Security'+(P.peak?' (peak hour, +20)':''),start:P.backBy+d.bag,dur:d.security,min:5});
-  R.push({key:'passBack',label:'Passport control',start:P.backBy+d.bag+d.security,dur:d.passBack,min:5});
-  R.push({key:'walkGate',label:`Walk to gate ${GT()}`,start:P.gateAt-d.walkGate,dur:d.walkGate,min:0});
-  R.push({key:'buffer',label:`At gate ${GT()}`,start:P.gateAt,dur:S.buffer,min:15,buf:1});
-  R.push({label:'Boarding KL 0691',start:BOARD,ms:1});
-  return R;
-}
-function timeline(P){
-  const rows = S.tlOpen ? tlRows(P) : [];
-  return `<section class="tl ${S.tlOpen?'open':''}">
-    <button class="tl-head" data-act="tl" aria-expanded="${S.tlOpen}">${ic('clock')}<span><b>Minute by minute</b><small>Tap to adjust any step. Everything recalculates.</small></span>${ic('chev','chev')}</button>
-    ${S.tlOpen?`<ol class="tl-rows">${rows.map(r=>`<li class="tl-row ${r.ms?'ms':''} ${r.city?'city':''} ${r.soft?'soft':''} ${r.over?'over':''} ${r.buf?'buf':''}">
-      <time>${fmt(r.start)}</time>
-      <div class="tl-lab">${r.label}${r.buf?`<small>includes your ${S.buffer}-min buffer · <button class="link" data-act="buf">change</button></small>`:(r.dur!=null?`<small>${dur(r.dur)}</small>`:'')}</div>
-      ${r.key?`<div class="pm"><button data-act="adj" data-k="${r.key}" data-d="-5" aria-label="${esc(r.label)}: 5 min less">&minus;</button><button data-act="adj" data-k="${r.key}" data-d="5" aria-label="${esc(r.label)}: 5 min more">+</button></div>`:'<span></span>'}
-    </li>`).join('')}</ol>
-    <div class="tl-foot"><button class="link" data-act="resetAdj">${ic('refresh')}Reset to suggested times</button></div>`:''}
-  </section>`;
 }
 
 /* ---------- live mode ---------- */
@@ -1309,7 +1256,7 @@ function openSwap(id){
   const m = $('#modal'); m.hidden = false;
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw"><h3 id="sw">Swap ${esc(cur.name)}</h3>
     <p class="hint">Same time slot, your head-back time stays ${fmt(P.leaveBy)}.</p>
-    <div class="swaps">${alts.length?alts.map(x=>`<button class="swap-opt" data-act="pickSwap" data-v="${id}:${x.a.id}" ${x.fits?'':'disabled'}><span><b>${x.a.name}</b><small>${dur(x.a.need)} · ${x.a.walk} min walk · ${typeof x.a.cost==='string'?x.a.cost:x.a.cost[S.budget]}</small></span><em>${x.fits?(x.spare?`Fits · ${x.spare} min spare`:'Fits exactly'):`Too long by ${-x.spare} min`}</em></button>`).join(''):'<p class="hint">No other stops fit your filters.</p>'}</div>
+    <div class="swaps">${alts.length?alts.map(x=>`<button class="swap-opt" data-act="pickSwap" data-v="${id}:${x.a.id}" ${x.fits?'':'disabled'}><span><b>${x.a.name}</b><small>${dur(x.a.need)} · ${x.a.walk} min walk · ${costOf(x.a)}</small></span><em>${x.fits?(x.spare?`Fits · ${x.spare} min spare`:'Fits exactly'):`Too long by ${-x.spare} min`}</em></button>`).join(''):'<p class="hint">No other stops fit your filters.</p>'}</div>
     <button class="btn ghost" data-act="closeModal">Keep ${esc(cur.short)}</button></div>`;
 }
 function openStaySwap(k){
@@ -1347,16 +1294,16 @@ const A = {
   pick:v=>{ S.mode=v; render(); },
   buf:()=>openBuf(),
   closeModal:()=>closeModal(),
-  tl:()=>{ S.tlOpen=!S.tlOpen; render(); },
   adj:(v,t)=>{
     const k=t.dataset.k, dd=+t.dataset.d;
     if (k==='buffer') S.buffer = clamp(S.buffer+dd,15,120);
-    else { const row = tlRows(plan()).find(r=>r.key===k); if (dd<0 && row && row.dur+dd<row.min) return; S.adj[k]=(S.adj[k]||0)+dd; }
+    else { const a = plan().acts.find(x=>'act_'+x.id===k); if (dd<0 && a && a.need+dd<5) return; S.adj[k]=(S.adj[k]||0)+dd; }
     render();
   },
   resetAdj:()=>{ S.adj={}; S.swaps={}; render(); },
   staySwap:v=>openStaySwap(v),
   pickStay:v=>{ const [k,id]=v.split(':'); if(k==='space') S.space=id; else S.food=id; closeModal(); },
+  rather:()=>{ S.mode='stay'; go('prefs'); },
   stayPlan:()=>{ S.mode='stay'; go('results'); },
   cityPlan:()=>{ S.mode='explore'; go('results'); },
   startLive:()=>go('live'),
