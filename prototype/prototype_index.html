@@ -1175,8 +1175,7 @@ function vLive(){
   let phase = now>=L.gate ? 'done' : S.live.back ? 'onway' : left<=0 ? 'red' : left<=30 ? 'amber' : 'calm';
   S.live.done = phase==='done';
   if (phase==='done') return `${head('Live','')}
-    <div class="count done" role="status"><span class="c-big">You reached gate ${GT()} · Boarding ${BT()} · Have a safe flight!</span></div>
-    <div class="done-card">${doneArt}<h2>You reached gate ${GT()}</h2><p>Boarding <b>${BT()}</b> · KL 0691 to Toronto</p><p>Have a safe flight!</p></div>
+    <div class="done-card" role="status">${doneArt}<h2>You reached gate ${GT()}</h2><p>Boarding <b>${BT()}</b> · KL 0691 to Toronto</p><p>Have a safe flight!</p></div>
     ${feedbackForm()}
     <div class="actions static" style="justify-content:center"><button class="btn ${S.fb.sent?'primary':'ghost'}" data-act="restart">Restart demo</button></div>`;
   let cur = 0; L.steps.forEach((s,i)=>{ if (s.t<=now) cur = i; });
