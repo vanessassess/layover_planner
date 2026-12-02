@@ -31,7 +31,7 @@ a{color:var(--delft2)}
 .top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
 .brand i{font-style:normal;font-weight:700;color:var(--delft)}
-.gear{order:2;width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:none;display:grid;place-items:center;color:var(--ink3);cursor:pointer;opacity:.7}
+.gear{order:2;height:44px;padding:0 10px;border-radius:12px;border:1px solid transparent;background:none;display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;color:var(--ink3);cursor:pointer;opacity:.7}
 .gear:hover{opacity:1;border-color:var(--line)}
 .lang{order:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--delft2);font-weight:700;font-size:14px;cursor:pointer}
 .lang .ic{width:19px;height:19px}
@@ -163,6 +163,8 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .slider .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-top:-6px}
 .slider b{font-variant-numeric:tabular-nums;color:var(--delft2);font-size:19px}
 .fb{margin:6px 0 0;font-size:16px}
+.warn.light{font-weight:400}
+.warn.light b{font-weight:700}
 .warn{margin:8px 0 0;display:flex;gap:8px;align-items:flex-start;background:var(--marg-bg);border:1.5px solid var(--marg);color:#6E4802;padding:10px 14px;border-radius:12px;font-size:15px;font-weight:600}
 
 /* upload */
@@ -327,6 +329,13 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .act{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .act-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 .act h5{font-size:18px}
+.act-kind{font-size:14px;color:var(--ink2);margin-top:-6px}
+.act-more summary{cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:var(--delft);display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.act-more summary::-webkit-details-marker{display:none}
+.act-more summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.act-more[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+.act-more p{margin:6px 0 0;font-size:15px;color:var(--ink2)}
+.act-more p.tip{margin-top:8px}
 .soft{font-style:italic}
 .overmsg{color:#6E4802!important;background:var(--marg-bg);border:1.5px solid var(--marg);border-radius:12px;padding:8px 12px;font-weight:600}
 .mini{margin:8px 0 0;display:grid;gap:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -523,15 +532,15 @@ const FOOD = [
   {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€6 to €11',wait:3,walk:2,tip:'Best flat white on Pier D. Grab and go if you are short on time.'}
 ];
 const ACTS = [
-  {id:'cruise',order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['nature'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
-  {id:'haarlem',order:1,stepFree:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','shopping'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
-  {id:'jordaan',order:2,name:'Jordaan & Brouwersgracht stroll',short:'Brouwersgracht',tags:['cafe','shopping','nature'],walk:10,need:45,cost:'Free',tip:'Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.',q:'Brouwersgracht Amsterdam'},
-  {id:'ferry',order:0.5,pwdOnly:true,stepFree:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['nature'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
-  {id:'noorder',order:3,stepFree:true,name:'Noordermarkt',short:'Noordermarkt',tags:['shopping','food','cafe'],walk:5,need:25,cost:'Free to browse',tip:'Farmers market on Saturdays, flea market on Mondays, apple pie cafés every day.',q:'Noordermarkt Amsterdam'},
-  {id:'begijn',order:4,name:'Begijnhof courtyard',short:'Begijnhof',tags:['museum'],walk:18,need:25,cost:'Free',tip:'A hidden, silent courtyard. Residents live here, so speak softly.',q:'Begijnhof Amsterdam'},
-  {id:'bike',order:0.7,name:'Bike ride along the IJ',short:'the bike ride',tags:['sports','nature'],walk:4,need:50,cost:{budget:'€12',mid:'€15',premium:'€25 e-bike'},tip:'Rent at the bike shop on the east side of Centraal. Ride along the water to the Eastern Docklands and back, no city traffic.',q:'Bike rental Amsterdam Centraal'},
-  {id:'koffie',order:2.5,stepFree:true,name:'Coffee at a canal-side café',short:'the café',tags:['cafe','food'],walk:8,need:25,cost:{budget:'€5',mid:'€8',premium:'€14 with cake'},tip:'Grab a table by the window and watch the boats go by. Most cafés here take cards only.',q:'Cafe Brouwersgracht Amsterdam'},
-  {id:'rijks',order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['museum'],walk:30,need:75,cost:'About €25',tip:'Book a timed ticket online and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam'}
+  {id:'cruise',kind:'Boat tour of the UNESCO canal ring',about:"Amsterdam's 17th century canal ring is a UNESCO World Heritage site, and the water is the best way to see it. The boat loops past merchant houses, bridges and houseboats while a guide tells the story of the city.",order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['nature'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
+  {id:'haarlem',kind:'Local shopping street with delis and bakeries',about:"One of the city's favorite local streets, a few minutes from Centraal. Independent delis, bakeries, coffee bars and small shops line both sides, so it is an easy place for a quick and good lunch.",order:1,stepFree:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','shopping'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
+  {id:'jordaan',kind:'Historic canal neighborhood',about:'Once a working class quarter, the Jordaan is now one of the prettiest parts of town: narrow streets, canal houses, small galleries and old brown cafés. Brouwersgracht, where it starts, is often called the most beautiful canal in Amsterdam.',order:2,name:'Jordaan & Brouwersgracht stroll',short:'Brouwersgracht',tags:['cafe','shopping','nature'],walk:10,need:45,cost:'Free',tip:'Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.',q:'Brouwersgracht Amsterdam'},
+  {id:'ferry',kind:'Free ferry with skyline views',about:'Free public ferries cross the IJ river from behind Centraal to Amsterdam Noord in about 5 minutes. You get a wide view of the waterfront and of the EYE Film Museum, the white building on the other side.',order:0.5,pwdOnly:true,stepFree:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['nature'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
+  {id:'noorder',kind:'Market square in the Jordaan',about:'A square around the 17th century Noorderkerk church. On Saturdays it hosts an organic farmers market and on Monday mornings a flea market. On other days it is a calm square lined with cafés.',order:3,stepFree:true,name:'Noordermarkt',short:'Noordermarkt',tags:['shopping','food','cafe'],walk:5,need:25,cost:'Free to browse',tip:'Winkel 43 on the corner is famous for its apple pie. Ask for it with whipped cream.',q:'Noordermarkt Amsterdam'},
+  {id:'begijn',kind:'Hidden medieval courtyard',about:'A peaceful courtyard from the 14th century, hidden behind a door off the busy Spui square. It was built for the Beguines, a community of religious women, and has one of the oldest wooden houses in Amsterdam.',order:4,name:'Begijnhof courtyard',short:'Begijnhof',tags:['museum'],walk:18,need:25,cost:'Free',tip:'A hidden, silent courtyard. Residents live here, so speak softly.',q:'Begijnhof Amsterdam'},
+  {id:'bike',kind:'Bike ride along the water',about:'Cycling is how locals get around. This route avoids busy streets: it follows the IJ waterfront east to the Eastern Docklands, a former harbor with modern architecture, and back to Centraal.',order:0.7,name:'Bike ride along the IJ',short:'the bike ride',tags:['sports','nature'],walk:4,need:50,cost:{budget:'€12',mid:'€15',premium:'€25 e-bike'},tip:'Rent at the bike shop on the east side of Centraal. Ride along the water to the Eastern Docklands and back, no city traffic.',q:'Bike rental Amsterdam Centraal'},
+  {id:'koffie',kind:'Coffee break by a canal',about:'A classic Amsterdam pause: coffee, maybe a slice of apple pie, and a window seat over the canal. A good way to rest your legs between stops.',order:2.5,stepFree:true,name:'Coffee at a canal-side café',short:'the café',tags:['cafe','food'],walk:8,need:25,cost:{budget:'€5',mid:'€8',premium:'€14 with cake'},tip:'Grab a table by the window and watch the boats go by. Most cafés here take cards only.',q:'Cafe Brouwersgracht Amsterdam'},
+  {id:'rijks',kind:'National museum of art and history',about:"The national museum of the Netherlands, home to Rembrandt's Night Watch and Vermeer's Milkmaid. Even a short visit to the Gallery of Honour shows the highlights of the Dutch Golden Age.",order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['museum'],walk:30,need:75,cost:'About €25',tip:'Book a timed ticket online and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam'}
 ];
 const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
 const INTERESTS = [['museum','Museum','frame'],['food','Food','fork'],['cafe','Café','cup'],['shopping','Shopping','basket'],['sports','Sports','ball'],['nature','Nature','leaf']];
@@ -581,7 +590,7 @@ const IC = {
   walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 11.5l2.5-4 3 1 2 3.5M11.5 7.5L10 14"/>',
   train:'<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 19l-1.5 2.5M15.5 19l1.5 2.5"/><circle cx="9" cy="13" r=".9"/><circle cx="15" cy="13" r=".9"/>',
   pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4L5.3 5.3"/>',
+  gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   refresh:'<path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/>',
   chev:'<path d="M6 9l6 6 6-6"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/>',
@@ -646,8 +655,19 @@ function allowedAct(a){
   return true;
 }
 
+// how the user gets into town: the plan follows the chosen mode (train until one is picked)
+const TRANSPORT = {
+  train:{out:25,back:15,every:10,at:3,walkBack:13,hub:'Amsterdam Centraal',start:'Amsterdam Centraal',name:'train'},
+  // bus 397 stops at Leidseplein: the 15 min walk to the center is part of each leg
+  bus:{out:50,back:30,every:10,at:7,walkBack:18,hub:'Leidseplein',start:'Dam Square Amsterdam',name:'bus'},
+  // taxi: no timetable, but traffic is unpredictable, so the way back carries a 15 min buffer (+10 at peak hour)
+  taxi:{out:30,back:40,every:0,walkBack:5,hub:'Amsterdam Centraal',start:'Amsterdam Centraal',name:'taxi'}
+};
+const TR = () => TRANSPORT[S.transport] || TRANSPORT.train;
+
 function plan(){
   syncBoard();
+  const T = TR();
   const land = toMin(S.landing);
   const pwd = S.access, nb = S.bags!=='yes', locker = !['small','none'].includes(S.carry) || nb;
   const build = (peak,useAdj) => {
@@ -655,9 +675,9 @@ function plan(){
     const d = {
       passOut: Math.max(0,(S.arrNS?40:20)+(pwd?15:0)+(nb?30:0)+A('passOut')),
       locker: locker ? Math.max(0,15+A('locker')) : 0,
-      trainOut: Math.max(10,25+(pwd?5:0)+A('trainOut')),
-      walkBack: Math.max(0,13+A('walkBack')),
-      trainBack: Math.max(5,15+A('trainBack')),
+      trainOut: Math.max(10,T.out+(pwd?5:0)+A('trainOut')),
+      walkBack: Math.max(0,T.walkBack+A('walkBack')),
+      trainBack: Math.max(5,T.back+(!T.every&&peak?10:0)+A('trainBack')),
       bag: locker ? Math.max(0,5+A('bag')) : 0,
       security: Math.max(5,20+(pwd?10:0)+(nb?30:0)+(peak?20:0)+A('security')),
       passBack: Math.max(5,15+A('passBack')),
@@ -666,9 +686,9 @@ function plan(){
     const gateAt = BOARD - S.buffer;
     // back at Schiphol by = boarding - buffer - walk - passport - security - bag pickup
     const backBy = gateAt - d.walkGate - d.passBack - d.security - d.bag;
-    // latest train arriving at least 2 min before that; trains leave Centraal at :03, :13, :23 ...
+    // latest ride arriving at least 2 min before that; trains leave Centraal at :03, :13, :23 ..., bus 397 at :07, :17 ...; a taxi leaves when you do
     const depLimit = backBy - 2 - d.trainBack;
-    const dep = depLimit - ((((depLimit-3)%10)+10)%10);
+    const dep = T.every ? depLimit - ((((depLimit-T.at)%T.every)+T.every)%T.every) : depLimit;
     const arr = dep + d.trainBack, leaveBy = dep - d.walkBack;
     const exitAt = land + d.passOut, lockerEnd = exitAt + d.locker, cityAt = lockerEnd + d.trainOut;
     return {d,land,gateAt,backBy,dep,arr,leaveBy,exitAt,lockerEnd,cityAt,city:leaveBy-cityAt,peak};
@@ -772,7 +792,8 @@ function verdictBanner(P){
   else if (v==='UNSAFE'){ main = 'Stay airside today'; why = P.why==='train' ? 'Trains between Schiphol and Centraal are disrupted, so a safe return is not guaranteed.' : `Only ${dur(Math.max(0,P.baseCity))} in the city after the airport steps. Too little to go and come back safely.`; }
   else {
     main = `Be back at Schiphol by ${fmt(P.backBy)}`;
-    sub = `${fmt(P.dep)} train from Centraal · leave your last stop by ${fmt(P.leaveBy)} · ${dur(P.city)} in the city`;
+    const T = TR();
+    sub = `${T.every?`${fmt(P.dep)} ${T.name} from ${T.hub}`:`Taxi at ${fmt(P.dep)}`} · leave your last stop by ${fmt(P.leaveBy)} · ${dur(P.city)} in the city`;
     const r = [];
     if (P.peak) r.push('Peak hour at security adds 20 min.');
     if (P.over>0) r.push(`Your stops run ${P.over} min past ${fmt(P.leaveBy)}.`);
@@ -971,13 +992,18 @@ function vPrefs(){
   if (S.mode==='stay') return `${head('What do you need?','Tell us what matters to you. We match it to the places available at the airport and suggest the best fit.')}
     <div class="form"><div class="field"><span class="lab">Select all that matter</span>${chips('stayChips',STAY_CHIPS)}</div></div>
     ${cta('Show my plan','go','results',!S.stayChips.length)}${S.stayChips.length?'':'<p class="hint gate-hint">Select at least one to continue.</p>'}`;
-  const note = (S.transport==='train'?'':S.transport?'We still plan with the train: ':'We plan with the train: ')+'it is the fastest and most predictable option (15 min, every 10 min, no traffic).';
+  const toTrain = `<button class="link" data-act="set" data-k="transport" data-v="train">Switch to the train</button>`;
+  const note = S.transport==='taxi'
+    ? `<p class="warn light">${ic('info')}<span><b>Are you sure?</b> Traffic can add <b>15 to 30 min</b> at rush hour, and a taxi costs €50 to €65 each way. The train is faster and more reliable (<b>15 min</b>, every 10 min). We add a traffic buffer, so you get less time in town. ${toTrain}</span></p>`
+    : S.transport==='bus'
+    ? `<p class="warn light">${ic('info')}<span><b>Are you sure?</b> The bus takes about <b>30 min</b> and stops at Leidseplein, a <b>15 min</b> walk from the center, so you get less time in town. The train is faster and more reliable (<b>15 min</b>, every 10 min). ${toTrain}</span></p>`
+    : `<p class="plus">${ic('train')} ${S.transport?'Good choice: the':'Tip: the'} train is the fastest and most reliable option (15 min, every 10 min, no traffic).</p>`;
   const done = S.interests.length && S.budget && S.transport;
   return `${head('What do you like?','We pick stops that fit your time and taste.')}
   <div class="form">
     <div class="field"><span class="lab">Interests</span>${chips('interests',INTERESTS)}</div>
-    ${seg('How much do you want to spend in town?','budget',[['budget','Low','coin1','up to €30'],['mid','Medium','coin2','€30 to €50'],['premium','High','coin3','€50 and up']],`<p class="plus">For food and activities per person, train not included.</p>`)}
-    ${seg('Getting into town','transport',[['train','Train','train','about €6'],['bus','Bus','bus','€6 to €7'],['taxi','Taxi','car','€50 to €65']],`<p class="plus">${ic('train')} ${note.charAt(0).toUpperCase()+note.slice(1)}</p>`)}
+    ${seg('How much do you want to spend in town?','budget',[['budget','Low','coin1','up to €30'],['mid','Medium','coin2','€30 to €50'],['premium','High','coin3','€50 and up']],`<p class="plus">For food and activities per person. Transportation not included.</p>`)}
+    ${seg('Getting into town','transport',[['train','Train','train','about €6'],['bus','Bus','bus','€6 to €7'],['taxi','Taxi','car','€50 to €65']],note)}
   </div>
   ${cta('Show my plan','go','results',!done)}${done?'':'<p class="hint gate-hint">Answer all questions to continue.</p>'}`;
 }
@@ -1035,29 +1061,40 @@ function vExplore(){
   if (S.access) h += `<div class="info">${ic('info')}<div><b>Planned step-free.</b> Extra time is built into every airport step, and all city stops have no steps. KLM's free assistance can meet you at arrival and again at Schiphol Plaza on your way back: request it ideally 48 h before your flight.</div></div>`;
   const big = P.bigLocker, last = P.acts[P.acts.length-1];
   const extras = [S.access?'+15 min extra time included':'', P.nb?'+30 min to collect your checked bags':''].filter(Boolean).join(', ');
-  let prev = 'Amsterdam Centraal';
+  const T = TR(), m = S.transport || 'train';
+  const out = {
+    train:[`Train to Amsterdam Centraal`,`Platform 1 or 2, right below Schiphol Plaza. Tap in with a contactless bank card or phone, tap out at Centraal. About <b>€6.20</b>. 15 min ride, a train every 10 min.`,gd('Schiphol Airport station','Amsterdam Centraal','transit'),'Open in Google Maps (transit)'],
+    bus:[`Bus 397 to Leidseplein`,`Bus platform B at Schiphol Plaza. Tap in with a contactless bank card. About <b>€7</b>. 30 min ride, a bus about every 10 min, then a 15 min walk to the center.`,gd('Schiphol Plaza','Leidseplein Amsterdam','transit'),'Open in Google Maps (transit)'],
+    taxi:[`Taxi to the city center`,`Official taxi rank in front of Schiphol Plaza, card payment in every car. About <b>€50 to €65</b>. 25 min without traffic, drop-off at Amsterdam Centraal.`,gd('Schiphol Airport','Amsterdam Centraal','driving'),'Open in Google Maps (driving)']
+  }[m];
+  const backTxt = {
+    train:`Walk ${d.walkBack} min to Centraal and take the <b>${fmt(P.dep)}</b> train (arrives ${fmt(P.arr)}). Trains leave at :03, :13, :23 and so on.`,
+    bus:`Walk ${d.walkBack} min to Leidseplein and take the <b>${fmt(P.dep)}</b> bus 397 (arrives ${fmt(P.arr)}). Buses leave about every 10 min.`,
+    taxi:`Book or hail a taxi at ${last?last.short:'your last stop'}: be in the car by <b>${fmt(P.dep)}</b>. ${d.trainBack} min to Schiphol including a traffic buffer (arrives ${fmt(P.arr)}).`
+  }[m];
+  let prev = T.start;
   const actCard = a => { const o = prev; prev = a.q; const cost = costOf(a);
-    return `<article class="act"><div class="act-h"><h5>${a.name}</h5><span class="when">${fmt(a.at)} to ${fmt(a.end)}</span></div>
+    return `<article class="act"><div class="act-h"><h5>${a.name}</h5><span class="when">${fmt(a.at)} to ${fmt(a.end)}</span></div>${a.kind?`<span class="act-kind">${a.kind}</span>`:''}
       <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}</ul>
       <div class="stay-time"><span>${ic('clock')}Time there</span><div class="pm"><button data-act="adj" data-k="act_${a.id}" data-d="-5" aria-label="${esc(a.name)}: 5 min less" ${a.need<=5?'disabled':''}>&minus;</button><b>${dur(a.need)}</b><button data-act="adj" data-k="act_${a.id}" data-d="5" aria-label="${esc(a.name)}: 5 min more">+</button></div></div>
-      <p class="tip"><b>Insider tip</b>${a.tip}</p><div class="act-f">${mapA(gd(o,a.q,'walking'))}<button class="btn small ghost" data-act="swap" data-v="${a.id}">${ic('swap')}Swap</button></div></article>`; };
+      <details class="act-more"><summary>What is it and why go?</summary>${a.about?`<p>${a.about}</p>`:''}<p class="tip"><b>Insider tip</b>${a.tip}</p></details><div class="act-f">${mapA(gd(o,a.q,'walking'))}<button class="btn small ghost" data-act="swap" data-v="${a.id}">${ic('swap')}Swap</button></div></article>`; };
   h += `<ol class="plan">
     <li><div class="step-h"><h4>${S.arrNS?'Passport control & exit':'Exit via Arrivals'}</h4><span class="when">${fmt(P.land)} · ${dur(d.passOut)}</span></div>
       <p>${S.arrNS?'Follow the signs for Arrivals and Passport control. Keep your passport ready.':'You come from Lisbon, inside Schengen: no passport control on the way out. Follow the signs for Arrivals and Schiphol Plaza.'}${extras?` <b>${extras}.</b>`:''}</p>${mapA(gq('Schiphol Airport Arrivals Hall'))}</li>
     <li>${!P.locker
-      ? `<div class="step-h"><h4>Luggage lockers</h4><span class="when">skipped</span></div><p>Small bag: no locker needed. Go straight to the train.</p>`
+      ? `<div class="step-h"><h4>Luggage lockers</h4><span class="when">skipped</span></div><p>Small bag: no locker needed. Go straight to the ${T.name}.</p>`
       : `<div class="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span class="when">${fmt(P.exitAt)} · ${dur(d.locker)}</span></div><p>${big?'Large':'Medium'} locker, <b>${big?'€15':'€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.${P.nb?' Your checked bag comes off the belt here, so it goes in the locker too.':''}</p>`}
       ${mapA(gq('Schiphol Plaza luggage lockers'))}</li>
-    <li><div class="step-h"><h4>Train to Amsterdam Centraal</h4><span class="when">${fmt(P.lockerEnd)} · ${dur(d.trainOut)}</span></div>
-      <p>Platform 1 or 2, right below Schiphol Plaza. Tap in with a contactless bank card or phone, tap out at Centraal. About <b>€6.20</b>. 15 min ride, a train every 10 min. You arrive around <b>${fmt(P.cityAt)}</b>.</p>${mapA(gd('Schiphol Airport station','Amsterdam Centraal','transit'),'Open in Google Maps (transit)')}</li>
+    <li><div class="step-h"><h4>${out[0]}</h4><span class="when">${fmt(P.lockerEnd)} · ${dur(d.trainOut)}</span></div>
+      <p>${out[1]} You arrive around <b>${fmt(P.cityAt)}</b>.</p>${mapA(out[2],out[3])}</li>
     <li><div class="step-h"><h4>In the city</h4><span class="when">${fmt(P.cityAt)} to ${fmt(P.leaveBy)} · ${dur(P.city)}</span></div>
       <div class="acts">${P.acts.map(actCard).join('')}</div>
       <p class="soft-note">Not your thing? Swap a stop or <button class="link" data-act="go" data-v="prefs">change your interests</button>.${Object.keys(S.adj).length?` <button class="link" data-act="resetAdj">Reset to suggested times</button>`:''}</p>
       ${P.over<0?`<p class="soft">${dur(-P.over)} spare before you head back.</p>`:''}
       ${P.over>0?`<p class="overmsg">Your stops run ${P.over} min past ${fmt(P.leaveBy)}. Shorten or swap a stop.</p>`:''}</li>
     <li><div class="step-h"><h4>Head back</h4><span class="when">leave by ${fmt(P.leaveBy)}</span></div>
-      <p>Leave ${last?last.short:'your last stop'} by <b>${fmt(P.leaveBy)}</b>. Walk ${d.walkBack} min to Centraal and take the <b>${fmt(P.dep)}</b> train (arrives ${fmt(P.arr)}). Trains leave at :03, :13, :23 and so on.</p>
-      ${mapA(gd(last?last.q:'Dam Square Amsterdam','Amsterdam Centraal','walking'))}</li>
+      <p>Leave ${last?last.short:'your last stop'} by <b>${fmt(P.leaveBy)}</b>. ${backTxt}</p>
+      ${mapA(m==='taxi'?gd(last?last.q:'Dam Square Amsterdam','Schiphol Airport','driving'):gd(last?last.q:'Dam Square Amsterdam',T.hub,'walking'))}</li>
     <li><div class="step-h"><h4>Bag, security, passport, gate</h4><span class="when">from ${fmt(P.backBy)}</span></div>
       <dl class="mini">
         ${P.locker?`<div><time>${fmt(P.backBy)}</time><dt>Collect your bag</dt><dd>${dur(d.bag)}</dd></div>`:''}
@@ -1069,7 +1106,7 @@ function vExplore(){
   </ol>
   ${checklist()}
   <p class="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
-  <div class="aside rather">${ic('laptop')}<div><b>Would you rather stay inside the airport?</b><span>Work, eat and rest close to gate ${GT()}, no train needed.</span><br><button class="link" data-act="rather">Plan a stay at the airport instead</button></div></div>
+  <div class="aside rather">${ic('laptop')}<div><b>Would you rather stay inside the airport?</b><span>Work, eat and rest close to gate ${GT()}, no ${T.name} needed.</span><br><button class="link" data-act="rather">Plan a stay at the airport instead</button></div></div>
   ${cta('Start my layover','startLive')}`;
   return h;
 }
@@ -1095,9 +1132,14 @@ function liveModel(){
   const d = P.d, steps = [], lv = S.live, now = Math.floor(lv.clock/60);
   steps.push({t:P.land,title:S.arrNS?'Passport control & exit':'Exit via Arrivals',sub:S.arrNS?'Follow Arrivals and Passport control.':'No passport control from Lisbon. Follow Arrivals.',link:gq('Schiphol Airport Arrivals Hall')});
   if (P.locker) steps.push({t:P.exitAt,title:'Luggage locker, Schiphol Plaza',sub:P.bigLocker?'Large locker · €15 per 24 h':'Medium locker · €12 per 24 h',link:gq('Schiphol Plaza luggage lockers')});
-  steps.push({t:P.lockerEnd,title:'Train to Amsterdam Centraal',sub:'Platform 1 or 2 · tap in with your card · about €6.20',link:gd('Schiphol Airport station','Amsterdam Centraal','transit')});
+  const T = TR(), m = S.transport || 'train', cab = m==='taxi';
+  steps.push({
+    train:{t:P.lockerEnd,title:'Train to Amsterdam Centraal',sub:'Platform 1 or 2 · tap in with your card · about €6.20',link:gd('Schiphol Airport station','Amsterdam Centraal','transit')},
+    bus:{t:P.lockerEnd,title:'Bus 397 to Leidseplein',sub:'Bus platform B, Schiphol Plaza · tap in with your card · about €7 · then 15 min walk to the center',link:gd('Schiphol Plaza','Leidseplein Amsterdam','transit')},
+    taxi:{t:P.lockerEnd,title:'Taxi to the city center',sub:'Taxi rank in front of Schiphol Plaza · about €50 to €65',link:gd('Schiphol Airport','Amsterdam Centraal','driving')}
+  }[m]);
   // live changes: the head-back time never moves, only the stops do
-  let t = P.cityAt, prev = 'Amsterdam Centraal'; const acts = [], dropped = [];
+  let t = P.cityAt, prev = T.start; const acts = [], dropped = [];
   P.acts.forEach(a=>{
     if (lv.skipped.includes(a.id)) return;
     const need = a.need + (lv.extra[a.id]||0), r = {...a,need,walkAt:t,at:t+a.walk,end:t+a.walk+need};
@@ -1107,17 +1149,23 @@ function liveModel(){
   const firstAct = steps.length;
   acts.forEach(a=>{ steps.push({t:a.walkAt,title:a.name,sub:`${a.walk} min walk · there ${fmt(a.at)} to ${fmt(a.end)}`,link:gd(prev,a.q,'walking'),act:a.id}); prev = a.q; });
   const fb = steps.length;
-  // missed trains push the return; a taxi replaces the train
-  const dep = P.dep + 10*lv.missed, arr = lv.taxiAt!=null ? lv.taxiAt+25 : dep + d.trainBack;
+  // a missed train or bus pushes the return by one departure; switching to a taxi replaces it
+  const dep = P.dep + T.every*lv.missed, arr = lv.taxiAt!=null ? lv.taxiAt+25 : dep + d.trainBack;
   const back0 = Math.max(P.backBy, arr), gateArr = back0 + d.bag + d.security + d.passBack + d.walkGate;
-  steps.push({t:P.leaveBy,title:'Walk back to Centraal',sub:`${d.walkBack} min walk · catch the ${fmt(dep)} train`,link:gd(prev,'Amsterdam Centraal','walking'),ret:1});
-  if (lv.taxiAt!=null) steps.push({t:lv.taxiAt,title:'Taxi to Schiphol',sub:`About 25 min · arrives around ${fmt(arr)}`,link:gd('Amsterdam Centraal','Schiphol Airport','driving'),ret:1});
-  else steps.push({t:dep,title:`${fmt(dep)} train to Schiphol`,sub:`Arrives ${fmt(arr)}${lv.missed?' · next train after the one you missed':''}`,link:gd('Amsterdam Centraal','Schiphol Airport station','transit'),ret:1});
+  if (cab){
+    steps.push({t:P.leaveBy,title:`Get a taxi at ${acts.length?acts[acts.length-1].short:'your last stop'}`,sub:`Book it in an app or ask the venue · be in the car by ${fmt(dep)}`,link:gd(prev,'Schiphol Airport','driving'),ret:1});
+    steps.push({t:dep,title:'Taxi to Schiphol',sub:`About 25 min plus a traffic buffer · arrives around ${fmt(arr)}`,link:gd(prev,'Schiphol Airport','driving'),ret:1});
+  } else {
+    const vh = m==='bus' ? 'bus 397' : 'train';
+    steps.push({t:P.leaveBy,title:`Walk back to ${m==='bus'?'Leidseplein':'Centraal'}`,sub:`${d.walkBack} min walk · catch the ${fmt(dep)} ${vh}`,link:gd(prev,T.hub,'walking'),ret:1});
+    if (lv.taxiAt!=null) steps.push({t:lv.taxiAt,title:'Taxi to Schiphol',sub:`About 25 min · arrives around ${fmt(arr)}`,link:gd(T.hub,'Schiphol Airport','driving'),ret:1});
+    else steps.push({t:dep,title:`${fmt(dep)} ${vh} to Schiphol`,sub:`Arrives ${fmt(arr)}${lv.missed?` · next ${m==='bus'?'bus':'train'} after the one you missed`:''}`,link:gd(T.hub,m==='bus'?'Schiphol Plaza':'Schiphol Airport station','transit'),ret:1});
+  }
   if (P.locker) steps.push({t:back0,title:'Collect your bag',sub:'Schiphol Plaza lockers',link:gq('Schiphol Plaza luggage lockers')});
   steps.push({t:back0+d.bag,title:'Security',sub:`About ${d.security} min`,link:gq('Schiphol Airport security')});
   steps.push({t:back0+d.bag+d.security,title:'Passport control',sub:`About ${d.passBack} min`,link:gq('Schiphol Airport passport control Pier D')});
   steps.push({t:gateArr-d.walkGate,title:`Walk to gate ${GT()}`,sub:`${d.walkGate} min`,link:gq(`Schiphol Airport Gate ${GT()}`)});
-  return {steps,fb,firstAct,dropped,target:P.leaveBy,gate:gateArr,early:BOARD-gateArr,autoAt:lv.taxiAt!=null?lv.taxiAt:dep,lastName:acts.length?acts[acts.length-1].short:'your last stop',walk:d.walkBack,dep,arr,P};
+  return {steps,fb,firstAct,dropped,target:P.leaveBy,gate:gateArr,early:BOARD-gateArr,autoAt:lv.taxiAt!=null?lv.taxiAt:dep,lastName:acts.length?acts[acts.length-1].short:'your last stop',walk:d.walkBack,dep,arr,P,mode:m};
 }
 
 function vLive(){
@@ -1127,26 +1175,25 @@ function vLive(){
   let phase = now>=L.gate ? 'done' : S.live.back ? 'onway' : left<=0 ? 'red' : left<=30 ? 'amber' : 'calm';
   S.live.done = phase==='done';
   if (phase==='done') return `${head('Live','')}
-    <div class="count done" role="status"><span class="c-big">You reached gate ${GT()} · Boarding ${BT()} · Have a safe flight!</span></div>
-    <div class="done-card">${doneArt}<h2>You reached gate ${GT()}</h2><p>Boarding <b>${BT()}</b> · KL 0691 to Toronto</p><p>Have a safe flight!</p></div>
+    <div class="done-card" role="status">${doneArt}<h2>You reached gate ${GT()}</h2><p>Boarding <b>${BT()}</b> · KL 0691 to Toronto</p><p>Have a safe flight!</p></div>
     ${feedbackForm()}
     <div class="actions static" style="justify-content:center"><button class="btn ${S.fb.sent?'primary':'ghost'}" data-act="restart">Restart demo</button></div>`;
   let cur = 0; L.steps.forEach((s,i)=>{ if (s.t<=now) cur = i; });
   if (phase==='onway' && cur<L.fb) cur = L.fb;
   let bar;
-  if (phase==='calm'||phase==='amber') bar = `<div class="count ${phase}" role="timer"><span class="c-k">${stay?'Head to gate in':'Head back in'}</span><b class="c-big">${dur(left)}</b><span class="c-sub">Leave ${L.lastName} by ${fmt(L.target)}${stay?'':` · ${fmt(L.dep)} train`}</span></div>`;
-  else if (phase==='red') bar = `<div class="count red" role="alert"><b class="c-big">${stay?'HEAD TO GATE NOW':'HEAD BACK NOW'}</b><span class="c-sub">${stay?`Gate ${GT()} is ${L.walk} min away. Boarding ${BT()}.`:`The ${fmt(L.dep)} train leaves Centraal in ${Math.max(0,L.dep-now)} min. Walk ${L.walk} min.`}</span><button class="btn light" data-act="headBack">I'm on my way</button></div>`;
+  if (phase==='calm'||phase==='amber') bar = `<div class="count ${phase}" role="timer"><span class="c-k">${stay?'Head to gate in':'Head back in'}</span><b class="c-big">${dur(left)}</b><span class="c-sub">Leave ${L.lastName} by ${fmt(L.target)}${stay?'':L.mode==='taxi'?` · taxi at ${fmt(L.dep)}`:` · ${fmt(L.dep)} ${L.mode}`}</span></div>`;
+  else if (phase==='red') bar = `<div class="count red" role="alert"><b class="c-big">${stay?'HEAD TO GATE NOW':'HEAD BACK NOW'}</b><span class="c-sub">${stay?`Gate ${GT()} is ${L.walk} min away. Boarding ${BT()}.`:L.mode==='taxi'?`Be in your taxi by ${fmt(L.dep)}, in ${Math.max(0,L.dep-now)} min.`:`The ${fmt(L.dep)} ${L.mode} leaves ${L.mode==='bus'?'Leidseplein':'Centraal'} in ${Math.max(0,L.dep-now)} min. Walk ${L.walk} min.`}</span><button class="btn light" data-act="headBack">I'm on my way</button></div>`;
   else bar = `<div class="count onway" role="status"><span class="c-k">On your way</span><b class="c-big">${L.steps[cur].title}</b><span class="c-sub">Boarding ${BT()} at ${GT()} · in ${dur(BOARD-now)}</span></div>`;
   const curStep = L.steps[cur]||{};
   let quick = '';
   if (!stay && curStep.act && (phase==='calm'||phase==='amber')) quick = `<div class="quick"><span>Plans changed?</span><button class="btn small ghost" data-act="extend" data-v="${curStep.act}">${ic('clock')}Staying longer (+15 min)</button><button class="btn small ghost" data-act="skip" data-v="${curStep.act}">${ic('x')}Skip this stop</button></div>`;
-  if (!stay && (curStep.ret || phase==='red') && S.live.taxiAt==null) quick = `<div class="quick"><span>Something went wrong?</span><button class="btn small ghost" data-act="missed">${ic('train')}I missed my train</button></div>`;
+  if (!stay && L.mode!=='taxi' && (curStep.ret || phase==='red') && S.live.taxiAt==null) quick = `<div class="quick"><span>Something went wrong?</span><button class="btn small ghost" data-act="missed">${ic(L.mode==='bus'?'bus':'train')}I missed my ${L.mode}</button></div>`;
   let note = S.live.msg ? `<div class="info live-msg" role="status">${ic('info')}<div>${S.live.msg}</div></div>` : '';
   if (!stay && (S.live.missed || S.live.taxiAt!=null)){
     const e = L.early;
-    if (e>=15) note = `<div class="verdict safe"><span class="v-tag">SAFE</span><div class="v-main"><b>${S.live.taxiAt!=null?'Taxi booked in your plan':'Next train '+fmt(L.dep)+', arrives '+fmt(L.arr)}</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early instead of ${S.buffer}. Your buffer covers it.</span></div></div>`;
+    if (e>=15) note = `<div class="verdict safe"><span class="v-tag">SAFE</span><div class="v-main"><b>${S.live.taxiAt!=null?'Taxi booked in your plan':'Next '+L.mode+' '+fmt(L.dep)+', arrives '+fmt(L.arr)}</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early instead of ${S.buffer}. Your buffer covers it.</span></div></div>`;
     else if (e>=5) note = `<div class="verdict marg"><span class="v-tag">MARGINAL</span><div class="v-main"><b>Tight, but you make it</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early. Go straight through, no stops.</span></div></div>`;
-    else note = `<div class="verdict unsafe"><span class="v-tag">UNSAFE</span><div class="v-main"><b>The next train is too late</b><span class="v-sub">Take a taxi now: about 25 min to Schiphol. Or ask the KLM transfer desk for help.</span>${S.live.taxiAt==null?`<button class="btn small primary" data-act="taxi">Switch to taxi</button>`:''}</div></div>`;
+    else note = `<div class="verdict unsafe"><span class="v-tag">UNSAFE</span><div class="v-main"><b>The next ${L.mode} is too late</b><span class="v-sub">Take a taxi now: about 25 min to Schiphol. Or ask the KLM transfer desk for help.</span>${S.live.taxiAt==null?`<button class="btn small primary" data-act="taxi">Switch to taxi</button>`:''}</div></div>`;
   }
   return `${head(stay?'Your stay, live':'Your city trip, live','')}
   ${alerts()}
@@ -1160,7 +1207,7 @@ function vLive(){
 }
 /* ---------- feedback after the layover: about 1 minute, 4 taps plus optional text ---------- */
 const FB_STEPS = {
-  explore:[['exit','Getting out'],['locker','Locker'],['trainOut','Train to town'],['stops','City stops'],['trainBack','Train back'],['security','Security & passport'],['gate','Walk to gate']],
+  explore:[['exit','Getting out'],['locker','Locker'],['trainOut','Ride to town'],['stops','City stops'],['trainBack','Ride back'],['security','Security & passport'],['gate','Walk to gate']],
   stay:[['transfer','Transfer to Pier D'],['work','Workspace'],['food','Food'],['gate','Walk to gate']]
 };
 function fbChoice(k,opts,cls=''){
@@ -1205,7 +1252,7 @@ function renderTop(){
   $('#top').innerHTML = `<div class="top-in">
     <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2B4AB5"/><path d="M20.25 8.64A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round"/><path d="M21.6 18.4l2.9-3 2.8 3" fill="none" stroke="#FBF6E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 11.5V16l3 2" fill="none" stroke="#FBF6E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Gate<i>Away</i></span></div>
     <button class="lang" data-act="lang" aria-label="Language: English" aria-expanded="${!$('#langmenu').hidden}">${ic('globe')}<span>EN</span></button>
-    <button class="gear" data-act="gear" aria-label="Demo menu" aria-expanded="${!$('#demo').hidden}">${ic('gear')}</button>
+    <button class="gear" data-act="gear" aria-label="Demo menu" aria-expanded="${!$('#demo').hidden}">${ic('gear')}<span>Demo</span></button>
   </div>`;
 }
 function renderRail(){
