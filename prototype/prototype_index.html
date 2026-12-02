@@ -446,6 +446,11 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .dm-fb{display:flex;align-items:center;gap:6px}.dm-fb span{margin-right:auto;font-weight:650}
 .dm-j[disabled]{opacity:.5;cursor:not-allowed}
 .field{position:relative}
+.sections{gap:14px}
+.sections>.field{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sections>.field>.itip summary{top:8px;right:8px}
+.sections #bufFb:empty{display:none}
+.sections .seg button:not([aria-pressed=true]){background:var(--paper)}
 .field>.itip{margin-top:-8px}
 .field>.itip summary{position:absolute;top:-8px;right:-8px;width:40px;height:40px;justify-content:center;border-radius:50%}
 .field>.itip summary:hover{background:var(--dsoft)}
@@ -740,8 +745,9 @@ function alerts(){
   if (S.gateChange) h += `<div class="info">${ic('bell')}<div><b>Gate change: KL 0691 now leaves from D3.</b> Still Pier D, walking time is about the same.</div></div>`;
   return h;
 }
-function bufFeedback(){
-  return `<p class="fb">Boarding <b>${BT()}</b> · you'll be at gate ${GT()} <b>${S.buffer} min early</b>.</p>${S.buffer<30?`<p class="warn">${ic('info')}<span>Under 30 min is tight. The gate can close before you arrive.</span></p>`:''}`;
+// short = only the warning (About you); the full line stays in the buffer sheet
+function bufFeedback(short){
+  return `${short?'':`<p class="fb">Boarding <b>${BT()}</b> · you'll be at gate ${GT()} <b>${S.buffer} min early</b>.</p>`}${S.buffer<30?`<p class="warn">${ic('info')}<span>Under 30 min is tight. The gate can close before you arrive.</span></p>`:''}`;
 }
 function delayInfo(){
   if (!S.delay) return '';
@@ -913,7 +919,7 @@ function vFlight(){
 function vAbout(){
   const vn = needsVisa(S.passport);
   return `${head('About you','A few details change how much time you have available.')}
-  <div class="form">
+  <div class="form sections">
     <div class="field"><label for="pp" class="lab-ic">${ic('passport')}Passport country</label><select id="pp" data-bind="passport"><option value="" disabled ${S.passport?'':'selected'}>Select your country</option>${COUNTRIES.map(([c])=>`<option ${c===S.passport?'selected':''}>${c}</option>`).join('')}</select>
     ${infoTip('Why do we ask?','We only ask for the country on your passport, nothing else. It decides which visa and entry rules apply, for leaving Schiphol and for your onward flight to Canada.')}</div>
     ${S.arrNS&&vn?`<div class="field"><label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
@@ -931,7 +937,7 @@ function vAbout(){
       <label for="buf1" class="lab-ic">${ic('clock')}<span>Be at my gate at least <b data-bufval>${S.buffer}</b> min before boarding</span></label>
       <input id="buf1" type="range" min="15" max="120" step="5" value="${S.buffer}" data-bind="buffer">
       <div class="scale"><span>15</span><span>120 min</span></div>
-      <div id="bufFb">${bufFeedback()}</div>
+      <div id="bufFb" data-short="1">${bufFeedback(true)}</div>
     </div>
   </div>
   ${(() => { // nothing is pre-selected, so every question needs an answer before we can plan
@@ -1387,7 +1393,7 @@ document.addEventListener('input',e=>{
   if (k==='buffer'){
     S.buffer = +t.value;
     document.querySelectorAll('[data-bufval]').forEach(x=>x.textContent=S.buffer);
-    const fb = document.getElementById('bufFb'); if (fb) fb.innerHTML = bufFeedback();
+    const fb = document.getElementById('bufFb'); if (fb) fb.innerHTML = bufFeedback(!!fb.dataset.short);
     renderRail();
   } else if (k==='flightNo') S.flightNo = t.value;
   else if (k==='fbText') S.fb.text = t.value;
