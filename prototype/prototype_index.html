@@ -125,6 +125,11 @@ h1,h2,h3,h4,h5{margin:0}
 }
 @media(min-width:760px) and (max-width:1099px){.hero-art{max-width:340px}}
 .hero-art svg{width:100%;height:auto;display:block}
+.hero-art .city{opacity:0;transition:opacity .9s ease}
+.hero-art .city.on{opacity:1}
+.eyebrow.cities{display:grid}
+.eyebrow.cities span{grid-area:1/1;opacity:0;transition:opacity .9s ease}
+.eyebrow.cities span.on{opacity:1}
 @media(min-width:1100px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:28px}.hero-art{order:0}}
 
 /* forms */
@@ -754,17 +759,36 @@ function heroArt(){
     for (let y=h.top; y<286; y+=26) for (let c=0;c<cols;c++) win += `<rect x="${(h.x+gap+c*(cw+gap)).toFixed(1)}" y="${y}" width="${cw}" height="15" rx="5.5" fill="#2B4AB5" opacity=".85"/>`;
     win += `<rect x="${h.x+h.w/2-7}" y="296" width="14" height="22" rx="7" fill="#16203F"/>`;
   });
-  return `<svg viewBox="0 0 440 400" role="img" aria-label="Amsterdam canal houses with a dotted flight path to gate D7">
+  // Lisbon: houses stepping up the hill to the castle, suspension bridge over the river
+  const lisH = [[10,250,38],[48,234,34],[82,218,36],[118,202,34],[152,188,46]];
+  let lis = lisH.map(([x,y,w])=>`<path d="M${x} 318V${y}l${w/2} -16 ${w/2} 16v${318-y}z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('');
+  lisH.forEach(([x,y,w])=>{ for(let yy=y+10; yy<300; yy+=24) lis += `<rect x="${x+w/2-5}" y="${yy}" width="10" height="13" rx="5" fill="#2B4AB5" opacity=".85"/>`; });
+  lis += `<path d="M150 188V160h7v-8h8v8h8v-8h8v8h8v-8h8v8h7v28z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="276" y="198" width="9" height="120" fill="#16203F"/><rect x="396" y="198" width="9" height="120" fill="#16203F"/>
+    <path d="M222 292Q252 262 280 200Q340 300 400 200Q422 246 440 262" fill="none" stroke="#2B4AB5" stroke-width="2.6"/>
+    <path d="M300 238V292M320 256V292M340 262V292M360 256V292M380 238V292M246 270V292M262 248V292M418 240V292" stroke="#2B4AB5" stroke-width="1.4"/>
+    <line x1="222" y1="292" x2="440" y2="292" stroke="#16203F" stroke-width="3"/>`;
+  // Singapore: three towers carrying the sky deck, two garden trees
+  let sin = [200,246,292].map(x=>`<path d="M${x} 318L${x+3} 176H${x+33}L${x+36} 318z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('');
+  [200,246,292].forEach(x=>{ for(let y=190; y<304; y+=18) sin += `<rect x="${x+9}" y="${y}" width="18" height="8" rx="4" fill="#2B4AB5" opacity=".85"/>`; });
+  sin += `<path d="M186 172Q262 158 346 164L350 176Q264 172 190 184z" fill="#16203F"/>
+    ${[66,122].map(x=>`<path d="M${x-4} 318L${x-2} 248H${x+2}L${x+4} 318z" fill="#16203F"/><path d="M${x} 250L${x-28} 226H${x+28}z" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x} 250V226M${x-14} 238L${x-18} 226M${x+14} 238L${x+18} 226" stroke="#2B4AB5" stroke-width="1.6"/>`).join('')}
+    <path d="M370 318V232h22v86M398 318V206h24v112" fill="none" stroke="#16203F" stroke-width="2" opacity=".35"/>`;
+  return `<svg viewBox="0 0 440 400" role="img" aria-label="City skyline with a dotted flight path">
     <circle cx="318" cy="92" r="62" fill="#E6EBF8"/>
     <path d="M30 150C120 40 290 30 392 128" fill="none" stroke="#2B4AB5" stroke-width="2.6" stroke-dasharray="0.5 10" stroke-linecap="round"/>
     <circle cx="30" cy="150" r="6" fill="#16203F"/>
     <g transform="translate(380 112) rotate(132) scale(1.5)" fill="#16203F"><path d="${IC.plane.match(/d="([^"]+)"/)[1]}" transform="translate(-12 -12)"/></g>
+    <g class="city on" data-i="0">
     ${houses.map(h=>`<path d="${h.d}" fill="#FFFDF8" stroke="#16203F" stroke-width="2.2" stroke-linejoin="round"/>`).join('')}
     ${win}
     <line x1="388" y1="318" x2="388" y2="250" stroke="#16203F" stroke-width="3"/>
     <rect x="346" y="206" width="84" height="50" rx="8" fill="#16203F"/>
     <text x="388" y="229" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="700" fill="#FBF6E8">D7</text>
     <text x="388" y="248" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#FBF6E8" opacity=".85">14:50</text>
+    </g>
+    <g class="city" data-i="1">${lis}</g>
+    <g class="city" data-i="2">${sin}</g>
     <rect x="0" y="318" width="440" height="82" fill="#E6EBF8"/>
     <path d="M10 342c14 0 14-6 28-6s14 6 28 6 14-6 28-6 14 6 28 6 14-6 28-6 14 6 28 6M180 364c14 0 14-6 28-6s14 6 28 6 14-6 28-6 14 6 28 6 14-6 28-6 14 6 28 6M40 384c14 0 14-5 28-5s14 5 28 5 14-5 28-5 14 5 28 5" fill="none" stroke="#2B4AB5" stroke-width="2" stroke-linecap="round" opacity=".7"/>
     <line x1="0" y1="318" x2="440" y2="318" stroke="#16203F" stroke-width="2.2"/>
@@ -778,7 +802,7 @@ const doneArt = `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" c
 function vWelcome(){
   return `<section class="hero">
     <div class="hero-text">
-      <p class="eyebrow">Layovers at Amsterdam Schiphol</p>
+      <p class="eyebrow cities" aria-live="polite"><span class="on" data-i="0">Layovers at Amsterdam Schiphol</span><span data-i="1">Layovers at Lisbon · coming soon</span><span data-i="2">Layovers at Singapore Changi · coming soon</span></p>
       <h1>Your layover,<br><em>planned to the minute.</em></h1>
       <p class="lede">Tell us your connection. We plan the hours in between and tell you exactly when to head back.</p>
       <ul class="benefits">
@@ -1306,6 +1330,12 @@ setInterval(()=>{
 },1000);
 
 renderTop(); render(); measure();
+let cityIdx = 0;
+setInterval(()=>{
+  if (S.screen!=='welcome' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  cityIdx = (cityIdx+1)%3;
+  document.querySelectorAll('.hero-art .city, .eyebrow.cities span').forEach(el=>el.classList.toggle('on', +el.dataset.i===cityIdx));
+},3500);
 window.addEventListener('resize',measure);
 </script>
 </body>
