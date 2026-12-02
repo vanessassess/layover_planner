@@ -441,6 +441,14 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .fb-done b{display:block;font-size:18px}.fb-done span{color:var(--ink2)}
 .dm-fb{display:flex;align-items:center;gap:6px}.dm-fb span{margin-right:auto;font-weight:650}
 .dm-j[disabled]{opacity:.5;cursor:not-allowed}
+.field{position:relative}
+.field>.itip{margin-top:-8px}
+.field>.itip summary{position:absolute;top:-8px;right:-8px;width:40px;height:40px;justify-content:center;border-radius:50%}
+.field>.itip summary:hover{background:var(--dsoft)}
+.field>.itip summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.field>.itip[open] summary{background:var(--dsoft)}
+.field:has(>.itip)>:first-child{padding-right:40px}
+.field>.itip[open]{margin-top:0}
 .itip{margin-top:-6px}
 .lab-ic{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15.5px}
 .lab-ic .ic{width:20px;height:20px;color:var(--delft);flex:none}
@@ -720,7 +728,8 @@ function seg(label,k,opts,hint){
 function chips(k,list){
   return `<div class="chips" role="group">${list.map(([v,t,i])=>`<button type="button" class="chip" data-act="chip" data-k="${k}" data-v="${v}" aria-pressed="${S[k].includes(v)}">${ic(i)}${t}</button>`).join('')}</div>`;
 }
-function infoTip(label,body){ return `<details class="itip"><summary>${ic('info')}<span>${label}</span></summary><div>${body}</div></details>`; }
+// help icon sits to the right of its question (absolute in .field); the text opens below the answers
+function infoTip(label,body){ return `<details class="itip"><summary aria-label="${label}" title="${label}">${ic('info')}<span>${label}</span></summary><div>${body}</div></details>`; }
 function etaText(){
   if (S.passport==='United States') return ['No eTA needed','US citizens can fly to Canada without an eTA. Bring your passport.'];
   if (S.passport==='Canada') return ['Canadian passport','Travel with your valid Canadian passport.'];
@@ -913,9 +922,9 @@ function vAbout(){
   return `${head('About you','A few details change how long the airport takes.')}
   <div class="form">
     <label class="field"><span class="lab-ic">${ic('passport')}Passport</span><select data-bind="passport">${COUNTRIES.map(([c])=>`<option ${c===S.passport?'selected':''}>${c}</option>`).join('')}</select></label>
-    ${S.arrNS&&vn?`<label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
+    ${S.arrNS&&vn?`<div class="field"><label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
     ${infoTip('Why do we ask?','You land outside the Schengen area. To leave Schiphol and go into Amsterdam, your passport needs a Schengen visa (a residence permit of a Schengen country also works). Without one you stay airside, and your Stay plan works fine.')}
-    ${!S.visa?`<p class="note">${DEMONYM[S.passport]} passports need a Schengen visa to leave the airport. You can still plan a stay airside.</p>`:''}`:''}
+    ${!S.visa?`<p class="note">${DEMONYM[S.passport]} passports need a Schengen visa to leave the airport. You can still plan a stay airside.</p>`:''}</div>`:''}
     ${seg('Will your checked bags go through to Toronto?','bags',[['yes','Yes','tag','Through to YYZ'],['no','No','bagout','Collect at AMS'],['unsure','Not sure','question','We plan safe']],
       (S.bagsFromTicket&&S.bags==='yes'?`<p class="plus">${ic('check')} Read from your ticket: one booking, bags go through to YYZ.</p>`:'')
       +(S.bags==='unsure'?`<p class="plus">We plan as if you collect them: +30 min and a large locker. Better safe than rushed.</p>`:'')
