@@ -993,7 +993,7 @@ function vPrefs(){
   return `${head('What do you like?','We pick stops that fit your time and taste.')}
   <div class="form">
     <div class="field"><span class="lab">Interests</span>${chips('interests',INTERESTS)}</div>
-    ${seg('How much do you want to spend in town?','budget',[['budget','Low','coin1','up to €30'],['mid','Medium','coin2','€30 to €50'],['premium','High','coin3','€50 and up']],`<p class="plus">For food and activities per person, train not included.</p>`)}
+    ${seg('How much do you want to spend in town?','budget',[['budget','Low','coin1','up to €30'],['mid','Medium','coin2','€30 to €50'],['premium','High','coin3','€50 and up']],`<p class="plus">For food and activities per person. Transportation not included.</p>`)}
     ${seg('Getting into town','transport',[['train','Train','train','about €6'],['bus','Bus','bus','€6 to €7'],['taxi','Taxi','car','€50 to €65']],note)}
   </div>
   ${cta('Show my plan','go','results',!done)}${done?'':'<p class="hint gate-hint">Answer all questions to continue.</p>'}`;
