@@ -231,6 +231,8 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .board{display:inline-flex;gap:3px;align-items:center;font-family:var(--mono);font-weight:700}
 .board span{background:var(--ink);color:#FBF6E8;border-radius:6px;width:30px;height:42px;display:grid;place-items:center;font-size:26px;position:relative;overflow:hidden}
 .board span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.board .est-q{margin-left:6px;width:22px;height:22px;border-radius:50%;background:var(--delft);color:#fff;display:grid;place-items:center;font-family:inherit;font-size:14px;align-self:flex-start;cursor:help}
+.board.est span{opacity:.82}
 .board i{font-style:normal;font-size:24px;color:var(--ink);padding:0 1px}
 .anchor-card .board i{color:var(--paper)}
 
@@ -599,7 +601,9 @@ const gq = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 const gd = (o,d,mode) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=${mode}`;
 const mapA = (url,label='Open in Google Maps') => `<a class="maplink" href="${url}" target="_blank" rel="noopener">${ic('pin')}${label}</a>`;
 const needsVisa = c => (COUNTRIES.find(x=>x[0]===c)||[0,0])[1]===1;
-const boardTile = t => `<span class="board" aria-label="${t}"><span>${t[0]}</span><span>${t[1]}</span><i>:</i><span>${t[3]}</span><span>${t[4]}</span></span>`;
+// after a schedule change the airline has not confirmed a new boarding time yet, so we mark it as estimated
+const boardEst = () => S.earlier || S.delay;
+const boardTile = t => `<span class="board ${boardEst()?'est':''}" aria-label="${boardEst()?`about ${t}, estimated`:t}"><span>${t[0]}</span><span>${t[1]}</span><i>:</i><span>${t[3]}</span><span>${t[4]}</span>${boardEst()?'<b class="est-q" title="Estimated: new boarding time not confirmed by the airline yet">?</b>':''}</span>`;
 const dots = n => `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 
 /* ---------- state ---------- */
