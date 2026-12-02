@@ -646,8 +646,19 @@ function allowedAct(a){
   return true;
 }
 
+// how the user gets into town: the plan follows the chosen mode (train until one is picked)
+const TRANSPORT = {
+  train:{out:25,back:15,every:10,at:3,walkBack:13,hub:'Amsterdam Centraal',start:'Amsterdam Centraal',name:'train'},
+  // bus 397 stops at Leidseplein: the 15 min walk to the center is part of each leg
+  bus:{out:50,back:30,every:10,at:7,walkBack:18,hub:'Leidseplein',start:'Dam Square Amsterdam',name:'bus'},
+  // taxi: no timetable, but traffic is unpredictable, so the way back carries a 15 min buffer (+10 at peak hour)
+  taxi:{out:30,back:40,every:0,walkBack:5,hub:'Amsterdam Centraal',start:'Amsterdam Centraal',name:'taxi'}
+};
+const TR = () => TRANSPORT[S.transport] || TRANSPORT.train;
+
 function plan(){
   syncBoard();
+  const T = TR();
   const land = toMin(S.landing);
   const pwd = S.access, nb = S.bags!=='yes', locker = !['small','none'].includes(S.carry) || nb;
   const build = (peak,useAdj) => {
@@ -655,9 +666,9 @@ function plan(){
     const d = {
       passOut: Math.max(0,(S.arrNS?40:20)+(pwd?15:0)+(nb?30:0)+A('passOut')),
       locker: locker ? Math.max(0,15+A('locker')) : 0,
-      trainOut: Math.max(10,25+(pwd?5:0)+A('trainOut')),
-      walkBack: Math.max(0,13+A('walkBack')),
-      trainBack: Math.max(5,15+A('trainBack')),
+      trainOut: Math.max(10,T.out+(pwd?5:0)+A('trainOut')),
+      walkBack: Math.max(0,T.walkBack+A('walkBack')),
+      trainBack: Math.max(5,T.back+(!T.every&&peak?10:0)+A('trainBack')),
       bag: locker ? Math.max(0,5+A('bag')) : 0,
       security: Math.max(5,20+(pwd?10:0)+(nb?30:0)+(peak?20:0)+A('security')),
       passBack: Math.max(5,15+A('passBack')),
@@ -666,9 +677,9 @@ function plan(){
     const gateAt = BOARD - S.buffer;
     // back at Schiphol by = boarding - buffer - walk - passport - security - bag pickup
     const backBy = gateAt - d.walkGate - d.passBack - d.security - d.bag;
-    // latest train arriving at least 2 min before that; trains leave Centraal at :03, :13, :23 ...
+    // latest ride arriving at least 2 min before that; trains leave Centraal at :03, :13, :23 ..., bus 397 at :07, :17 ...; a taxi leaves when you do
     const depLimit = backBy - 2 - d.trainBack;
-    const dep = depLimit - ((((depLimit-3)%10)+10)%10);
+    const dep = T.every ? depLimit - ((((depLimit-T.at)%T.every)+T.every)%T.every) : depLimit;
     const arr = dep + d.trainBack, leaveBy = dep - d.walkBack;
     const exitAt = land + d.passOut, lockerEnd = exitAt + d.locker, cityAt = lockerEnd + d.trainOut;
     return {d,land,gateAt,backBy,dep,arr,leaveBy,exitAt,lockerEnd,cityAt,city:leaveBy-cityAt,peak};
@@ -772,7 +783,8 @@ function verdictBanner(P){
   else if (v==='UNSAFE'){ main = 'Stay airside today'; why = P.why==='train' ? 'Trains between Schiphol and Centraal are disrupted, so a safe return is not guaranteed.' : `Only ${dur(Math.max(0,P.baseCity))} in the city after the airport steps. Too little to go and come back safely.`; }
   else {
     main = `Be back at Schiphol by ${fmt(P.backBy)}`;
-    sub = `${fmt(P.dep)} train from Centraal · leave your last stop by ${fmt(P.leaveBy)} · ${dur(P.city)} in the city`;
+    const T = TR();
+    sub = `${T.every?`${fmt(P.dep)} ${T.name} from ${T.hub}`:`Taxi at ${fmt(P.dep)}`} · leave your last stop by ${fmt(P.leaveBy)} · ${dur(P.city)} in the city`;
     const r = [];
     if (P.peak) r.push('Peak hour at security adds 20 min.');
     if (P.over>0) r.push(`Your stops run ${P.over} min past ${fmt(P.leaveBy)}.`);
@@ -971,13 +983,18 @@ function vPrefs(){
   if (S.mode==='stay') return `${head('What do you need?','Tell us what matters to you. We match it to the places available at the airport and suggest the best fit.')}
     <div class="form"><div class="field"><span class="lab">Select all that matter</span>${chips('stayChips',STAY_CHIPS)}</div></div>
     ${cta('Show my plan','go','results',!S.stayChips.length)}${S.stayChips.length?'':'<p class="hint gate-hint">Select at least one to continue.</p>'}`;
-  const note = (S.transport==='train'?'':S.transport?'We still plan with the train: ':'We plan with the train: ')+'it is the fastest and most predictable option (15 min, every 10 min, no traffic).';
+  const toTrain = `<button class="link" data-act="set" data-k="transport" data-v="train">Switch to the train</button>`;
+  const note = S.transport==='taxi'
+    ? `<p class="warn">${ic('info')}<span>Are you sure? Traffic can add 15 to 30 min at rush hour, and a taxi costs €50 to €65 each way. The train is faster and more reliable (15 min, every 10 min). We add a traffic buffer, so you get less time in town. ${toTrain}</span></p>`
+    : S.transport==='bus'
+    ? `<p class="warn">${ic('info')}<span>The bus takes about 30 min and stops at Leidseplein, a 15 min walk from the center, so you get less time in town. The train is faster and more reliable (15 min, every 10 min). ${toTrain}</span></p>`
+    : `<p class="plus">${ic('train')} ${S.transport?'Good choice: the':'Tip: the'} train is the fastest and most reliable option (15 min, every 10 min, no traffic).</p>`;
   const done = S.interests.length && S.budget && S.transport;
   return `${head('What do you like?','We pick stops that fit your time and taste.')}
   <div class="form">
     <div class="field"><span class="lab">Interests</span>${chips('interests',INTERESTS)}</div>
     ${seg('How much do you want to spend in town?','budget',[['budget','Low','coin1','up to €30'],['mid','Medium','coin2','€30 to €50'],['premium','High','coin3','€50 and up']],`<p class="plus">For food and activities per person, train not included.</p>`)}
-    ${seg('Getting into town','transport',[['train','Train','train','about €6'],['bus','Bus','bus','€6 to €7'],['taxi','Taxi','car','€50 to €65']],`<p class="plus">${ic('train')} ${note.charAt(0).toUpperCase()+note.slice(1)}</p>`)}
+    ${seg('Getting into town','transport',[['train','Train','train','about €6'],['bus','Bus','bus','€6 to €7'],['taxi','Taxi','car','€50 to €65']],note)}
   </div>
   ${cta('Show my plan','go','results',!done)}${done?'':'<p class="hint gate-hint">Answer all questions to continue.</p>'}`;
 }
@@ -1035,7 +1052,18 @@ function vExplore(){
   if (S.access) h += `<div class="info">${ic('info')}<div><b>Planned step-free.</b> Extra time is built into every airport step, and all city stops have no steps. KLM's free assistance can meet you at arrival and again at Schiphol Plaza on your way back: request it ideally 48 h before your flight.</div></div>`;
   const big = P.bigLocker, last = P.acts[P.acts.length-1];
   const extras = [S.access?'+15 min extra time included':'', P.nb?'+30 min to collect your checked bags':''].filter(Boolean).join(', ');
-  let prev = 'Amsterdam Centraal';
+  const T = TR(), m = S.transport || 'train';
+  const out = {
+    train:[`Train to Amsterdam Centraal`,`Platform 1 or 2, right below Schiphol Plaza. Tap in with a contactless bank card or phone, tap out at Centraal. About <b>€6.20</b>. 15 min ride, a train every 10 min.`,gd('Schiphol Airport station','Amsterdam Centraal','transit'),'Open in Google Maps (transit)'],
+    bus:[`Bus 397 to Leidseplein`,`Bus platform B at Schiphol Plaza. Tap in with a contactless bank card. About <b>€7</b>. 30 min ride, a bus about every 10 min, then a 15 min walk to the center.`,gd('Schiphol Plaza','Leidseplein Amsterdam','transit'),'Open in Google Maps (transit)'],
+    taxi:[`Taxi to the city center`,`Official taxi rank in front of Schiphol Plaza, card payment in every car. About <b>€50 to €65</b>. 25 min without traffic, drop-off at Amsterdam Centraal.`,gd('Schiphol Airport','Amsterdam Centraal','driving'),'Open in Google Maps (driving)']
+  }[m];
+  const backTxt = {
+    train:`Walk ${d.walkBack} min to Centraal and take the <b>${fmt(P.dep)}</b> train (arrives ${fmt(P.arr)}). Trains leave at :03, :13, :23 and so on.`,
+    bus:`Walk ${d.walkBack} min to Leidseplein and take the <b>${fmt(P.dep)}</b> bus 397 (arrives ${fmt(P.arr)}). Buses leave about every 10 min.`,
+    taxi:`Book or hail a taxi at ${last?last.short:'your last stop'}: be in the car by <b>${fmt(P.dep)}</b>. ${d.trainBack} min to Schiphol including a traffic buffer (arrives ${fmt(P.arr)}).`
+  }[m];
+  let prev = T.start;
   const actCard = a => { const o = prev; prev = a.q; const cost = costOf(a);
     return `<article class="act"><div class="act-h"><h5>${a.name}</h5><span class="when">${fmt(a.at)} to ${fmt(a.end)}</span></div>
       <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}</ul>
@@ -1045,19 +1073,19 @@ function vExplore(){
     <li><div class="step-h"><h4>${S.arrNS?'Passport control & exit':'Exit via Arrivals'}</h4><span class="when">${fmt(P.land)} · ${dur(d.passOut)}</span></div>
       <p>${S.arrNS?'Follow the signs for Arrivals and Passport control. Keep your passport ready.':'You come from Lisbon, inside Schengen: no passport control on the way out. Follow the signs for Arrivals and Schiphol Plaza.'}${extras?` <b>${extras}.</b>`:''}</p>${mapA(gq('Schiphol Airport Arrivals Hall'))}</li>
     <li>${!P.locker
-      ? `<div class="step-h"><h4>Luggage lockers</h4><span class="when">skipped</span></div><p>Small bag: no locker needed. Go straight to the train.</p>`
+      ? `<div class="step-h"><h4>Luggage lockers</h4><span class="when">skipped</span></div><p>Small bag: no locker needed. Go straight to the ${T.name}.</p>`
       : `<div class="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span class="when">${fmt(P.exitAt)} · ${dur(d.locker)}</span></div><p>${big?'Large':'Medium'} locker, <b>${big?'€15':'€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.${P.nb?' Your checked bag comes off the belt here, so it goes in the locker too.':''}</p>`}
       ${mapA(gq('Schiphol Plaza luggage lockers'))}</li>
-    <li><div class="step-h"><h4>Train to Amsterdam Centraal</h4><span class="when">${fmt(P.lockerEnd)} · ${dur(d.trainOut)}</span></div>
-      <p>Platform 1 or 2, right below Schiphol Plaza. Tap in with a contactless bank card or phone, tap out at Centraal. About <b>€6.20</b>. 15 min ride, a train every 10 min. You arrive around <b>${fmt(P.cityAt)}</b>.</p>${mapA(gd('Schiphol Airport station','Amsterdam Centraal','transit'),'Open in Google Maps (transit)')}</li>
+    <li><div class="step-h"><h4>${out[0]}</h4><span class="when">${fmt(P.lockerEnd)} · ${dur(d.trainOut)}</span></div>
+      <p>${out[1]} You arrive around <b>${fmt(P.cityAt)}</b>.</p>${mapA(out[2],out[3])}</li>
     <li><div class="step-h"><h4>In the city</h4><span class="when">${fmt(P.cityAt)} to ${fmt(P.leaveBy)} · ${dur(P.city)}</span></div>
       <div class="acts">${P.acts.map(actCard).join('')}</div>
       <p class="soft-note">Not your thing? Swap a stop or <button class="link" data-act="go" data-v="prefs">change your interests</button>.${Object.keys(S.adj).length?` <button class="link" data-act="resetAdj">Reset to suggested times</button>`:''}</p>
       ${P.over<0?`<p class="soft">${dur(-P.over)} spare before you head back.</p>`:''}
       ${P.over>0?`<p class="overmsg">Your stops run ${P.over} min past ${fmt(P.leaveBy)}. Shorten or swap a stop.</p>`:''}</li>
     <li><div class="step-h"><h4>Head back</h4><span class="when">leave by ${fmt(P.leaveBy)}</span></div>
-      <p>Leave ${last?last.short:'your last stop'} by <b>${fmt(P.leaveBy)}</b>. Walk ${d.walkBack} min to Centraal and take the <b>${fmt(P.dep)}</b> train (arrives ${fmt(P.arr)}). Trains leave at :03, :13, :23 and so on.</p>
-      ${mapA(gd(last?last.q:'Dam Square Amsterdam','Amsterdam Centraal','walking'))}</li>
+      <p>Leave ${last?last.short:'your last stop'} by <b>${fmt(P.leaveBy)}</b>. ${backTxt}</p>
+      ${mapA(m==='taxi'?gd(last?last.q:'Dam Square Amsterdam','Schiphol Airport','driving'):gd(last?last.q:'Dam Square Amsterdam',T.hub,'walking'))}</li>
     <li><div class="step-h"><h4>Bag, security, passport, gate</h4><span class="when">from ${fmt(P.backBy)}</span></div>
       <dl class="mini">
         ${P.locker?`<div><time>${fmt(P.backBy)}</time><dt>Collect your bag</dt><dd>${dur(d.bag)}</dd></div>`:''}
@@ -1069,7 +1097,7 @@ function vExplore(){
   </ol>
   ${checklist()}
   <p class="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
-  <div class="aside rather">${ic('laptop')}<div><b>Would you rather stay inside the airport?</b><span>Work, eat and rest close to gate ${GT()}, no train needed.</span><br><button class="link" data-act="rather">Plan a stay at the airport instead</button></div></div>
+  <div class="aside rather">${ic('laptop')}<div><b>Would you rather stay inside the airport?</b><span>Work, eat and rest close to gate ${GT()}, no ${T.name} needed.</span><br><button class="link" data-act="rather">Plan a stay at the airport instead</button></div></div>
   ${cta('Start my layover','startLive')}`;
   return h;
 }
@@ -1095,9 +1123,14 @@ function liveModel(){
   const d = P.d, steps = [], lv = S.live, now = Math.floor(lv.clock/60);
   steps.push({t:P.land,title:S.arrNS?'Passport control & exit':'Exit via Arrivals',sub:S.arrNS?'Follow Arrivals and Passport control.':'No passport control from Lisbon. Follow Arrivals.',link:gq('Schiphol Airport Arrivals Hall')});
   if (P.locker) steps.push({t:P.exitAt,title:'Luggage locker, Schiphol Plaza',sub:P.bigLocker?'Large locker · €15 per 24 h':'Medium locker · €12 per 24 h',link:gq('Schiphol Plaza luggage lockers')});
-  steps.push({t:P.lockerEnd,title:'Train to Amsterdam Centraal',sub:'Platform 1 or 2 · tap in with your card · about €6.20',link:gd('Schiphol Airport station','Amsterdam Centraal','transit')});
+  const T = TR(), m = S.transport || 'train', cab = m==='taxi';
+  steps.push({
+    train:{t:P.lockerEnd,title:'Train to Amsterdam Centraal',sub:'Platform 1 or 2 · tap in with your card · about €6.20',link:gd('Schiphol Airport station','Amsterdam Centraal','transit')},
+    bus:{t:P.lockerEnd,title:'Bus 397 to Leidseplein',sub:'Bus platform B, Schiphol Plaza · tap in with your card · about €7 · then 15 min walk to the center',link:gd('Schiphol Plaza','Leidseplein Amsterdam','transit')},
+    taxi:{t:P.lockerEnd,title:'Taxi to the city center',sub:'Taxi rank in front of Schiphol Plaza · about €50 to €65',link:gd('Schiphol Airport','Amsterdam Centraal','driving')}
+  }[m]);
   // live changes: the head-back time never moves, only the stops do
-  let t = P.cityAt, prev = 'Amsterdam Centraal'; const acts = [], dropped = [];
+  let t = P.cityAt, prev = T.start; const acts = [], dropped = [];
   P.acts.forEach(a=>{
     if (lv.skipped.includes(a.id)) return;
     const need = a.need + (lv.extra[a.id]||0), r = {...a,need,walkAt:t,at:t+a.walk,end:t+a.walk+need};
@@ -1107,17 +1140,23 @@ function liveModel(){
   const firstAct = steps.length;
   acts.forEach(a=>{ steps.push({t:a.walkAt,title:a.name,sub:`${a.walk} min walk · there ${fmt(a.at)} to ${fmt(a.end)}`,link:gd(prev,a.q,'walking'),act:a.id}); prev = a.q; });
   const fb = steps.length;
-  // missed trains push the return; a taxi replaces the train
-  const dep = P.dep + 10*lv.missed, arr = lv.taxiAt!=null ? lv.taxiAt+25 : dep + d.trainBack;
+  // a missed train or bus pushes the return by one departure; switching to a taxi replaces it
+  const dep = P.dep + T.every*lv.missed, arr = lv.taxiAt!=null ? lv.taxiAt+25 : dep + d.trainBack;
   const back0 = Math.max(P.backBy, arr), gateArr = back0 + d.bag + d.security + d.passBack + d.walkGate;
-  steps.push({t:P.leaveBy,title:'Walk back to Centraal',sub:`${d.walkBack} min walk · catch the ${fmt(dep)} train`,link:gd(prev,'Amsterdam Centraal','walking'),ret:1});
-  if (lv.taxiAt!=null) steps.push({t:lv.taxiAt,title:'Taxi to Schiphol',sub:`About 25 min · arrives around ${fmt(arr)}`,link:gd('Amsterdam Centraal','Schiphol Airport','driving'),ret:1});
-  else steps.push({t:dep,title:`${fmt(dep)} train to Schiphol`,sub:`Arrives ${fmt(arr)}${lv.missed?' · next train after the one you missed':''}`,link:gd('Amsterdam Centraal','Schiphol Airport station','transit'),ret:1});
+  if (cab){
+    steps.push({t:P.leaveBy,title:`Get a taxi at ${acts.length?acts[acts.length-1].short:'your last stop'}`,sub:`Book it in an app or ask the venue · be in the car by ${fmt(dep)}`,link:gd(prev,'Schiphol Airport','driving'),ret:1});
+    steps.push({t:dep,title:'Taxi to Schiphol',sub:`About 25 min plus a traffic buffer · arrives around ${fmt(arr)}`,link:gd(prev,'Schiphol Airport','driving'),ret:1});
+  } else {
+    const vh = m==='bus' ? 'bus 397' : 'train';
+    steps.push({t:P.leaveBy,title:`Walk back to ${m==='bus'?'Leidseplein':'Centraal'}`,sub:`${d.walkBack} min walk · catch the ${fmt(dep)} ${vh}`,link:gd(prev,T.hub,'walking'),ret:1});
+    if (lv.taxiAt!=null) steps.push({t:lv.taxiAt,title:'Taxi to Schiphol',sub:`About 25 min · arrives around ${fmt(arr)}`,link:gd(T.hub,'Schiphol Airport','driving'),ret:1});
+    else steps.push({t:dep,title:`${fmt(dep)} ${vh} to Schiphol`,sub:`Arrives ${fmt(arr)}${lv.missed?` · next ${m==='bus'?'bus':'train'} after the one you missed`:''}`,link:gd(T.hub,m==='bus'?'Schiphol Plaza':'Schiphol Airport station','transit'),ret:1});
+  }
   if (P.locker) steps.push({t:back0,title:'Collect your bag',sub:'Schiphol Plaza lockers',link:gq('Schiphol Plaza luggage lockers')});
   steps.push({t:back0+d.bag,title:'Security',sub:`About ${d.security} min`,link:gq('Schiphol Airport security')});
   steps.push({t:back0+d.bag+d.security,title:'Passport control',sub:`About ${d.passBack} min`,link:gq('Schiphol Airport passport control Pier D')});
   steps.push({t:gateArr-d.walkGate,title:`Walk to gate ${GT()}`,sub:`${d.walkGate} min`,link:gq(`Schiphol Airport Gate ${GT()}`)});
-  return {steps,fb,firstAct,dropped,target:P.leaveBy,gate:gateArr,early:BOARD-gateArr,autoAt:lv.taxiAt!=null?lv.taxiAt:dep,lastName:acts.length?acts[acts.length-1].short:'your last stop',walk:d.walkBack,dep,arr,P};
+  return {steps,fb,firstAct,dropped,target:P.leaveBy,gate:gateArr,early:BOARD-gateArr,autoAt:lv.taxiAt!=null?lv.taxiAt:dep,lastName:acts.length?acts[acts.length-1].short:'your last stop',walk:d.walkBack,dep,arr,P,mode:m};
 }
 
 function vLive(){
@@ -1134,19 +1173,19 @@ function vLive(){
   let cur = 0; L.steps.forEach((s,i)=>{ if (s.t<=now) cur = i; });
   if (phase==='onway' && cur<L.fb) cur = L.fb;
   let bar;
-  if (phase==='calm'||phase==='amber') bar = `<div class="count ${phase}" role="timer"><span class="c-k">${stay?'Head to gate in':'Head back in'}</span><b class="c-big">${dur(left)}</b><span class="c-sub">Leave ${L.lastName} by ${fmt(L.target)}${stay?'':` · ${fmt(L.dep)} train`}</span></div>`;
-  else if (phase==='red') bar = `<div class="count red" role="alert"><b class="c-big">${stay?'HEAD TO GATE NOW':'HEAD BACK NOW'}</b><span class="c-sub">${stay?`Gate ${GT()} is ${L.walk} min away. Boarding ${BT()}.`:`The ${fmt(L.dep)} train leaves Centraal in ${Math.max(0,L.dep-now)} min. Walk ${L.walk} min.`}</span><button class="btn light" data-act="headBack">I'm on my way</button></div>`;
+  if (phase==='calm'||phase==='amber') bar = `<div class="count ${phase}" role="timer"><span class="c-k">${stay?'Head to gate in':'Head back in'}</span><b class="c-big">${dur(left)}</b><span class="c-sub">Leave ${L.lastName} by ${fmt(L.target)}${stay?'':L.mode==='taxi'?` · taxi at ${fmt(L.dep)}`:` · ${fmt(L.dep)} ${L.mode}`}</span></div>`;
+  else if (phase==='red') bar = `<div class="count red" role="alert"><b class="c-big">${stay?'HEAD TO GATE NOW':'HEAD BACK NOW'}</b><span class="c-sub">${stay?`Gate ${GT()} is ${L.walk} min away. Boarding ${BT()}.`:L.mode==='taxi'?`Be in your taxi by ${fmt(L.dep)}, in ${Math.max(0,L.dep-now)} min.`:`The ${fmt(L.dep)} ${L.mode} leaves ${L.mode==='bus'?'Leidseplein':'Centraal'} in ${Math.max(0,L.dep-now)} min. Walk ${L.walk} min.`}</span><button class="btn light" data-act="headBack">I'm on my way</button></div>`;
   else bar = `<div class="count onway" role="status"><span class="c-k">On your way</span><b class="c-big">${L.steps[cur].title}</b><span class="c-sub">Boarding ${BT()} at ${GT()} · in ${dur(BOARD-now)}</span></div>`;
   const curStep = L.steps[cur]||{};
   let quick = '';
   if (!stay && curStep.act && (phase==='calm'||phase==='amber')) quick = `<div class="quick"><span>Plans changed?</span><button class="btn small ghost" data-act="extend" data-v="${curStep.act}">${ic('clock')}Staying longer (+15 min)</button><button class="btn small ghost" data-act="skip" data-v="${curStep.act}">${ic('x')}Skip this stop</button></div>`;
-  if (!stay && (curStep.ret || phase==='red') && S.live.taxiAt==null) quick = `<div class="quick"><span>Something went wrong?</span><button class="btn small ghost" data-act="missed">${ic('train')}I missed my train</button></div>`;
+  if (!stay && L.mode!=='taxi' && (curStep.ret || phase==='red') && S.live.taxiAt==null) quick = `<div class="quick"><span>Something went wrong?</span><button class="btn small ghost" data-act="missed">${ic(L.mode==='bus'?'bus':'train')}I missed my ${L.mode}</button></div>`;
   let note = S.live.msg ? `<div class="info live-msg" role="status">${ic('info')}<div>${S.live.msg}</div></div>` : '';
   if (!stay && (S.live.missed || S.live.taxiAt!=null)){
     const e = L.early;
-    if (e>=15) note = `<div class="verdict safe"><span class="v-tag">SAFE</span><div class="v-main"><b>${S.live.taxiAt!=null?'Taxi booked in your plan':'Next train '+fmt(L.dep)+', arrives '+fmt(L.arr)}</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early instead of ${S.buffer}. Your buffer covers it.</span></div></div>`;
+    if (e>=15) note = `<div class="verdict safe"><span class="v-tag">SAFE</span><div class="v-main"><b>${S.live.taxiAt!=null?'Taxi booked in your plan':'Next '+L.mode+' '+fmt(L.dep)+', arrives '+fmt(L.arr)}</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early instead of ${S.buffer}. Your buffer covers it.</span></div></div>`;
     else if (e>=5) note = `<div class="verdict marg"><span class="v-tag">MARGINAL</span><div class="v-main"><b>Tight, but you make it</b><span class="v-sub">You'll be at gate ${GT()} ${e} min early. Go straight through, no stops.</span></div></div>`;
-    else note = `<div class="verdict unsafe"><span class="v-tag">UNSAFE</span><div class="v-main"><b>The next train is too late</b><span class="v-sub">Take a taxi now: about 25 min to Schiphol. Or ask the KLM transfer desk for help.</span>${S.live.taxiAt==null?`<button class="btn small primary" data-act="taxi">Switch to taxi</button>`:''}</div></div>`;
+    else note = `<div class="verdict unsafe"><span class="v-tag">UNSAFE</span><div class="v-main"><b>The next ${L.mode} is too late</b><span class="v-sub">Take a taxi now: about 25 min to Schiphol. Or ask the KLM transfer desk for help.</span>${S.live.taxiAt==null?`<button class="btn small primary" data-act="taxi">Switch to taxi</button>`:''}</div></div>`;
   }
   return `${head(stay?'Your stay, live':'Your city trip, live','')}
   ${alerts()}
@@ -1160,7 +1199,7 @@ function vLive(){
 }
 /* ---------- feedback after the layover: about 1 minute, 4 taps plus optional text ---------- */
 const FB_STEPS = {
-  explore:[['exit','Getting out'],['locker','Locker'],['trainOut','Train to town'],['stops','City stops'],['trainBack','Train back'],['security','Security & passport'],['gate','Walk to gate']],
+  explore:[['exit','Getting out'],['locker','Locker'],['trainOut','Ride to town'],['stops','City stops'],['trainBack','Ride back'],['security','Security & passport'],['gate','Walk to gate']],
   stay:[['transfer','Transfer to Pier D'],['work','Workspace'],['food','Food'],['gate','Walk to gate']]
 };
 function fbChoice(k,opts,cls=''){
