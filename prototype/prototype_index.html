@@ -166,6 +166,9 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .upload.done{border-style:solid;border-color:var(--line)}
 .up-ok{display:flex;gap:12px;align-items:flex-start}
 .up-ok .ic{color:var(--delft);background:var(--dsoft);border-radius:50%;padding:6px;width:34px;height:34px}
+.manual-link{margin-top:12px}
+.manual-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
+.manual-box .grid2{margin-top:0}
 .up-ok b{display:block}.up-ok span{color:var(--ink2);font-size:15px}
 
 /* flight ticket */
@@ -821,14 +824,18 @@ function vFlight(){
   const up = t==='done'
     ? `<div class="up-ok">${ic('check')}<div><b>Ticket read</b><span>KL 1692 Lisbon to Amsterdam, lands 08:35 · connecting KL 0691 to Toronto · one booking, so your bags go through to YYZ</span></div></div>`
     : `<button class="btn secondary" data-act="upload" ${t==='reading'?'disabled':''}>${t==='reading'?'<span class="spin"></span> Reading your ticket':ic('upload')+' Upload PDF ticket'}</button><p class="hint">Demo: reading the ticket is simulated.</p>`;
-  return `${head('Your flights','Upload your ticket or check the details below.')}
-  <div class="upload ${t}">${up}</div>
-  <div class="grid2">
+  // flight data comes from the ticket; manual entry is only the fallback
+  const manual = t==='manual', ready = t==='done' || manual;
+  return `${head('Your flights','Upload your ticket and we read your flights.')}
+  ${manual ? '' : `<div class="upload ${t}">${up}</div>`}
+  ${t==='idle' ? `<button class="link manual-link" data-act="manual">Enter flight details manually</button>` : ''}
+  ${manual ? `<div class="manual-box"><div class="grid2">
     <label class="field"><span>Connecting flight</span><input data-bind="flightNo" value="${esc(S.flightNo)}" autocomplete="off" spellcheck="false"></label>
     <label class="field"><span>Your arriving flight lands at</span><input type="time" data-bind="landing" value="${esc(S.landing)}"></label>
-  </div>
-  ${flightCard(false)}
-  ${cta('Continue','go','about')}`;
+  </div><button class="link" data-act="upload">Upload PDF ticket instead</button></div>` : ''}
+  ${ready ? flightCard(false) : ''}
+  ${t==='done' ? `<button class="link manual-link" data-act="manual">Not the right data? Change manually</button>` : ''}
+  ${cta('Continue','go','about',!ready)}`;
 }
 
 function vAbout(){
@@ -1228,6 +1235,7 @@ const BACK = {flight:'welcome',about:'flight',choose:'about',prefs:'choose',resu
 const A = {
   go:v=>go(v),
   back:()=>BACK[S.screen]&&go(BACK[S.screen]),
+  manual:()=>{ S.ticket='manual'; render(); },
   upload:()=>{ S.ticket='reading'; render(); setTimeout(()=>{ S.ticket='done'; S.flightNo='KL 0691'; S.landing='08:35'; S.bags='yes'; S.bagsFromTicket=true; if(S.screen==='flight') render(); },1400); },
   set:(v,t)=>{ const k=t.dataset.k; S[k] = v==='true'?true:v==='false'?false:v; if(k==='bags') S.bagsFromTicket=false; if(k==='travel'||k==='access') S.swaps={}; if(k==='travel') S.stayChips = S.travel==='kids' ? [...new Set(['kids',...S.stayChips])] : S.stayChips.filter(c=>c!=='kids'); render(); },
   chip:(v,t)=>{ const k=t.dataset.k, a=S[k]; S[k] = a.includes(v)?a.filter(x=>x!==v):[...a,v]; S.adj={}; S.swaps={}; render(); },
