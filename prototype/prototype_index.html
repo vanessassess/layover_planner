@@ -926,7 +926,7 @@ function vAbout(){
     ${S.arrNS&&vn?`<div class="field"><label class="check"><input type="checkbox" data-bind="visa" ${S.visa?'checked':''}><span>I have a Schengen visa</span></label>
     ${infoTip('Why do we ask?','You land outside the Schengen area. To leave Schiphol and go into Amsterdam, your passport needs a Schengen visa (a residence permit of a Schengen country also works). Without one you stay airside, and your Stay plan works fine.')}
     ${!S.visa?`<p class="note">${DEMONYM[S.passport]} passports need a Schengen visa to leave the airport. You can still plan a stay airside.</p>`:''}</div>`:''}
-    ${seg('Will your checked bags go through to Toronto?','bags',[['yes','Yes','tag','Through to YYZ'],['no','No','bagout','Collect at AMS'],['unsure','Not sure','question','We plan safe']],
+    ${seg('Will your checked bags go through to Toronto?','bags',[['no','No','bagout','Collect at AMS'],['yes','Yes','tag','Through to YYZ'],['unsure','Not sure','question','We plan safe']],
       (S.bagsFromTicket&&S.bags==='yes'?`<p class="plus">${ic('check')} Read from your ticket: one booking, bags go through to YYZ.</p>`:'')
       +(S.bags==='unsure'?`<p class="plus">We plan as if you collect them: +30 min and a large locker. Better safe than rushed.</p>`:'')
       +(S.bags==='no'?`<p class="plus">+30 min to collect and re-check your bags, plus a large locker in town.</p>`:'')
