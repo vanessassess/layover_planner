@@ -545,8 +545,8 @@ const SPACES = [
 const FOOD = [
   {id:'pot',name:'Hollandse Pot',kind:'Dutch kitchen',price:'€16 to €22',wait:10,walk:5,tags:['food'],tip:'The stamppot comes out fastest. Ask for a runway window table.'},
   {id:'noodle',name:'Noord Noodle Bar',kind:'Ramen and rice bowls',price:'€14 to €19',wait:8,walk:7,tags:['food'],tip:'Order at the kiosk by the entrance to skip the counter queue.'},
-  {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€4 to €11',wait:3,walk:2,tags:['coffee','food'],pass:5,tip:'Best flat white on Pier D. Grab and go if you are short on time.'},
-  {id:'kiosk',name:'Pier D Espresso Bar',kind:'Espresso and pastries to go',price:'€3 to €6',wait:2,walk:1,tags:['coffee'],tip:'Right by the gate seats. Quickest coffee if boarding is close.'}
+  {id:'grachten',name:'Grachten Bakery',kind:'Coffee, tea and sandwiches',price:'€4 to €11',wait:3,walk:2,tags:['coffee','food'],pass:5,tip:'Best flat white on Pier D. Grab and go if you are short on time.'},
+  {id:'kiosk',name:'Pier D Espresso Bar',kind:'Coffee, tea and pastries to go',price:'€3 to €6',wait:2,walk:1,tags:['coffee'],tip:'Right by the gate seats. The quickest drink if boarding is close.'}
 ];
 // Stay picks: Food lists meals, Coffee lists coffee places (Grachten fits both)
 const foodList = () => FOOD.filter(f=>f.tags.includes('food') && f.id!=='grachten').concat(FOOD.filter(f=>f.id==='grachten'));
@@ -569,7 +569,7 @@ const ACTS = [
 const PARTNERS = {tiqets:'Tiqets', gyg:'GetYourGuide', viator:'Viator', loungepass:'Lounge Pass'};
 const newPlanId = () => 'GA-' + Math.random().toString(36).slice(2,8).toUpperCase();
 const bookUrl = (b, actId) => b.url + (b.url.includes('?')?'&':'?') + 'ref=gateaway&sub_id=' + encodeURIComponent(S.planId+'-'+actId);
-const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','fork'],['coffee','Coffee','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
+const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','fork'],['coffee','Café','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
 const INTERESTS = [['museum','Museum','frame'],['food','Food','fork'],['cafe','Café','cup'],['shopping','Shopping','basket'],['sports','Sports','ball'],['nature','Nature','leaf']];
 const DEMOS = [['auto','Auto (from your inputs)'],['safe','SAFE'],['marginal','MARGINAL · peak-hour warning'],['unsafe','UNSAFE · train disruption'],['blocked','BLOCKED · non-Schengen arrival, no visa']];
 const FLAGS = [['shortLay','Short layover: lands 11:40 (3 h 40 min)'],['delay','Flight delayed 60 min'],['gateChange','Gate change to D3'],['earlier','Departure 20 min earlier'],['arrNS','Arriving from outside Schengen']];
@@ -1081,7 +1081,7 @@ function vStay(){
   <div class="cards">${spaceCard(sp)}</div>
   ${wantFood()?`<h3 class="sec">${ic('fork')}Food <small>Order times include 20 min to eat</small></h3>
   <div class="cards">${foodCard(fd,'food')}</div>`:''}
-  ${wantCoffee()?`<h3 class="sec">${ic('cup')}Coffee</h3>
+  ${wantCoffee()?`<h3 class="sec">${ic('cup')}Café <small>Coffee, tea and other drinks</small></h3>
   <div class="cards">${foodCard(cf,'coffee')}</div>`:''}
   ${sp.book?`<p class="aff-note">${ic('info')}<span>We may earn a commission when you book through GateAway. It never changes which places we suggest or your times.</span></p>`:''}
   ${checklist()}
@@ -1155,7 +1155,7 @@ function liveModel(){
     const gate = BOARD - S.buffer, fLeave = leaveFor(f.walk), lunch = Math.max(P.land+(cof?60:45), orderBy(f)-10);
     const steps = [
       {t:P.land,title:'Transfer to Pier D',sub:'Passport control for non-Schengen, then follow the D gates.',link:gq('Schiphol Airport Pier D')},
-      ...(cof?[{t:P.land+30,title:`Coffee at ${c.name}`,sub:c.pass?`${c.kind} · ${c.pass}% off with your GateAway pass`:c.kind,link:gq('Schiphol Airport '+c.name)}]:[]),
+      ...(cof?[{t:P.land+30,title:`Café break at ${c.name}`,sub:c.pass?`${c.kind} · ${c.pass}% off with your GateAway pass`:c.kind,link:gq('Schiphol Airport '+c.name)}]:[]),
       {t:P.land+(cof?45:30),title:`Work at ${sp.name}`,sub:`${sp.where} · ${sp.wifi} Wi-Fi`,link:gq('Schiphol Airport '+sp.name)},
       ...(wantFood()?[{t:lunch,title:`Lunch at ${f.name}`,sub:`Order by ${fmt(orderBy(f))} · about ${f.wait} min wait`,link:gq('Schiphol Airport '+f.name)}]:[]),
       {t:fLeave,title:`Walk to gate ${GT()}`,sub:`${f.walk} min walk, 5 min spare`,link:gq(`Schiphol Airport Gate ${GT()}`)}
@@ -1349,7 +1349,7 @@ function openStaySwap(k){
   const sub = x => space ? `${x.where} · ${x.wifi} Wi-Fi · ${x.walk} min to gate ${GT()}` : `${x.kind} · ${x.price} · ${x.wait} min wait`;
   const when = x => space ? `Leave by ${fmt(spaceLeave(x))}` : `Order by ${fmt(orderBy(x))}`;
   const m = $('#modal'); m.hidden = false;
-  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssw"><h3 id="ssw">${space?'Choose a place to work':k==='coffee'?'Choose a coffee spot':'Choose where to eat'}</h3>
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssw"><h3 id="ssw">${space?'Choose a place to work':k==='coffee'?'Choose a café':'Choose where to eat'}</h3>
     <p class="hint">${space?'Best match for your choices first.':'All close to gate '+GT()+'.'} Your gate time stays the same.</p>
     <div class="swaps">${list.map(x=>`<button class="swap-opt" data-act="pickStay" data-v="${k}:${x.id}" aria-pressed="${x.id===cur}"><span><b>${x.name}</b><small>${sub(x)}</small></span><em>${x.id===cur?ic('check')+'Planned':when(x)}</em></button>`).join('')}</div>
     <button class="btn ghost" data-act="closeModal">Keep ${esc(list.find(x=>x.id===cur)?.name||'this')}</button></div>`;
