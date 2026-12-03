@@ -474,6 +474,16 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .act-book span{font-size:13.5px;color:var(--ink2);padding-left:2px}
 .aff-note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink2);margin:4px 0 8px}
 .aff-note .ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--ink3)}
+.pass-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--dsoft);margin:10px 0 4px}
+.pass-row>.ic{width:22px;height:22px;flex:none;color:var(--delft2)}
+.pass-row div{flex:1 1 140px;display:grid}
+.pass-row div b{font-size:15px;color:var(--delft2)}
+.pass-row div span{font-size:13.5px;color:var(--ink2)}
+.pass-row .btn{border-color:var(--delft);color:var(--delft2)}
+.pass-qr{display:grid;justify-items:center;gap:6px;padding:20px;border:1.5px solid var(--line);border-radius:18px;background:#fff;margin:4px 0 6px}
+.pass-qr .qr{width:200px;height:200px;color:var(--ink)}
+.pass-qr b{font-family:var(--mono,monospace);font-size:18px;letter-spacing:.06em}
+.pass-qr span{font-size:14px;color:var(--ink2)}
 .act-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .act-f .btn .ic{width:18px;height:18px}
 .quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
@@ -528,15 +538,21 @@ const DEMONYM = {India:'Indian',China:'Chinese',Nigeria:'Nigerian','South Africa
 
 const SPACES = [
   {id:'still',name:'Stillwater Work Pods',where:'Pier D, upper level',quiet:5,wifi:'120 Mbps',power:'Every desk',calls:'No calls',price:'Free',walk:6,tags:['quiet','power'],paid:false},
-  {id:'dock',name:'Dock D Workbench',where:'Coffee bar next to gate D4',quiet:2,wifi:'60 Mbps',power:'Counter outlets',calls:'Calls fine',price:'Free with a coffee',walk:3,tags:['power','calls','food'],paid:false},
-  {id:'polder',name:'Polder Lounge',where:'Lounge level above Pier D',quiet:4,wifi:'200 Mbps',power:'Every seat',calls:'Phone booths',price:'€45 day pass',walk:9,tags:['quiet','power','calls','rest','food'],paid:true},
+  {id:'dock',name:'Dock D Workbench',where:'Coffee bar next to gate D4',quiet:2,wifi:'60 Mbps',power:'Counter outlets',calls:'Calls fine',price:'Free with a coffee',walk:3,tags:['power','calls','coffee'],paid:false},
+  {id:'polder',name:'Polder Lounge',where:'Lounge level above Pier D',quiet:4,wifi:'200 Mbps',power:'Every seat',calls:'Phone booths',price:'€45 day pass',walk:9,tags:['quiet','power','calls','rest','food','coffee'],paid:true,book:{p:'loungepass',label:'Book day pass',url:'https://www.loungepass.com/'}},
   {id:'tulip',name:'Tulip Rest Cabins',where:'Next to Lounge 3',quiet:5,wifi:'80 Mbps',power:'In each cabin',calls:'Private cabin',price:'€29 per hour',walk:12,tags:['quiet','rest','calls','power'],paid:true}
 ];
 const FOOD = [
-  {id:'pot',name:'Hollandse Pot',kind:'Dutch kitchen',price:'€16 to €22',wait:10,walk:5,tip:'The stamppot comes out fastest. Ask for a runway window table.'},
-  {id:'noodle',name:'Noord Noodle Bar',kind:'Ramen and rice bowls',price:'€14 to €19',wait:8,walk:7,tip:'Order at the kiosk by the entrance to skip the counter queue.'},
-  {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€6 to €11',wait:3,walk:2,tip:'Best flat white on Pier D. Grab and go if you are short on time.'}
+  {id:'pot',name:'Hollandse Pot',kind:'Dutch kitchen',price:'€16 to €22',wait:10,walk:5,tags:['food'],tip:'The stamppot comes out fastest. Ask for a runway window table.'},
+  {id:'noodle',name:'Noord Noodle Bar',kind:'Ramen and rice bowls',price:'€14 to €19',wait:8,walk:7,tags:['food'],tip:'Order at the kiosk by the entrance to skip the counter queue.'},
+  {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€4 to €11',wait:3,walk:2,tags:['coffee','food'],pass:5,tip:'Best flat white on Pier D. Grab and go if you are short on time.'},
+  {id:'kiosk',name:'Pier D Espresso Bar',kind:'Espresso and pastries to go',price:'€3 to €6',wait:2,walk:1,tags:['coffee'],tip:'Right by the gate seats. Quickest coffee if boarding is close.'}
 ];
+// Stay picks: Food lists meals, Coffee lists coffee places (Grachten fits both)
+const foodList = () => FOOD.filter(f=>f.tags.includes('food') && f.id!=='grachten').concat(FOOD.filter(f=>f.id==='grachten'));
+const coffeeList = () => FOOD.filter(f=>f.tags.includes('coffee')).sort((a,b)=>(b.pass||0)-(a.pass||0));
+const wantCoffee = () => S.stayChips.includes('coffee');
+const wantFood = () => S.stayChips.includes('food') || !wantCoffee();
 const ACTS = [
   {id:'cruise',kind:'Boat tour of the UNESCO canal ring',about:"Amsterdam's 17th century canal ring is a UNESCO World Heritage site, and the water is the best way to see it. The boat loops past merchant houses, bridges and houseboats while a guide tells the story of the city.",order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['nature'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal',book:{p:'gyg',label:'Book cruise',url:'https://www.getyourguide.com/s/?q=Amsterdam%20canal%20cruise%20Centraal'}},
   {id:'haarlem',kind:'Local shopping street with delis and bakeries',about:"One of the city's favorite local streets, a few minutes from Centraal. Independent delis, bakeries, coffee bars and small shops line both sides, so it is an easy place for a quick and good lunch.",order:1,stepFree:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','shopping'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
@@ -550,15 +566,15 @@ const ACTS = [
 ];
 /* Affiliate partners. In production these links go through the Travelpayouts / partner dashboards with our real
    partner ID; sub_id carries the anonymous plan ID so a booking can be matched to the plan that led to it. */
-const PARTNERS = {tiqets:'Tiqets', gyg:'GetYourGuide', viator:'Viator'};
+const PARTNERS = {tiqets:'Tiqets', gyg:'GetYourGuide', viator:'Viator', loungepass:'Lounge Pass'};
 const newPlanId = () => 'GA-' + Math.random().toString(36).slice(2,8).toUpperCase();
 const bookUrl = (b, actId) => b.url + (b.url.includes('?')?'&':'?') + 'ref=gateaway&sub_id=' + encodeURIComponent(S.planId+'-'+actId);
-const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
+const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','fork'],['coffee','Coffee','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
 const INTERESTS = [['museum','Museum','frame'],['food','Food','fork'],['cafe','Café','cup'],['shopping','Shopping','basket'],['sports','Sports','ball'],['nature','Nature','leaf']];
 const DEMOS = [['auto','Auto (from your inputs)'],['safe','SAFE'],['marginal','MARGINAL · peak-hour warning'],['unsafe','UNSAFE · train disruption'],['blocked','BLOCKED · non-Schengen arrival, no visa']];
 const FLAGS = [['shortLay','Short layover: lands 11:40 (3 h 40 min)'],['delay','Flight delayed 60 min'],['gateChange','Gate change to D3'],['earlier','Departure 20 min earlier'],['arrNS','Arriving from outside Schengen']];
 const PERSONAS = {
-  stayer:{label:'Productive Stayer',icon:'laptop',desc:'Business traveler, stays airside, needs a quiet place to work.',set:{passport:'United States',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'stay',stayChips:['quiet','power','calls','food']}},
+  stayer:{label:'Productive Stayer',icon:'laptop',desc:'Business traveler, stays airside, needs a quiet place to work.',set:{passport:'United States',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'stay',stayChips:['quiet','power','calls','food','coffee']}},
   explorer:{label:'Spontaneous Explorer',icon:'route',desc:'Unsure about leaving the airport, wants every step and a clear time to head back.',set:{passport:'Germany',visa:false,bags:'yes',carry:'trolley',access:false,buffer:45,mode:'explore',interests:['food','cafe'],budget:'budget',transport:'train'}}
 };
 const JUMPS = [['done','Gate reached + feedback'],['welcome','Welcome'],['flight','Flight'],['about','About you'],['choose','What do you want?'],['prefs:stay','Prefs · Stay'],['prefs:explore','Prefs · Explore'],['results:stay','Results · Stay'],['results:explore','Results · Explore'],['live:stay','Live · Stay'],['live:explore','Live · Explore']];
@@ -600,6 +616,7 @@ const IC = {
   quiet:'<path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/>',
   walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 11.5l2.5-4 3 1 2 3.5M11.5 7.5L10 14"/>',
   train:'<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 19l-1.5 2.5M15.5 19l1.5 2.5"/><circle cx="9" cy="13" r=".9"/><circle cx="15" cy="13" r=".9"/>',
+  qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v6h-6M17 17v3"/>',
   ticket:'<path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6.5v11" stroke-dasharray="1.5 2.5"/>',
   pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
@@ -641,7 +658,7 @@ function defaults(){ return {
   screen:'welcome', hub:0, flightNo:'KL 0691', landing:'08:35', ticket:'idle',
   passport:'', visa:false, bags:null, bagsFromTicket:false, arrNS:false, carry:null,  access:null, buffer:45,
   mode:null, stayChips:[], interests:[], budget:null, transport:null,
-  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null, planId:newPlanId(), bookClicks:[]
+  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, coffee:null, passShown:false, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null, planId:newPlanId(), bookClicks:[]
 };}
 let S = defaults();
 
@@ -1026,7 +1043,7 @@ function vStay(){
   const P = plan(), spaces = pickSpaces();
   if (!spaces.find(s=>s.id===S.space)) S.space = spaces[0].id;
   const labels = STAY_CHIPS.filter(c=>S.stayChips.includes(c[0])).map(c=>c[1].toLowerCase()).join(', ');
-  const sp = spaces.find(s=>s.id===S.space), fd = FOOD.find(f=>f.id===S.food) || FOOD[0];
+  const sp = spaces.find(s=>s.id===S.space), fd = FOOD.find(f=>f.id===S.food) || foodList()[0], cf = FOOD.find(f=>f.id===S.coffee) || coffeeList()[0];
   const swapBtn = k => `<div class="act-f"><span></span><button class="btn small ghost" data-act="staySwap" data-v="${k}">${ic('swap')}Swap</button></div>`;
   const spaceCard = s => `<article class="pcard">
     <header><div><h4>${s.name}</h4><span class="where">${s.where}</span></div><span class="price">${s.price}</span></header>
@@ -1037,18 +1054,21 @@ function vStay(){
       <li>${ic('phone')}<span>Calls</span><b>${s.calls}</b></li>
       <li>${ic('walk')}<span>${S.access?'To meeting point':`To gate ${GT()}`}</span><b>${s.walk} min walk</b></li>
     </ul>
+    ${s.book?`<div class="act-book"><a class="btn small secondary" href="${bookUrl(s.book,s.id)}" target="_blank" rel="noopener sponsored" data-book="${s.id}">${ic('ticket')}${s.book.label}</a><span>via ${PARTNERS[s.book.p]}</span></div>`:''}
     <div class="leave"><span>Leave this spot by</span><b>${fmt(spaceLeave(s))}</b></div>
     ${swapBtn('space')}
   </article>`;
-  const foodCard = f => `<article class="pcard">
+  const passRow = f => f.pass?`<div class="pass-row">${ic('qr')}<div><b>${f.pass}% off with your GateAway pass</b><span>Show it at the till</span></div><button class="btn small secondary" data-act="showPass" data-v="${f.id}">Show pass</button></div>`:'';
+  const foodCard = (f,k) => `<article class="pcard">
     <header><div><h4>${f.name}</h4><span class="where">${f.kind}</span></div><span class="price">${f.price}</span></header>
     <ul class="facts">
       <li>${ic('clock')}<span>Wait</span><b>${f.wait} min</b></li>
       <li>${ic('walk')}<span>${S.access?'To meeting point':`To gate ${GT()}`}</span><b>${f.walk} min walk</b></li>
     </ul>
     <p class="tip"><b>Tip</b>${f.tip}</p>
+    ${passRow(f)}
     <div class="leave"><span>Order by</span><b>${fmt(orderBy(f))}</b></div>
-    ${swapBtn('food')}
+    ${swapBtn(k)}
   </article>`;
   return `${head('Your stay plan','Work, eat and walk to the gate on time.')}
   ${alerts()}
@@ -1059,8 +1079,11 @@ function vStay(){
     <div class="leave"><span>Be at the meeting point by</span><b>${fmt(assistMeet())}</b></div></article>${assistNote()}`:''}
   <h3 class="sec">${ic('laptop')}Place to work <small>${labels?'Matched to: '+labels:'Closest first'}</small></h3>
   <div class="cards">${spaceCard(sp)}</div>
-  <h3 class="sec">${ic('cup')}Food <small>Order times include 20 min to eat</small></h3>
-  <div class="cards">${foodCard(fd)}</div>
+  ${wantFood()?`<h3 class="sec">${ic('fork')}Food <small>Order times include 20 min to eat</small></h3>
+  <div class="cards">${foodCard(fd,'food')}</div>`:''}
+  ${wantCoffee()?`<h3 class="sec">${ic('cup')}Coffee</h3>
+  <div class="cards">${foodCard(cf,'coffee')}</div>`:''}
+  ${sp.book?`<p class="aff-note">${ic('info')}<span>We may earn a commission when you book through GateAway. It never changes which places we suggest or your times.</span></p>`:''}
   ${checklist()}
   ${P.v0==='SAFE'?`<div class="aside">${ic('route')}<div><b>You'd also have had time to explore the city.</b><span>${dur(P.city)} in Amsterdam, back at Schiphol by ${fmt(P.backBy)}.</span><br><button class="link" data-act="cityPlan">See the city plan</button></div></div>`:''}
   ${cta('Start my layover','startLive')}`;
@@ -1128,19 +1151,21 @@ function vExplore(){
 function liveModel(){
   const P = plan();
   if (S.mode==='stay'){
-    const sp = SPACES.find(s=>s.id===S.space) || pickSpaces()[0], f = FOOD.find(x=>x.id===S.food) || FOOD[0];
-    const gate = BOARD - S.buffer, fLeave = leaveFor(f.walk), lunch = Math.max(P.land+45, orderBy(f)-10);
+    const sp = SPACES.find(s=>s.id===S.space) || pickSpaces()[0], f = FOOD.find(x=>x.id===S.food) || foodList()[0], c = FOOD.find(x=>x.id===S.coffee) || coffeeList()[0], cof = wantCoffee();
+    const gate = BOARD - S.buffer, fLeave = leaveFor(f.walk), lunch = Math.max(P.land+(cof?60:45), orderBy(f)-10);
     const steps = [
       {t:P.land,title:'Transfer to Pier D',sub:'Passport control for non-Schengen, then follow the D gates.',link:gq('Schiphol Airport Pier D')},
-      {t:P.land+30,title:`Work at ${sp.name}`,sub:`${sp.where} · ${sp.wifi} Wi-Fi`,link:gq('Schiphol Airport '+sp.name)},
-      {t:lunch,title:`Lunch at ${f.name}`,sub:`Order by ${fmt(orderBy(f))} · about ${f.wait} min wait`,link:gq('Schiphol Airport '+f.name)},
+      ...(cof?[{t:P.land+30,title:`Coffee at ${c.name}`,sub:c.pass?`${c.kind} · ${c.pass}% off with your GateAway pass`:c.kind,link:gq('Schiphol Airport '+c.name)}]:[]),
+      {t:P.land+(cof?45:30),title:`Work at ${sp.name}`,sub:`${sp.where} · ${sp.wifi} Wi-Fi`,link:gq('Schiphol Airport '+sp.name)},
+      ...(wantFood()?[{t:lunch,title:`Lunch at ${f.name}`,sub:`Order by ${fmt(orderBy(f))} · about ${f.wait} min wait`,link:gq('Schiphol Airport '+f.name)}]:[]),
       {t:fLeave,title:`Walk to gate ${GT()}`,sub:`${f.walk} min walk, 5 min spare`,link:gq(`Schiphol Airport Gate ${GT()}`)}
     ];
-    if (S.access) steps.splice(3,1,
+    const wi = steps.length-1;
+    if (S.access) steps.splice(wi,1,
       {t:fLeave,title:'Go to the assistance meeting point',sub:`Be there by ${fmt(assistMeet())} · Pier D, next to passport control D`,link:gq('Schiphol Airport assistance Pier D')},
       {t:assistMeet(),title:`With assistance to gate ${GT()}`,sub:'Staff take you through passport control on a step-free route',link:gq(`Schiphol Airport Gate ${GT()}`)});
     steps[0].sub = 'Passport control, then follow the signs to the D gates.';
-    return {steps,fb:3,target:fLeave,gate,autoAt:fLeave+5,lastName:f.name,walk:f.walk};
+    return {steps,fb:wi,target:fLeave,gate,autoAt:fLeave+5,lastName:wantFood()?f.name:sp.name,walk:f.walk};
   }
   const d = P.d, steps = [], lv = S.live, now = Math.floor(lv.clock/60);
   steps.push({t:P.land,title:S.arrNS?'Passport control & exit':'Exit via Arrivals',sub:S.arrNS?'Follow Arrivals and Passport control.':'No passport control from Lisbon. Follow Arrivals.',link:gq('Schiphol Airport Arrivals Hall')});
@@ -1320,14 +1345,33 @@ function openSwap(id){
     <button class="btn ghost" data-act="closeModal">Keep ${esc(cur.short)}</button></div>`;
 }
 function openStaySwap(k){
-  const space = k==='space', list = space ? pickSpaces() : FOOD, cur = space ? S.space : S.food;
+  const space = k==='space', list = space ? pickSpaces() : k==='coffee' ? coffeeList() : foodList(), cur = space ? S.space : k==='coffee' ? (S.coffee||coffeeList()[0].id) : S.food;
   const sub = x => space ? `${x.where} · ${x.wifi} Wi-Fi · ${x.walk} min to gate ${GT()}` : `${x.kind} · ${x.price} · ${x.wait} min wait`;
   const when = x => space ? `Leave by ${fmt(spaceLeave(x))}` : `Order by ${fmt(orderBy(x))}`;
   const m = $('#modal'); m.hidden = false;
-  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssw"><h3 id="ssw">${space?'Choose a place to work':'Choose where to eat'}</h3>
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssw"><h3 id="ssw">${space?'Choose a place to work':k==='coffee'?'Choose a coffee spot':'Choose where to eat'}</h3>
     <p class="hint">${space?'Best match for your choices first.':'All close to gate '+GT()+'.'} Your gate time stays the same.</p>
     <div class="swaps">${list.map(x=>`<button class="swap-opt" data-act="pickStay" data-v="${k}:${x.id}" aria-pressed="${x.id===cur}"><span><b>${x.name}</b><small>${sub(x)}</small></span><em>${x.id===cur?ic('check')+'Planned':when(x)}</em></button>`).join('')}</div>
     <button class="btn ghost" data-act="closeModal">Keep ${esc(list.find(x=>x.id===cur)?.name||'this')}</button></div>`;
+}
+function qrSvg(seed){
+  // demo QR look: finder squares plus modules derived from the code (not a scannable QR)
+  let h = 0; for (const ch of seed) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (h = (h*1103515245 + 12345) >>> 0) / 4294967296, n = 25, cells = [];
+  const fin = (x,y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="none" stroke="currentColor"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  const inFin = (x,y) => (x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (!inFin(x,y) && rnd()>.52) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  return `<svg class="qr" viewBox="-2 -2 ${n+4} ${n+4}" fill="currentColor" stroke-width="1" aria-hidden="true">${fin(.5,.5)}${fin(n-7.5,.5)}${fin(.5,n-7.5)}${cells.join('')}</svg>`;
+}
+function openPass(id){
+  const f = FOOD.find(x=>x.id===id); if (!f) return;
+  const code = S.planId + '-' + f.id.slice(0,3).toUpperCase();
+  const m = $('#modal'); m.hidden = false;
+  m.innerHTML = `<div class="sheet pass" role="dialog" aria-modal="true" aria-labelledby="ps"><h3 id="ps">${f.pass}% off at ${esc(f.name)}</h3>
+    <p class="hint">Show this at the till. Staff scan it and the discount is applied.</p>
+    <div class="pass-qr">${qrSvg(code)}<b>${code}</b><span>Valid today until boarding at ${BT()}</span></div>
+    <p class="disc">Demo pass. In the pilot each scan is logged so the partner only pays for visits we bring.</p>
+    <button class="btn primary" data-act="closeModal">Done</button></div>`;
 }
 function closeModal(){ $('#modal').hidden = true; $('#modal').innerHTML = ''; render(); }
 function renderDemo(){
@@ -1362,7 +1406,8 @@ const A = {
   },
   resetAdj:()=>{ S.adj={}; S.swaps={}; render(); },
   staySwap:v=>openStaySwap(v),
-  pickStay:v=>{ const [k,id]=v.split(':'); if(k==='space') S.space=id; else S.food=id; closeModal(); },
+  pickStay:v=>{ const [k,id]=v.split(':'); S[k]=id; closeModal(); },
+  showPass:v=>{ S.passShown=true; openPass(v); },
   rather:()=>{ S.mode='stay'; go('prefs'); },
   stayPlan:()=>{ S.mode='stay'; go('results'); },
   cityPlan:()=>{ S.mode='explore'; go('results'); },
@@ -1380,7 +1425,7 @@ const A = {
     const row = {time:new Date().toISOString(), persona:S.persona||'', mode:S.mode, access:S.access, buffer:S.buffer, bags:S.bags, carry:S.carry,
       verdict:plan().verdict, confidence:f.conf, times:f.times, steps_off:f.steps.join('|'), followed_plan:f.follow, pmf:f.pmf, improve:f.text,
       contact_ok:f.contact, email:f.contact?f.email:'', stays_extended:Object.keys(lv.extra||{}).length, stops_skipped:(lv.skipped||[]).length, missed_trains:lv.missed||0,
-      flight_events:['delay','gateChange','earlier'].filter(k=>S[k]).join('|'), plan_id:S.planId, booking_clicks:S.bookClicks.join('|')};
+      flight_events:['delay','gateChange','earlier'].filter(k=>S[k]).join('|'), plan_id:S.planId, booking_clicks:S.bookClicks.join('|'), pass_shown:S.passShown};
     try { const all=fbStore(); all.push(row); localStorage.setItem('gateaway_feedback',JSON.stringify(all)); } catch(e){}
     f.sent=true; render();
   },
