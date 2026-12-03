@@ -468,6 +468,12 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .alert.urgent{display:flex;gap:12px;align-items:flex-start;background:var(--unsafe-bg);border:2px solid var(--unsafe);border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:15.5px}
 .alert.urgent .ic{color:var(--unsafe)}
 .soft-note{font-size:14.5px;color:var(--ink2)}
+.act-book{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:10px}
+.act-book .btn{border-color:var(--delft);color:var(--delft2)}
+.act-book .btn .ic{width:18px;height:18px}
+.act-book span{font-size:13.5px;color:var(--ink2);padding-left:2px}
+.aff-note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink2);margin:4px 0 8px}
+.aff-note .ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--ink3)}
 .act-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .act-f .btn .ic{width:18px;height:18px}
 .quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
@@ -532,16 +538,21 @@ const FOOD = [
   {id:'grachten',name:'Grachten Bakery',kind:'Coffee and sandwiches',price:'€6 to €11',wait:3,walk:2,tip:'Best flat white on Pier D. Grab and go if you are short on time.'}
 ];
 const ACTS = [
-  {id:'cruise',kind:'Boat tour of the UNESCO canal ring',about:"Amsterdam's 17th century canal ring is a UNESCO World Heritage site, and the water is the best way to see it. The boat loops past merchant houses, bridges and houseboats while a guide tells the story of the city.",order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['nature'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal'},
+  {id:'cruise',kind:'Boat tour of the UNESCO canal ring',about:"Amsterdam's 17th century canal ring is a UNESCO World Heritage site, and the water is the best way to see it. The boat loops past merchant houses, bridges and houseboats while a guide tells the story of the city.",order:0,name:'Canal cruise from Centraal',short:'the canal cruise',tags:['nature'],walk:5,need:60,cost:{budget:'€18',mid:'€18',premium:'€32 small open boat'},tip:'Boats leave from the piers right opposite the station. Sit on the left for the canal houses.',q:'Canal cruise Prins Hendrikkade Amsterdam Centraal',book:{p:'gyg',label:'Book cruise',url:'https://www.getyourguide.com/s/?q=Amsterdam%20canal%20cruise%20Centraal'}},
   {id:'haarlem',kind:'Local shopping street with delis and bakeries',about:"One of the city's favorite local streets, a few minutes from Centraal. Independent delis, bakeries, coffee bars and small shops line both sides, so it is an easy place for a quick and good lunch.",order:1,stepFree:true,name:'Lunch on Haarlemmerstraat',short:'Haarlemmerstraat',tags:['food','shopping'],walk:8,need:30,cost:{budget:'€10',mid:'€20',premium:'€35'},tip:'Delis and bakeries side by side. A warm broodje is perfect to eat while walking.',q:'Haarlemmerstraat Amsterdam'},
   {id:'jordaan',kind:'Historic canal neighborhood',about:'Once a working class quarter, the Jordaan is now one of the prettiest parts of town: narrow streets, canal houses, small galleries and old brown cafés. Brouwersgracht, where it starts, is often called the most beautiful canal in Amsterdam.',order:2,name:'Jordaan & Brouwersgracht stroll',short:'Brouwersgracht',tags:['cafe','shopping','nature'],walk:10,need:45,cost:'Free',tip:'Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.',q:'Brouwersgracht Amsterdam'},
   {id:'ferry',kind:'Free ferry with skyline views',about:'Free public ferries cross the IJ river from behind Centraal to Amsterdam Noord in about 5 minutes. You get a wide view of the waterfront and of the EYE Film Museum, the white building on the other side.',order:0.5,pwdOnly:true,stepFree:true,name:'Free ferry across the IJ to Noord',short:'the IJ ferry',tags:['nature'],walk:5,need:40,cost:'Free',tip:'Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.',q:'GVB ferry Buiksloterweg Amsterdam Centraal'},
   {id:'noorder',kind:'Market square in the Jordaan',about:'A square around the 17th century Noorderkerk church. On Saturdays it hosts an organic farmers market and on Monday mornings a flea market. On other days it is a calm square lined with cafés.',order:3,stepFree:true,name:'Noordermarkt',short:'Noordermarkt',tags:['shopping','food','cafe'],walk:5,need:25,cost:'Free to browse',tip:'Winkel 43 on the corner is famous for its apple pie. Ask for it with whipped cream.',q:'Noordermarkt Amsterdam'},
   {id:'begijn',kind:'Hidden medieval courtyard',about:'A peaceful courtyard from the 14th century, hidden behind a door off the busy Spui square. It was built for the Beguines, a community of religious women, and has one of the oldest wooden houses in Amsterdam.',order:4,name:'Begijnhof courtyard',short:'Begijnhof',tags:['museum'],walk:18,need:25,cost:'Free',tip:'A hidden, silent courtyard. Residents live here, so speak softly.',q:'Begijnhof Amsterdam'},
-  {id:'bike',kind:'Bike ride along the water',about:'Cycling is how locals get around. This route avoids busy streets: it follows the IJ waterfront east to the Eastern Docklands, a former harbor with modern architecture, and back to Centraal.',order:0.7,name:'Bike ride along the IJ',short:'the bike ride',tags:['sports','nature'],walk:4,need:50,cost:{budget:'€12',mid:'€15',premium:'€25 e-bike'},tip:'Rent at the bike shop on the east side of Centraal. Ride along the water to the Eastern Docklands and back, no city traffic.',q:'Bike rental Amsterdam Centraal'},
+  {id:'bike',kind:'Bike ride along the water',about:'Cycling is how locals get around. This route avoids busy streets: it follows the IJ waterfront east to the Eastern Docklands, a former harbor with modern architecture, and back to Centraal.',order:0.7,name:'Bike ride along the IJ',short:'the bike ride',tags:['sports','nature'],walk:4,need:50,cost:{budget:'€12',mid:'€15',premium:'€25 e-bike'},tip:'Rent at the bike shop on the east side of Centraal. Ride along the water to the Eastern Docklands and back, no city traffic.',q:'Bike rental Amsterdam Centraal',book:{p:'viator',label:'Book bike',url:'https://www.viator.com/searchResults/all?text=Amsterdam%20bike%20rental'}},
   {id:'koffie',kind:'Coffee break by a canal',about:'A classic Amsterdam pause: coffee, maybe a slice of apple pie, and a window seat over the canal. A good way to rest your legs between stops.',order:2.5,stepFree:true,name:'Coffee at a canal-side café',short:'the café',tags:['cafe','food'],walk:8,need:25,cost:{budget:'€5',mid:'€8',premium:'€14 with cake'},tip:'Grab a table by the window and watch the boats go by. Most cafés here take cards only.',q:'Cafe Brouwersgracht Amsterdam'},
-  {id:'rijks',kind:'National museum of art and history',about:"The national museum of the Netherlands, home to Rembrandt's Night Watch and Vermeer's Milkmaid. Even a short visit to the Gallery of Honour shows the highlights of the Dutch Golden Age.",order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['museum'],walk:30,need:75,cost:'About €25',tip:'Book a timed ticket online and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam'}
+  {id:'rijks',kind:'National museum of art and history',about:"The national museum of the Netherlands, home to Rembrandt's Night Watch and Vermeer's Milkmaid. Even a short visit to the Gallery of Honour shows the highlights of the Dutch Golden Age.",order:5,stepFree:true,name:'Rijksmuseum highlights',short:'the Rijksmuseum',tags:['museum'],walk:30,need:75,cost:'About €25',tip:'Book the timed ticket here and go straight to the Gallery of Honour.',q:'Rijksmuseum Amsterdam',book:{p:'tiqets',label:'Book ticket',url:'https://www.tiqets.com/en/search?q=Rijksmuseum'}}
 ];
+/* Affiliate partners. In production these links go through the Travelpayouts / partner dashboards with our real
+   partner ID; sub_id carries the anonymous plan ID so a booking can be matched to the plan that led to it. */
+const PARTNERS = {tiqets:'Tiqets', gyg:'GetYourGuide', viator:'Viator'};
+const newPlanId = () => 'GA-' + Math.random().toString(36).slice(2,8).toUpperCase();
+const bookUrl = (b, actId) => b.url + (b.url.includes('?')?'&':'?') + 'ref=gateaway&sub_id=' + encodeURIComponent(S.planId+'-'+actId);
 const STAY_CHIPS = [['quiet','Quiet workspace','quiet'],['power','Power outlets','plug'],['calls','Calls possible','phone'],['food','Food','cup'],['rest','Rest / shower','bed'],['paid','Paid lounge OK','euro']];
 const INTERESTS = [['museum','Museum','frame'],['food','Food','fork'],['cafe','Café','cup'],['shopping','Shopping','basket'],['sports','Sports','ball'],['nature','Nature','leaf']];
 const DEMOS = [['auto','Auto (from your inputs)'],['safe','SAFE'],['marginal','MARGINAL · peak-hour warning'],['unsafe','UNSAFE · train disruption'],['blocked','BLOCKED · non-Schengen arrival, no visa']];
@@ -589,6 +600,7 @@ const IC = {
   quiet:'<path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/>',
   walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 11.5l2.5-4 3 1 2 3.5M11.5 7.5L10 14"/>',
   train:'<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 19l-1.5 2.5M15.5 19l1.5 2.5"/><circle cx="9" cy="13" r=".9"/><circle cx="15" cy="13" r=".9"/>',
+  ticket:'<path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6.5v11" stroke-dasharray="1.5 2.5"/>',
   pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   refresh:'<path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/>',
@@ -629,7 +641,7 @@ function defaults(){ return {
   screen:'welcome', hub:0, flightNo:'KL 0691', landing:'08:35', ticket:'idle',
   passport:'', visa:false, bags:null, bagsFromTicket:false, arrNS:false, carry:null,  access:null, buffer:45,
   mode:null, stayChips:[], interests:[], budget:null, transport:null,
-  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null
+  adj:{}, demo:'auto', persona:null, fb:{conf:null,times:null,steps:[],follow:null,pmf:null,text:'',contact:false,email:'',sent:false}, swaps:{}, shortLay:false, delay:false, useDelay:false, gateChange:false, earlier:false, checks:{}, space:null, food:'pot', lastChecked:'09:14', refreshing:false, live:null, planId:newPlanId(), bookClicks:[]
 };}
 let S = defaults();
 
@@ -1077,7 +1089,7 @@ function vExplore(){
     return `<article class="act"><div class="act-h"><h5>${a.name}</h5><span class="when">${fmt(a.at)} to ${fmt(a.end)}</span></div>${a.kind?`<span class="act-kind">${a.kind}</span>`:''}
       <ul class="facts"><li>${ic('walk')}<span>Walk there</span><b>${a.walk} min</b></li><li>${ic('euro')}<span>Cost</span><b>${cost}</b></li>${S.access?`<li>${ic('check')}<span>Access</span><b>Step-free</b></li>`:''}</ul>
       <div class="stay-time"><span>${ic('clock')}Time there</span><div class="pm"><button data-act="adj" data-k="act_${a.id}" data-d="-5" aria-label="${esc(a.name)}: 5 min less" ${a.need<=5?'disabled':''}>&minus;</button><b>${dur(a.need)}</b><button data-act="adj" data-k="act_${a.id}" data-d="5" aria-label="${esc(a.name)}: 5 min more">+</button></div></div>
-      <details class="act-more"><summary>What is it and why go?</summary>${a.about?`<p>${a.about}</p>`:''}<p class="tip"><b>Insider tip</b>${a.tip}</p></details><div class="act-f">${mapA(gd(o,a.q,'walking'))}<button class="btn small ghost" data-act="swap" data-v="${a.id}">${ic('swap')}Swap</button></div></article>`; };
+      <details class="act-more"><summary>What is it and why go?</summary>${a.about?`<p>${a.about}</p>`:''}<p class="tip"><b>Insider tip</b>${a.tip}</p></details>${a.book?`<div class="act-book"><a class="btn small secondary" href="${bookUrl(a.book,a.id)}" target="_blank" rel="noopener sponsored" data-book="${a.id}">${ic('ticket')}${a.book.label}</a><span>via ${PARTNERS[a.book.p]}</span></div>`:''}<div class="act-f">${mapA(gd(o,a.q,'walking'))}<button class="btn small ghost" data-act="swap" data-v="${a.id}">${ic('swap')}Swap</button></div></article>`; };
   h += `<ol class="plan">
     <li><div class="step-h"><h4>${S.arrNS?'Passport control & exit':'Exit via Arrivals'}</h4><span class="when">${fmt(P.land)} · ${dur(d.passOut)}</span></div>
       <p>${S.arrNS?'Follow the signs for Arrivals and Passport control. Keep your passport ready.':'You come from Lisbon, inside Schengen: no passport control on the way out. Follow the signs for Arrivals and Schiphol Plaza.'}${extras?` <b>${extras}.</b>`:''}</p>${mapA(gq('Schiphol Airport Arrivals Hall'))}</li>
@@ -1089,6 +1101,7 @@ function vExplore(){
       <p>${out[1]} You arrive around <b>${fmt(P.cityAt)}</b>.</p>${mapA(out[2],out[3])}</li>
     <li><div class="step-h"><h4>In the city</h4><span class="when">${fmt(P.cityAt)} to ${fmt(P.leaveBy)} · ${dur(P.city)}</span></div>
       <div class="acts">${P.acts.map(actCard).join('')}</div>
+      ${P.acts.some(a=>a.book)?`<p class="aff-note">${ic('info')}<span>We may earn a commission when you book through GateAway. It never changes which stops we suggest or your times.</span></p>`:''}
       <p class="soft-note">Not your thing? Swap a stop or <button class="link" data-act="go" data-v="prefs">change your interests</button>.${Object.keys(S.adj).length?` <button class="link" data-act="resetAdj">Reset to suggested times</button>`:''}</p>
       ${P.over<0?`<p class="soft">${dur(-P.over)} spare before you head back.</p>`:''}
       ${P.over>0?`<p class="overmsg">Your stops run ${P.over} min past ${fmt(P.leaveBy)}. Shorten or swap a stop.</p>`:''}</li>
@@ -1241,7 +1254,7 @@ function feedbackForm(){
 function fbStore(){ try { return JSON.parse(localStorage.getItem('gateaway_feedback')||'[]'); } catch(e){ return []; } }
 function fbExport(){
   const rows = fbStore(); if (!rows.length) return;
-  const cols = Object.keys(rows[0]);
+  const cols = [...new Set(rows.flatMap(r=>Object.keys(r)))];
   const csv = [cols.join(','), ...rows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'gateaway_feedback.csv'; a.click();
 }
@@ -1367,7 +1380,7 @@ const A = {
     const row = {time:new Date().toISOString(), persona:S.persona||'', mode:S.mode, access:S.access, buffer:S.buffer, bags:S.bags, carry:S.carry,
       verdict:plan().verdict, confidence:f.conf, times:f.times, steps_off:f.steps.join('|'), followed_plan:f.follow, pmf:f.pmf, improve:f.text,
       contact_ok:f.contact, email:f.contact?f.email:'', stays_extended:Object.keys(lv.extra||{}).length, stops_skipped:(lv.skipped||[]).length, missed_trains:lv.missed||0,
-      flight_events:['delay','gateChange','earlier'].filter(k=>S[k]).join('|')};
+      flight_events:['delay','gateChange','earlier'].filter(k=>S[k]).join('|'), plan_id:S.planId, booking_clicks:S.bookClicks.join('|')};
     try { const all=fbStore(); all.push(row); localStorage.setItem('gateaway_feedback',JSON.stringify(all)); } catch(e){}
     f.sent=true; render();
   },
@@ -1400,6 +1413,7 @@ const A = {
 
 document.addEventListener('click',e=>{
   if (e.target.id==='modal'){ closeModal(); return; }
+  const bk = e.target.closest('a[data-book]'); if (bk && !S.bookClicks.includes(bk.dataset.book)) S.bookClicks.push(bk.dataset.book);
   const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
   if (t.tagName==='A') return;
   A[t.dataset.act] && A[t.dataset.act](t.dataset.v,t,e);
