@@ -22,10 +22,19 @@ A web app for travellers with long layovers at Amsterdam Schiphol who want to kn
 
 ```bash
 npm install
-cp .env.example .env.local     # fill in what you have; everything works without it, in mock mode
 ollama pull gemma3:4b          # once; skip if already installed
 npm run dev                    # http://localhost:3000
 ```
+
+Settings go in `.env.local` (ignored by git). Fill in what you have: without them the app runs in mock mode.
+
+| Variable | Purpose |
+| --- | --- |
+| `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET` | Schiphol Flight API (developer.schiphol.nl → My Applications). Without them `/api/flights` returns a mock KL 0691. |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon Postgres: pooled and direct connection strings. Without them plans are not saved. |
+| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | Any OpenAI-compatible endpoint. Defaults: `http://localhost:11434/v1` and `gemma3:4b` (Ollama). In production, e.g. `https://openrouter.ai/api/v1` with `google/gemma-3-4b-it`. |
+| `LLM_DISABLED=1` | Skip the model and use catalog descriptions. |
+| `CRON_SECRET` | Any long random string; protects `/api/cron/learn`. |
 
 With a database:
 
