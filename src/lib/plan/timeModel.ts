@@ -99,22 +99,28 @@ export function allowedActivity(a: Activity, access?: boolean) {
 export const interestScore = (interests: Interest[]) => (a: Activity) =>
   a.tags.filter((t) => interests.includes(t)).length;
 
-/** Greedy pick of up to 3 activities that fit the city time, best ranked first, then put in route order. */
+/** Greedy pick of up to 3 activities that fit the city time, then put in route order.
+    Variety rule: while some chosen interest has no stop yet, the best-ranked stop that adds a new interest
+    goes first, so "museum + café" never turns into three cafés. */
 export function pickActivities(input: PlanInput, budget: number): Activity[] {
   const catalog = input.catalog ?? ACTIVITIES;
-  const base = interestScore(input.interests ?? []);
+  const interests = input.interests ?? [];
+  const base = interestScore(interests);
   const sc = input.rank ?? base;
   const ranked = catalog.filter((a) => allowedActivity(a, input.access)).sort((a, b) => sc(b) - sc(a) || a.order - b.order);
   const out: Activity[] = [];
+  const covered = new Set<Interest>();
+  const fresh = (a: Activity) => a.tags.some((t) => interests.includes(t) && !covered.has(t));
   let used = 0;
-  for (const a of ranked) {
-    if (out.length >= 3) break;
-    // stop adding unrelated filler once there are two stops (interest overlap, not model score, decides this)
-    if (base(a) === 0 && out.length >= 2) break;
-    if (used + a.walk + a.need <= budget) {
-      out.push(a);
-      used += a.walk + a.need;
-    }
+  while (out.length < 3) {
+    let fits = ranked.filter((a) => !out.includes(a) && used + a.walk + a.need <= budget);
+    // no unrelated filler once there are two stops (interest overlap, not model score, decides this)
+    if (out.length >= 2) fits = fits.filter((a) => base(a) > 0);
+    const next = fits.find(fresh) ?? fits[0];
+    if (!next) break;
+    out.push(next);
+    used += next.walk + next.need;
+    next.tags.forEach((t) => covered.add(t));
   }
   const swaps = input.swaps ?? {};
   const res = out.map((a) => (swaps[a.id] && catalog.find((x) => x.id === swaps[a.id])) || a);
