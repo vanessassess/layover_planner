@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
-const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const INTERESTS = ['museum', 'food', 'cafe', 'shopping', 'sports', 'nature'] as const;
 
-/** What the client sends to create a plan. Times are Amsterdam local HH:MM (prefilled from the flight API). */
+/** What the client sends to create a plan. Times are minutes from midnight of the landing day, Amsterdam time
+    (boarding past 1440 = next day), usually prefilled from the flight API. */
 export const PlanRequest = z.object({
   mode: z.enum(['stay', 'explore']),
   travelDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   arrivalFlight: z.string().max(10).optional(),
   departureFlight: z.string().max(10).optional(),
-  landing: hhmm,
-  boarding: hhmm,
+  landing: z.number().int().min(0).max(1439),
+  boarding: z.number().int().min(1).max(2 * 1440),
   buffer: z.number().int().min(0).max(180).default(45),
   transport: z.enum(['train', 'bus', 'taxi']).default('train'),
   access: z.boolean().default(false),

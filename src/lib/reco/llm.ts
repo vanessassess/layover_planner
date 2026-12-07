@@ -10,55 +10,49 @@ import type { Activity, Interest } from '@/data/catalog';
 
 const BASE = process.env.LLM_BASE_URL ?? 'http://localhost:11434/v1';
 const MODEL = process.env.LLM_MODEL ?? 'gemma3:4b';
-const TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS ?? 6000);
+const TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS ?? 15000);
 
 export const llmEnabled = () => process.env.LLM_DISABLED !== '1';
 
-export async function explainPicks(acts: Activity[], ctx: { interests: Interest[]; cityMinutes: number; access: boolean }): Promise<Record<string, string>> {
-  const fallback = Object.fromEntries(acts.map((a) => [a.id, a.kind]));
-  if (!llmEnabled() || !acts.length) return fallback;
+/** a usable line: one short sentence, no numbers (so no invented times or prices; "17th century" is fine) */
+export function acceptLine(text: string): string | null {
+  const t = text.trim().replace(/^["'\s]+|["'\s]+$/g, '');
+  if (t.length < 15 || t.length > 180 || /\n/.test(t)) return null;
+  if (/\d/.test(t.replace(/\b\d{1,2}(st|nd|rd|th) century\b/gi, ''))) return null;
+  return t;
+}
 
-  const facts = acts.map((a) => ({ id: a.id, name: a.name, about: a.about, tags: a.tags }));
+async function explainOne(a: Activity, ctx: { interests: Interest[]; access: boolean }): Promise<string | null> {
+  // one small request per stop: small models follow a single, plain-text task far more reliably than a JSON batch
   const prompt = [
-    'You write short, friendly reasons why each stop suits a traveller on a layover in Amsterdam.',
-    `Traveller interests: ${ctx.interests.join(', ') || 'none given'}.` + (ctx.access ? ' They need step-free routes.' : ''),
-    'Rules: one sentence per stop, max 20 words, plain English, use only the facts given,',
-    'never mention times, durations, prices, opening hours or anything not in the facts.',
-    'Answer only with JSON: {"<id>": "<sentence>", ...}',
-    'Stops:',
-    JSON.stringify(facts),
+    'Write one short, friendly sentence (max 20 words) on why this stop suits a traveller on a layover in Amsterdam.',
+    `Their interests: ${ctx.interests.join(', ') || 'none given'}.${ctx.access ? ' They need step-free routes.' : ''}`,
+    'Use only the facts below. Never mention times, durations, prices or opening hours. Answer with the sentence only.',
+    `Stop: ${a.name}. ${a.about} Good for: ${a.tags.join(', ')}.`,
   ].join('\n');
+  const res = await fetch(`${BASE}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(process.env.LLM_API_KEY ? { Authorization: `Bearer ${process.env.LLM_API_KEY}` } : {}),
+    },
+    body: JSON.stringify({ model: MODEL, temperature: 0.4, max_tokens: 80, messages: [{ role: 'user', content: prompt }] }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`LLM ${res.status}`);
+  const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return acceptLine(j.choices?.[0]?.message?.content ?? '');
+}
 
-  try {
-    const res = await fetch(`${BASE}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(process.env.LLM_API_KEY ? { Authorization: `Bearer ${process.env.LLM_API_KEY}` } : {}),
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        temperature: 0.4,
-        max_tokens: 400,
-        response_format: { type: 'json_object' },
-        messages: [{ role: 'user', content: prompt }],
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`LLM ${res.status}`);
-    const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const text = j.choices?.[0]?.message?.content ?? '';
-    const parsed = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as Record<string, unknown>;
-    const out = { ...fallback };
-    for (const a of acts) {
-      const s = parsed[a.id];
-      // keep only short plain sentences without digits (no invented times or prices)
-      if (typeof s === 'string' && s.length > 10 && s.length < 200 && !/\d/.test(s)) out[a.id] = s.trim();
-    }
-    return out;
-  } catch (e) {
-    console.warn('explainPicks fallback:', (e as Error).message);
-    return fallback;
-  }
+export async function explainPicks(acts: Activity[], ctx: { interests: Interest[]; access: boolean }): Promise<Record<string, string>> {
+  if (!llmEnabled()) return Object.fromEntries(acts.map((a) => [a.id, a.kind]));
+  const lines = await Promise.allSettled(acts.map((a) => explainOne(a, ctx)));
+  return Object.fromEntries(
+    acts.map((a, i) => {
+      const r = lines[i];
+      if (r.status === 'rejected') console.warn('explainPicks fallback:', a.id, (r.reason as Error).message);
+      return [a.id, (r.status === 'fulfilled' && r.value) || a.kind];
+    }),
+  );
 }

@@ -3,11 +3,10 @@ import { eq, and } from 'drizzle-orm';
 import { ACTIVITIES, FOOD, SPACES, type Activity, type Food, type Space } from '@/data/catalog';
 import { db, dbConfigured, schema } from '@/lib/db';
 import { makeRanker, RANKER_VERSION, type ItemStat } from '@/lib/reco/ranker';
-import { explainPicks } from '@/lib/reco/llm';
-import { plan as runTimeModel, toMin } from './timeModel';
+import { plan as runTimeModel } from './timeModel';
 import { newPlanId, type PlanRequest } from './inputs';
 
-async function loadCatalog(): Promise<{ acts: Activity[]; spaces: Space[]; food: Food[]; stats: ItemStat[] }> {
+export async function loadCatalog(): Promise<{ acts: Activity[]; spaces: Space[]; food: Food[]; stats: ItemStat[] }> {
   if (!dbConfigured()) return { acts: ACTIVITIES, spaces: SPACES, food: FOOD, stats: [] };
   const [items, stats] = await Promise.all([
     db().select().from(schema.catalogItems).where(and(eq(schema.catalogItems.active, true), eq(schema.catalogItems.hub, 'AMS'))),
@@ -26,9 +25,12 @@ function pickSpaces(spaces: Space[], chips: string[]) {
 
 export async function createPlan(req: PlanRequest) {
   const { acts, spaces, food, stats } = await loadCatalog();
+  const rank = makeRanker(req.interests, stats);
+  // the browser re-runs the time model while the user adjusts the plan, with these scores as its ranking
+  const scores = Object.fromEntries(acts.map((a) => [a.id, Math.round(rank(a) * 1000) / 1000]));
   const result = runTimeModel({
-    landing: toMin(req.landing),
-    boarding: toMin(req.boarding),
+    landing: req.landing,
+    boarding: req.boarding,
     buffer: req.buffer,
     transport: req.transport,
     access: req.access,
@@ -40,11 +42,10 @@ export async function createPlan(req: PlanRequest) {
     swaps: req.swaps,
     adj: req.adj,
     catalog: acts,
-    rank: makeRanker(req.interests, stats),
+    rank,
   });
 
   const explore = req.mode === 'explore' && result.verdict !== 'BLOCKED';
-  const reasons = explore ? await explainPicks(result.acts, { interests: req.interests, cityMinutes: result.city, access: req.access }) : {};
   const stay = req.mode === 'stay' ? { spaces: pickSpaces(spaces, req.stayChips), food } : null;
 
   const id = newPlanId();
@@ -63,5 +64,6 @@ export async function createPlan(req: PlanRequest) {
       rankerVersion: RANKER_VERSION,
     });
   }
-  return { id, saved: dbConfigured(), plan: result, reasons, stay, rankerVersion: RANKER_VERSION };
+  // explanations come separately from /api/explain, so a slow model never holds up the plan
+  return { id, saved: dbConfigured(), plan: result, scores, stay, rankerVersion: RANKER_VERSION };
 }

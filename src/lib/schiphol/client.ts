@@ -164,12 +164,3 @@ function mockFlights({ flightName, date, direction }: { flightName: string; date
   };
   return direction === 'A' ? [arr] : direction === 'D' ? [dep] : [arr, dep];
 }
-
-/** minutes since midnight in Amsterdam local time, for the time model */
-export function amsMinutes(iso: string): number {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .formatToParts(new Date(iso));
-  const h = Number(parts.find((p) => p.type === 'hour')!.value);
-  const m = Number(parts.find((p) => p.type === 'minute')!.value);
-  return h * 60 + m;
-}

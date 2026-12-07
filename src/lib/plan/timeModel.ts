@@ -164,8 +164,4 @@ export function plan(input: PlanInput): Plan {
   return { ...p, v0, verdict, why, over, acts, actEnd: t, baseCity: base.city, locker, bigLocker: input.carry === 'large' || nb, needsBags: nb };
 }
 
-export const toMin = (hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + m;
-};
-export const fmt = (min: number) => `${String(Math.floor(mod(min, 1440) / 60)).padStart(2, '0')}:${String(mod(min, 60)).padStart(2, '0')}`;
+export { fmt, toMin } from '@/lib/time';
