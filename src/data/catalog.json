@@ -1,0 +1,322 @@
+{
+  "spaces": [
+    {
+      "id": "still",
+      "name": "Stillwater Work Pods",
+      "where": "Pier D, upper level",
+      "quiet": 5,
+      "wifi": "120 Mbps",
+      "power": "Every desk",
+      "calls": "No calls",
+      "price": "Free",
+      "walk": 6,
+      "tags": [
+        "quiet",
+        "power"
+      ],
+      "paid": false
+    },
+    {
+      "id": "dock",
+      "name": "Dock D Workbench",
+      "where": "Coffee bar next to gate D4",
+      "quiet": 2,
+      "wifi": "60 Mbps",
+      "power": "Counter outlets",
+      "calls": "Calls fine",
+      "price": "Free with a coffee",
+      "walk": 3,
+      "tags": [
+        "power",
+        "calls",
+        "coffee"
+      ],
+      "paid": false
+    },
+    {
+      "id": "polder",
+      "name": "Polder Lounge",
+      "where": "Lounge level above Pier D",
+      "quiet": 4,
+      "wifi": "200 Mbps",
+      "power": "Every seat",
+      "calls": "Phone booths",
+      "price": "€45 day pass",
+      "walk": 9,
+      "tags": [
+        "quiet",
+        "power",
+        "calls",
+        "rest",
+        "food",
+        "coffee"
+      ],
+      "paid": true,
+      "book": {
+        "p": "loungepass",
+        "label": "Book day pass",
+        "url": "https://www.loungepass.com/"
+      }
+    },
+    {
+      "id": "tulip",
+      "name": "Tulip Rest Cabins",
+      "where": "Next to Lounge 3",
+      "quiet": 5,
+      "wifi": "80 Mbps",
+      "power": "In each cabin",
+      "calls": "Private cabin",
+      "price": "€29 per hour",
+      "walk": 12,
+      "tags": [
+        "quiet",
+        "rest",
+        "calls",
+        "power"
+      ],
+      "paid": true
+    }
+  ],
+  "food": [
+    {
+      "id": "pot",
+      "name": "Hollandse Pot",
+      "kind": "Dutch kitchen",
+      "price": "€16 to €22",
+      "wait": 10,
+      "walk": 5,
+      "tags": [
+        "food"
+      ],
+      "tip": "The stamppot comes out fastest. Ask for a runway window table."
+    },
+    {
+      "id": "noodle",
+      "name": "Noord Noodle Bar",
+      "kind": "Ramen and rice bowls",
+      "price": "€14 to €19",
+      "wait": 8,
+      "walk": 7,
+      "tags": [
+        "food"
+      ],
+      "tip": "Order at the kiosk by the entrance to skip the counter queue."
+    },
+    {
+      "id": "grachten",
+      "name": "Grachten Bakery",
+      "kind": "Coffee, tea and sandwiches",
+      "price": "€4 to €11",
+      "wait": 3,
+      "walk": 2,
+      "tags": [
+        "coffee",
+        "food"
+      ],
+      "pass": 5,
+      "tip": "Best flat white on Pier D. Grab and go if you are short on time."
+    },
+    {
+      "id": "kiosk",
+      "name": "Pier D Espresso Bar",
+      "kind": "Coffee, tea and pastries to go",
+      "price": "€3 to €6",
+      "wait": 2,
+      "walk": 1,
+      "tags": [
+        "coffee"
+      ],
+      "tip": "Right by the gate seats. The quickest drink if boarding is close."
+    }
+  ],
+  "acts": [
+    {
+      "id": "cruise",
+      "kind": "Boat tour of the UNESCO canal ring",
+      "about": "Amsterdam's 17th century canal ring is a UNESCO World Heritage site, and the water is the best way to see it. The boat loops past merchant houses, bridges and houseboats while a guide tells the story of the city.",
+      "order": 0,
+      "name": "Canal cruise from Centraal",
+      "short": "the canal cruise",
+      "tags": [
+        "nature"
+      ],
+      "walk": 5,
+      "need": 60,
+      "cost": {
+        "budget": "€18",
+        "mid": "€18",
+        "premium": "€32 small open boat"
+      },
+      "tip": "Boats leave from the piers right opposite the station. Sit on the left for the canal houses.",
+      "q": "Canal cruise Prins Hendrikkade Amsterdam Centraal",
+      "book": {
+        "p": "gyg",
+        "label": "Book cruise",
+        "url": "https://www.getyourguide.com/s/?q=Amsterdam%20canal%20cruise%20Centraal"
+      }
+    },
+    {
+      "id": "haarlem",
+      "kind": "Local shopping street with delis and bakeries",
+      "about": "One of the city's favorite local streets, a few minutes from Centraal. Independent delis, bakeries, coffee bars and small shops line both sides, so it is an easy place for a quick and good lunch.",
+      "order": 1,
+      "stepFree": true,
+      "name": "Lunch on Haarlemmerstraat",
+      "short": "Haarlemmerstraat",
+      "tags": [
+        "food",
+        "shopping"
+      ],
+      "walk": 8,
+      "need": 30,
+      "cost": {
+        "budget": "€10",
+        "mid": "€20",
+        "premium": "€35"
+      },
+      "tip": "Delis and bakeries side by side. A warm broodje is perfect to eat while walking.",
+      "q": "Haarlemmerstraat Amsterdam"
+    },
+    {
+      "id": "jordaan",
+      "kind": "Historic canal neighborhood",
+      "about": "Once a working class quarter, the Jordaan is now one of the prettiest parts of town: narrow streets, canal houses, small galleries and old brown cafés. Brouwersgracht, where it starts, is often called the most beautiful canal in Amsterdam.",
+      "order": 2,
+      "name": "Jordaan & Brouwersgracht stroll",
+      "short": "Brouwersgracht",
+      "tags": [
+        "cafe",
+        "shopping",
+        "nature"
+      ],
+      "walk": 10,
+      "need": 45,
+      "cost": "Free",
+      "tip": "Brouwersgracht is the calmest canal in the center. The corner café at Prinsengracht is a classic stop.",
+      "q": "Brouwersgracht Amsterdam"
+    },
+    {
+      "id": "ferry",
+      "kind": "Free ferry with skyline views",
+      "about": "Free public ferries cross the IJ river from behind Centraal to Amsterdam Noord in about 5 minutes. You get a wide view of the waterfront and of the EYE Film Museum, the white building on the other side.",
+      "order": 0.5,
+      "pwdOnly": true,
+      "stepFree": true,
+      "name": "Free ferry across the IJ to Noord",
+      "short": "the IJ ferry",
+      "tags": [
+        "nature"
+      ],
+      "walk": 5,
+      "need": 40,
+      "cost": "Free",
+      "tip": "Ferries leave right behind Centraal every few minutes. Roll on, roll off, no steps. Great skyline view on the way back.",
+      "q": "GVB ferry Buiksloterweg Amsterdam Centraal"
+    },
+    {
+      "id": "noorder",
+      "kind": "Market square in the Jordaan",
+      "about": "A square around the 17th century Noorderkerk church. On Saturdays it hosts an organic farmers market and on Monday mornings a flea market. On other days it is a calm square lined with cafés.",
+      "order": 3,
+      "stepFree": true,
+      "name": "Noordermarkt",
+      "short": "Noordermarkt",
+      "tags": [
+        "shopping",
+        "food",
+        "cafe"
+      ],
+      "walk": 5,
+      "need": 25,
+      "cost": "Free to browse",
+      "tip": "Winkel 43 on the corner is famous for its apple pie. Ask for it with whipped cream.",
+      "q": "Noordermarkt Amsterdam"
+    },
+    {
+      "id": "begijn",
+      "kind": "Hidden medieval courtyard",
+      "about": "A peaceful courtyard from the 14th century, hidden behind a door off the busy Spui square. It was built for the Beguines, a community of religious women, and has one of the oldest wooden houses in Amsterdam.",
+      "order": 4,
+      "name": "Begijnhof courtyard",
+      "short": "Begijnhof",
+      "tags": [
+        "museum"
+      ],
+      "walk": 18,
+      "need": 25,
+      "cost": "Free",
+      "tip": "A hidden, silent courtyard. Residents live here, so speak softly.",
+      "q": "Begijnhof Amsterdam"
+    },
+    {
+      "id": "bike",
+      "kind": "Bike ride along the water",
+      "about": "Cycling is how locals get around. This route avoids busy streets: it follows the IJ waterfront east to the Eastern Docklands, a former harbor with modern architecture, and back to Centraal.",
+      "order": 0.7,
+      "name": "Bike ride along the IJ",
+      "short": "the bike ride",
+      "tags": [
+        "sports",
+        "nature"
+      ],
+      "walk": 4,
+      "need": 50,
+      "cost": {
+        "budget": "€12",
+        "mid": "€15",
+        "premium": "€25 e-bike"
+      },
+      "tip": "Rent at the bike shop on the east side of Centraal. Ride along the water to the Eastern Docklands and back, no city traffic.",
+      "q": "Bike rental Amsterdam Centraal",
+      "book": {
+        "p": "viator",
+        "label": "Book bike",
+        "url": "https://www.viator.com/searchResults/all?text=Amsterdam%20bike%20rental"
+      }
+    },
+    {
+      "id": "koffie",
+      "kind": "Coffee break by a canal",
+      "about": "A classic Amsterdam pause: coffee, maybe a slice of apple pie, and a window seat over the canal. A good way to rest your legs between stops.",
+      "order": 2.5,
+      "stepFree": true,
+      "name": "Coffee at a canal-side café",
+      "short": "the café",
+      "tags": [
+        "cafe",
+        "food"
+      ],
+      "walk": 8,
+      "need": 25,
+      "cost": {
+        "budget": "€5",
+        "mid": "€8",
+        "premium": "€14 with cake"
+      },
+      "tip": "Grab a table by the window and watch the boats go by. Most cafés here take cards only.",
+      "q": "Cafe Brouwersgracht Amsterdam"
+    },
+    {
+      "id": "rijks",
+      "kind": "National museum of art and history",
+      "about": "The national museum of the Netherlands, home to Rembrandt's Night Watch and Vermeer's Milkmaid. Even a short visit to the Gallery of Honour shows the highlights of the Dutch Golden Age.",
+      "order": 5,
+      "stepFree": true,
+      "name": "Rijksmuseum highlights",
+      "short": "the Rijksmuseum",
+      "tags": [
+        "museum"
+      ],
+      "walk": 30,
+      "need": 75,
+      "cost": "About €25",
+      "tip": "Book the timed ticket here and go straight to the Gallery of Honour.",
+      "q": "Rijksmuseum Amsterdam",
+      "book": {
+        "p": "tiqets",
+        "label": "Book ticket",
+        "url": "https://www.tiqets.com/en/search?q=Rijksmuseum"
+      }
+    }
+  ]
+}
