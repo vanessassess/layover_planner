@@ -1,0 +1,49 @@
+{
+  "model": "gemma3:4b",
+  "generatedAt": "2026-12-08T15:21:43.115Z",
+  "items": {
+    "cruise": {
+      "nature": "Enjoy a delightful escape and experience Amsterdam’s beautiful canals, perfect for nature lovers!",
+      "general": "Enjoy a relaxing glimpse of Amsterdam’s beautiful canals and historic charm with this wonderful cruise."
+    },
+    "haarlem": {
+      "food": "Enjoy a delicious local lunch and explore delightful delis and restaurants on Haarlemmerstraat!",
+      "shopping": "Lunch on Haarlemmerstraat offers a delightful mix of shops and eateries for a quick and satisfying layover.",
+      "general": "Enjoy a relaxed and tasty lunch on Haarlemmerstraat, a vibrant street near the station."
+    },
+    "jordaan": {
+      "cafe": "Old brown cafés line the narrow canal streets here, an easy place to stop for a drink.",
+      "shopping": "Explore charming shops and boutiques along the picturesque Jordaan & Brouwersgracht stroll, perfect for a shopper’s layover.",
+      "nature": "Stroll along Brouwersgracht, often called the prettiest canal in Amsterdam, and the quiet waterside streets around it.",
+      "general": "Enjoy a charming and relaxed wander through Jordaan’s picturesque canals and delightful shops."
+    },
+    "ferry": {
+      "nature": "Enjoy a refreshing escape with stunning waterfront views and fresh air on this delightful ferry ride.",
+      "general": "Enjoy a quick, scenic escape to Amsterdam Noord and appreciate the waterfront views."
+    },
+    "noorder": {
+      "shopping": "Noordermarkt offers a delightful mix of markets and shops for a relaxed Amsterdam layover.",
+      "food": "Noordermarkt offers a delightful escape with local food, cafes, and markets for a relaxed layover.",
+      "cafe": "A calm church square lined with cafés, a good spot to sit down between stops.",
+      "general": "Noordermarkt offers a relaxed and pleasant space for a traveler to enjoy a simple cafe or browse nearby."
+    },
+    "begijn": {
+      "museum": "This tranquil courtyard offers a lovely escape and a glimpse of Amsterdam’s rich history and culture.",
+      "general": "Escape the bustle of the city with a tranquil moment in this historic courtyard."
+    },
+    "bike": {
+      "sports": "Enjoy a fantastic active layover exploring Amsterdam’s waterways and modern architecture on a scenic bike ride.",
+      "nature": "Enjoy a refreshing outdoor escape with stunning water views and fresh air along the IJ.",
+      "general": "Enjoy a relaxing and scenic cycle along the IJ, experiencing a local favorite route and Amsterdam’s beautiful waterfront."
+    },
+    "koffie": {
+      "cafe": "Enjoy a relaxing canal-side café experience with coffee and cake, perfect for resting between your travels.",
+      "food": "Enjoy a relaxed Amsterdam moment with delicious food and a canal-side café experience.",
+      "general": "Enjoy a relaxing canal-side coffee and a slice of pie – a perfect way to rest your legs during your layover."
+    },
+    "rijks": {
+      "museum": "The Rijksmuseum offers a fantastic glimpse into Dutch art and history for a culture-loving traveller.",
+      "general": "The Rijksmuseum offers a fantastic glimpse into Dutch art history, perfect for a quick museum visit."
+    }
+  }
+}

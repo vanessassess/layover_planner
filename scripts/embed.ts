@@ -5,18 +5,10 @@
 import { pipeline } from '@huggingface/transformers';
 import fs from 'node:fs';
 import { ACTIVITIES } from '../src/data/catalog';
+import { INTEREST_TEXT } from '../src/lib/reco/prompt';
 
 const MODEL = 'Xenova/all-MiniLM-L6-v2';
 
-// what each interest chip means, in words the model can match against descriptions
-const INTEREST_TEXT: Record<string, string> = {
-  museum: 'museums, art, history and culture',
-  food: 'food, lunch, local dishes, delis and restaurants',
-  cafe: 'cafés, coffee, cake and relaxing with a drink',
-  shopping: 'shopping streets, markets, boutiques and small shops',
-  sports: 'active things to do, cycling, walking and moving around',
-  nature: 'outdoors, water, views, parks and fresh air',
-};
 
 async function main() {
   const embed = await pipeline('feature-extraction', MODEL);

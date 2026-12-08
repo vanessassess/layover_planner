@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACTIVITIES, FOOD, SPACES, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
 import { allowedActivity, TRANSPORT, type Plan } from '@/lib/plan/timeModel';
+import { reasonFor } from '@/lib/reco/reasons';
 import { dur, fmt } from '@/lib/time';
 import type { Ctx } from '../Planner';
 import { arrivingNonSchengen, boarding, computePlan, flightLabel, gateLabel, needsVisa, PARTNERS, planRequest, STAY_CHIPS, type State } from '../state';
@@ -20,8 +21,8 @@ function useServerPlan({ s, set }: Ctx) {
     let cancelled = false;
     fetch('/api/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j: { id: string; saved: boolean; scores: Record<string, number> }) => {
-        if (!cancelled) set({ server: { id: j.id, saved: j.saved, scores: j.scores, reasons: {}, key } });
+      .then((j: { id: string; saved: boolean; scores: Record<string, number>; liveExplain: boolean }) => {
+        if (!cancelled) set({ server: { id: j.id, saved: j.saved, scores: j.scores, reasons: {}, live: j.liveExplain, key } });
       })
       .catch(() => !cancelled && setFailedKey(key)); // the plan still works with the local ranking
     return () => {
@@ -32,10 +33,11 @@ function useServerPlan({ s, set }: Ctx) {
   return fresh ? 'idle' : failedKey === key ? 'error' : 'loading';
 }
 
-/** Fetches the model's "why this fits you" lines for the stops on screen that don't have one yet. */
+/** Only with a live model (LLM_LIVE=1 on the server): fetches fresh "why this fits you" lines for the stops on
+    screen. Without one, the lines written ahead of time (reasons.json) are shown straight away. */
 function useReasons({ s, addReasons }: Ctx, ids: string[]) {
   const asked = useRef(new Set<string>());
-  const key = s.server ? ids.filter((id) => !(id in s.server!.reasons)).join(',') : '';
+  const key = s.server?.live ? ids.filter((id) => !(id in s.server!.reasons)).join(',') : '';
   useEffect(() => {
     const want = key ? key.split(',').filter((id) => !asked.current.has(id)) : [];
     if (!want.length) return;
@@ -268,7 +270,7 @@ function Explore(ctx: Ctx & Open) {
           <div className="acts">
             {P.acts.map((a, i) => {
               const from = froms[i];
-              const why = s.server?.reasons[a.id];
+              const why = s.server?.reasons[a.id] ?? reasonFor(a, s.interests);
               return (
                 <article className="act" key={a.id}>
                   <div className="act-h"><h5>{a.name}</h5><span className="when">{fmt(a.at)} to {fmt(a.end)}</span></div>

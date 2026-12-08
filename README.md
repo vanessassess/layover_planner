@@ -16,7 +16,8 @@ A web app for travellers with long layovers at Amsterdam Schiphol who want to kn
 | Feedback | `POST /api/feedback` | The post-layover form. Email is stored only with consent. |
 | Ranking | `src/lib/reco/ranker.ts` | Interest overlap, embedding similarity and a learned bonus. No model runs at request time. |
 | Embeddings | `scripts/embed.ts`, writes `src/data/embeddings.json` | Local all-MiniLM-L6-v2 model (about 23 MB). Re-run when the catalog changes. |
-| Wording | `src/lib/reco/llm.ts`, `POST /api/explain` | Small open model behind any OpenAI-compatible API (Ollama locally, a hosted endpoint in production), one short request per stop. Loaded after the plan is shown; falls back to catalog text. |
+| Wording | `scripts/explain.ts`, writes `src/data/reasons.json` | The local model (Ollama `gemma3:4b`) writes one "why this fits you" line per stop and interest ahead of time; the app looks them up, so production calls no model and costs nothing. Review the file after running `npm run explain`: the app shows the lines as they are. |
+| Live wording (optional) | `src/lib/reco/llm.ts`, `POST /api/explain` | With `LLM_LIVE=1`, a model behind any OpenAI-compatible API writes fresh lines per plan instead. Falls back to the stored lines. |
 | Learning | `GET /api/cron/learn`, nightly via `vercel.json` | Recomputes `item_stats` from plans and events. |
 
 ## Local development
@@ -33,8 +34,8 @@ Settings go in `.env.local` (ignored by git). Fill in what you have: without the
 | --- | --- |
 | `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET` | Schiphol Flight API (developer.schiphol.nl → My Applications). Without them `/api/flights` returns a mock KL 0691. |
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon Postgres: pooled and direct connection strings. Without them plans are not saved. |
-| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | Any OpenAI-compatible endpoint. Defaults: `http://localhost:11434/v1` and `gemma3:4b` (Ollama). In production, e.g. `https://openrouter.ai/api/v1` with `google/gemma-3-4b-it`. |
-| `LLM_DISABLED=1` | Skip the model and use catalog descriptions. |
+| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | Model endpoint for `npm run explain` and for live wording. Defaults: `http://localhost:11434/v1` and `gemma3:4b` (Ollama). Any OpenAI-compatible host works, e.g. `https://openrouter.ai/api/v1` with `google/gemma-3-4b-it`. |
+| `LLM_LIVE=1` | Optional: write lines live per plan instead of using `src/data/reasons.json`. Off by default, so no model is called at runtime. |
 | `CRON_SECRET` | Any long random string; protects `/api/cron/learn`. |
 
 With a database:
@@ -42,6 +43,7 @@ With a database:
 ```bash
 npm run db:migrate   # applies drizzle/*.sql to DATABASE_URL_UNPOOLED
 npm run embed        # optional: computes activity embeddings (downloads the model on first run)
+npm run explain      # optional: writes missing "why this fits you" lines with Ollama (--all rewrites them)
 npm run db:seed      # loads the catalog into the database
 ```
 
@@ -51,6 +53,6 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 1. Import the GitHub repo in Vercel. The framework (Next.js) is detected automatically.
 2. Storage → add **Neon Postgres** from the Marketplace. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for production and previews.
-3. Settings → Environment Variables: `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `CRON_SECRET` (any long random string).
+3. Settings → Environment Variables: `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET` and `CRON_SECRET` (any long random string). No model settings are needed; add `LLM_LIVE=1` plus the `LLM_*` endpoint only if you want live wording.
 4. Create the tables in production once, from your machine: put the `main` branch's connection strings in `.env.production.local` (git-ignored), then run `ENV_FILE=.env.production.local npm run db:migrate` and `ENV_FILE=.env.production.local npm run db:seed`. Do the same after every new migration.
 5. Push to `main` to deploy to production. Every PR gets a preview URL.
