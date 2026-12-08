@@ -3,6 +3,7 @@ import { eq, and } from 'drizzle-orm';
 import { ACTIVITIES, FOOD, SPACES, type Activity, type Food, type Space } from '@/data/catalog';
 import { db, dbConfigured, schema } from '@/lib/db';
 import { makeRanker, RANKER_VERSION, type ItemStat } from '@/lib/reco/ranker';
+import { llmLive } from '@/lib/reco/llm';
 import { plan as runTimeModel } from './timeModel';
 import { newPlanId, type PlanRequest } from './inputs';
 
@@ -64,6 +65,6 @@ export async function createPlan(req: PlanRequest) {
       rankerVersion: RANKER_VERSION,
     });
   }
-  // explanations come separately from /api/explain, so a slow model never holds up the plan
-  return { id, saved: dbConfigured(), plan: result, scores, stay, rankerVersion: RANKER_VERSION };
+  // with a live model the explanations come separately from /api/explain, so a slow model never holds up the plan
+  return { id, saved: dbConfigured(), plan: result, scores, stay, liveExplain: llmLive(), rankerVersion: RANKER_VERSION };
 }

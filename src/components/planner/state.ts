@@ -55,7 +55,8 @@ export type State = {
   coffee: string | null;
   checks: Record<string, boolean>;
   /** from POST /api/plans */
-  server: { id: string; saved: boolean; scores: Record<string, number>; reasons: Record<string, string>; key: string } | null;
+  /** `live`: the server has a model writing fresh lines (LLM_LIVE=1); otherwise the stored lines are used */
+  server: { id: string; saved: boolean; scores: Record<string, number>; reasons: Record<string, string>; live: boolean; key: string } | null;
 };
 
 export const initialState = (today: string): State => ({
