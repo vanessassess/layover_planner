@@ -1,8 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ACTIVITIES, FOOD, SPACES, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
+import { ACTIVITIES, FOOD, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
 import { allowedActivity, TRANSPORT, type Plan } from '@/lib/plan/timeModel';
 import { reasonFor } from '@/lib/reco/reasons';
+import { coffeeList, foodList, pickSpaces, stayTimes } from '../stay';
+import { logEvent } from '../events';
+import { newLive } from '../live';
 import { dur, fmt } from '@/lib/time';
 import type { Ctx } from '../Planner';
 import { arrivingNonSchengen, boarding, computePlan, flightLabel, gateLabel, needsVisa, PARTNERS, planRequest, STAY_CHIPS, type State } from '../state';
@@ -52,16 +55,6 @@ function useReasons({ s, addReasons }: Ctx, ids: string[]) {
       .catch(() => {}); // the catalog description stays
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-}
-
-function logEvent(s: State, type: string, itemId?: string) {
-  if (!s.server?.saved) return;
-  fetch(`/api/plans/${s.server.id}/events`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type, itemId }),
-    keepalive: true, // the click opens a partner site, the request must survive that
-  }).catch(() => {});
 }
 
 /** partner link with our referral and the plan id as sub_id, so a booking can be matched to the plan */
@@ -175,16 +168,24 @@ function Checklist({ s, set }: Ctx) {
   );
 }
 
-function Saved({ s }: { s: State }) {
+function Saved({ s, set, go }: Ctx) {
   if (!s.server) return null;
+  // resume a live day already under way, otherwise start fresh from this plan
+  const start = () => {
+    if (!s.live || s.live.done) set({ live: newLive(s) });
+    go('live');
+  };
   return (
-    <div className="aside">
-      <Icon name="check" />
-      <div>
-        <b>{s.server.saved ? 'Your plan is saved' : 'Your plan is ready'}</b>
-        <span>Plan ID {s.server.id}. Live mode with a countdown and flight alerts comes in the next update.</span>
+    <>
+      <div className="aside">
+        <Icon name="check" />
+        <div>
+          <b>{s.server.saved ? 'Your plan is saved' : 'Your plan is ready'}</b>
+          <span>Plan ID {s.server.id}. Live mode counts down to the moment you need to head back and watches your connecting flight.</span>
+        </div>
       </div>
-    </div>
+      <Cta label={s.live && !s.live.done ? 'Back to live mode' : 'Start my layover'} onClick={start} />
+    </>
   );
 }
 
@@ -336,7 +337,7 @@ function Explore(ctx: Ctx & Open) {
           <button className="link" onClick={() => { set({ mode: 'stay', stayChips: s.stayChips.length ? s.stayChips : ['quiet', 'power', 'food'], server: null }); }}>Plan a stay at the airport instead</button>
         </div>
       </div>
-      <Saved s={s} />
+      <Saved {...ctx} />
     </>
   );
 }
@@ -376,21 +377,6 @@ function SwapSheet({ s, set, id, close }: Ctx & { id: string; close: () => void 
 }
 
 /* ---------- stay ---------- */
-
-function pickSpaces(chips: string[]) {
-  const sc = (x: Space) => x.tags.filter((t) => chips.includes(t)).length;
-  return SPACES.filter((x) => !x.paid || chips.includes('paid')).sort((a, b) => sc(b) - sc(a) || a.walk - b.walk).slice(0, 3);
-}
-const foodList = () => FOOD.filter((f) => f.tags.includes('food') && f.id !== 'grachten').concat(FOOD.filter((f) => f.id === 'grachten'));
-const coffeeList = () => FOOD.filter((f) => f.tags.includes('coffee')).sort((a, b) => (b.pass ?? 0) - (a.pass ?? 0));
-
-function stayTimes(s: State) {
-  const board = boarding(s)!.min;
-  // with assistance, the meeting point (not the gate) is the deadline: staff need about 40 min to bring you to the gate
-  const assistMeet = board - s.buffer - 40;
-  const leaveFor = (walk: number) => (s.access ? assistMeet - walk - 5 : board - s.buffer - walk - 5);
-  return { assistMeet, spaceLeave: (x: Space) => leaveFor(x.walk), orderBy: (f: Food) => leaveFor(f.walk) - f.wait - 20 };
-}
 
 function Stay(ctx: Ctx & Open) {
   const { s, open } = ctx;
@@ -473,7 +459,7 @@ function Stay(ctx: Ctx & Open) {
           </div>
         </div>
       ) : null}
-      <Saved s={s} />
+      <Saved {...ctx} />
     </>
   );
 }

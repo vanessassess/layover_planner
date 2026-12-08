@@ -5,8 +5,8 @@ import type { Flight } from '@/lib/schiphol/client';
 import { plan as runTimeModel, type Carry, type PlanInput, type TransportMode } from '@/lib/plan/timeModel';
 import { minutesFromDay, toMin } from '@/lib/time';
 
-export const ORDER = ['welcome', 'flight', 'about', 'choose', 'prefs', 'results'] as const;
-export const NAMES = ['Welcome', 'Flight', 'About you', 'Your choice', 'Preferences', 'Your plan'];
+export const ORDER = ['welcome', 'flight', 'about', 'choose', 'prefs', 'results', 'live'] as const;
+export const NAMES = ['Welcome', 'Flight', 'About you', 'Your choice', 'Preferences', 'Your plan', 'Live'];
 export type Screen = (typeof ORDER)[number];
 
 export const COUNTRIES: [string, boolean][] = [
@@ -27,6 +27,39 @@ export const INTERESTS: [Interest, string, string][] = [
 export const PARTNERS: Record<string, string> = { tiqets: 'Tiqets', gyg: 'GetYourGuide', viator: 'Viator', loungepass: 'Lounge Pass' };
 
 export type Leg = { flightNo: string; flight: Flight | null; status: 'idle' | 'loading' | 'found' | 'notfound' | 'error' };
+
+/** Live mode: everything that changes during the layover itself. Times are minutes from landing-day midnight. */
+export type Live = {
+  /** minutes added to the real clock: lets you preview the day before the trip */
+  offset: number;
+  sim: boolean;
+  back: boolean; // on the way to the airport / gate
+  done: boolean; // at the gate
+  extra: Record<string, number>; // activity id -> extra minutes ("staying longer")
+  skipped: string[];
+  missed: number; // trains or buses missed on the way back
+  taxiAt: number | null;
+  msg: string;
+  /** the connecting flight as it was when live mode started, to spot changes */
+  baseline: { boarding: number | null; gate: string | null };
+  useDelay: boolean; // plan with a later boarding time after a delay
+  lastChecked: number | null; // epoch ms of the last flight check
+  reported: string[]; // flight changes already logged as events
+};
+
+export type Feedback = {
+  conf: string | null;
+  times: string | null;
+  steps: string[];
+  follow: string | null;
+  pmf: string | null;
+  text: string;
+  contact: boolean;
+  email: string;
+  status: 'idle' | 'sending' | 'sent' | 'error';
+};
+
+export const newFeedback = (): Feedback => ({ conf: null, times: null, steps: [], follow: null, pmf: null, text: '', contact: false, email: '', status: 'idle' });
 
 export type State = {
   screen: Screen;
@@ -54,6 +87,8 @@ export type State = {
   food: string | null;
   coffee: string | null;
   checks: Record<string, boolean>;
+  live: Live | null;
+  fb: Feedback;
   /** from POST /api/plans */
   /** `live`: the server has a model writing fresh lines (LLM_LIVE=1); otherwise the stored lines are used */
   server: { id: string; saved: boolean; scores: Record<string, number>; reasons: Record<string, string>; live: boolean; key: string } | null;
@@ -85,6 +120,8 @@ export const initialState = (today: string): State => ({
   food: null,
   coffee: null,
   checks: {},
+  live: null,
+  fb: newFeedback(),
   server: null,
 });
 
@@ -108,8 +145,18 @@ export function landingMin(s: State): number | null {
 }
 
 /** boarding of the connecting flight. Schiphol publishes expected boarding close to departure; before that we
-    assume 30 min before scheduled departure and mark it as estimated. */
+    assume 30 min before scheduled departure and mark it as estimated. In live mode a delay only counts once the
+    traveller chooses to use it. */
 export function boarding(s: State): { min: number; estimated: boolean } | null {
+  const raw = rawBoarding(s);
+  const base = s.live?.baseline.boarding;
+  if (!raw || base == null || raw.min <= base) return raw; // earlier boarding always applies at once
+  // a delay can shrink again, so we keep planning with the original time unless the traveller opts in,
+  // and even then keep 15 min in reserve
+  return { ...raw, min: s.live!.useDelay ? base + Math.max(0, raw.min - base - 15) : base };
+}
+
+function rawBoarding(s: State): { min: number; estimated: boolean } | null {
   if (s.manual) return s.manualBoarding ? { min: adjustNextDay(toMin(s.manualBoarding), landingMin(s)), estimated: false } : null;
   const f = s.departure.flight;
   if (!f) return null;
@@ -117,12 +164,15 @@ export function boarding(s: State): { min: number; estimated: boolean } | null {
   return { min: minutesFromDay(f.estimated ?? f.scheduled, s.date) - 30, estimated: true };
 }
 
+/** the latest boarding time the airline reports, ignoring the delay rule above */
+export const reportedBoarding = (s: State) => rawBoarding(s);
+
 /** a manually typed boarding time earlier than landing means the next day */
 const adjustNextDay = (min: number, land: number | null) => (land !== null && min <= land ? min + 1440 : min);
 
 export function departureMin(s: State): number | null {
   if (s.manual) {
-    const b = boarding(s);
+    const b = rawBoarding(s);
     return b ? b.min + 30 : null;
   }
   const f = s.departure.flight;
