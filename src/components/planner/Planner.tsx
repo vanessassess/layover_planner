@@ -9,6 +9,7 @@ import { About } from './screens/About';
 import { Choose } from './screens/Choose';
 import { Prefs } from './screens/Prefs';
 import { Results } from './screens/Results';
+import { Live } from './screens/Live';
 
 export type Ctx = {
   s: State;
@@ -52,7 +53,7 @@ export function Planner() {
   const addReasons = useCallback((reasons: Record<string, string>) => dispatch({ type: 'reasons', reasons }), []);
   const ctx: Ctx = { s, set, go, addReasons };
   const i = ORDER.indexOf(s.screen);
-  const Screen = { welcome: Welcome, flight: FlightScreen, about: About, choose: Choose, prefs: Prefs, results: Results }[s.screen];
+  const Screen = { welcome: Welcome, flight: FlightScreen, about: About, choose: Choose, prefs: Prefs, results: Results, live: Live }[s.screen];
 
   return (
     <>

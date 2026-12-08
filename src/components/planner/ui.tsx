@@ -122,9 +122,7 @@ export const Dots = ({ n }: { n: number }) => (
   </span>
 );
 
-export const gq = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-export const gd = (o: string, d: string, mode: string) =>
-  `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=${mode}`;
+export { gd, gq } from './maps';
 
 export const MapLink = ({ url, label = 'Open in Google Maps' }: { url: string; label?: string }) => (
   <a className="maplink" href={url} target="_blank" rel="noopener">
