@@ -1,5 +1,6 @@
 import { config } from 'dotenv';
-config({ path: '.env.local' });
+// ENV_FILE=.env.production.local npm run db:migrate  targets another database (e.g. Neon's main branch)
+config({ path: process.env.ENV_FILE ?? '.env.local' });
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({

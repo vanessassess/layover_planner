@@ -1,7 +1,8 @@
 /* Loads the catalog (and embeddings, if computed) into the database. Safe to re-run: upserts by id.
    npm run db:seed */
 import { config } from 'dotenv';
-config({ path: '.env.local' });
+// ENV_FILE=.env.production.local npm run db:migrate  targets another database (e.g. Neon's main branch)
+config({ path: process.env.ENV_FILE ?? '.env.local' });
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { sql } from 'drizzle-orm';

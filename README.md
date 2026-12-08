@@ -52,5 +52,5 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 1. Import the GitHub repo in Vercel. The framework (Next.js) is detected automatically.
 2. Storage → add **Neon Postgres** from the Marketplace. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for production and previews.
 3. Settings → Environment Variables: `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `CRON_SECRET` (any long random string).
-4. Run `npm run db:migrate` and `npm run db:seed` once against the production database, from your machine with its URL in `.env.local`.
+4. Create the tables in production once, from your machine: put the `main` branch's connection strings in `.env.production.local` (git-ignored), then run `ENV_FILE=.env.production.local npm run db:migrate` and `ENV_FILE=.env.production.local npm run db:seed`. Do the same after every new migration.
 5. Push to `main` to deploy to production. Every PR gets a preview URL.
