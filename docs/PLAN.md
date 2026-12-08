@@ -12,8 +12,8 @@ Decisions (December 2026): Vercel + Next.js, Neon Postgres, anonymous plans iden
 - [x] Nightly learning cron
 
 ## Next
-1. **Connect the services:** create the Vercel project and Neon database, add the Schiphol credentials, run the migration and seed. Check the flight field names against the Schiphol reference in your developer portal (`client.ts` follows the v4 schema, but the docs page could not be read from outside the portal).
-2. **Rebuild the screens in React:** Welcome → Flight (real lookup) → About → Choose → Prefs → Results → Live, keeping the prototype's styling. Move the feedback form from browser storage to `/api/feedback`.
+1. **Connect the services:** Neon (dev branch migrated and seeded) and the Schiphol API (checked against live data) are done locally. Still to do: the Vercel environment variables, then migrate and seed Neon's `main` branch.
+2. **Rebuild the screens in React:** ~~Welcome → Flight (real lookup) → About → Choose → Prefs → Results~~ done. Still to do: Live mode and the feedback form (to `/api/feedback`), plus the GateAway pass QR.
 3. **Live mode with real flight data:** poll `/api/flights` (or later push) for gate changes, delays and earlier departures. Recompute the plan when the flight changes.
 4. **Time corrections from feedback:** use the "steps that were off" answers to adjust step durations (the `need_delta` column is ready).
 5. **Admin page:** edit the catalog, read feedback, export CSV. Needs a login (e.g. Vercel password protection or Auth.js for one admin).

@@ -65,6 +65,16 @@ describe('activities', () => {
     const p = plan({ ...base, access: true, interests: ['museum', 'nature'] });
     expect(p.acts.every((a) => a.stepFree)).toBe(true);
   });
+  it('covers every chosen interest before doubling up on one', () => {
+    const ids = plan({ ...base, interests: ['museum', 'cafe'] }).acts;
+    expect(ids.some((a) => a.tags.includes('museum'))).toBe(true);
+    expect(ids.some((a) => a.tags.includes('cafe'))).toBe(true);
+  });
+  it('still respects the time budget when the interest stop is too long', () => {
+    // 10:00 landing leaves too little time for the Rijksmuseum (30 + 75 min) next to other stops
+    const p = plan({ ...base, landing: toMin('10:00'), interests: ['museum', 'cafe'] });
+    expect(p.actEnd).toBeLessThanOrEqual(p.leaveBy);
+  });
   it('uses an injected ranking from the recommender', () => {
     const p = plan({ ...base, interests: ['nature'], rank: (a) => (a.id === 'ferry' ? 10 : a.id === 'bike' ? 9 : 0) });
     expect(p.acts.map((a) => a.id)).not.toContain('ferry'); // ferry is assistance-only, ranking cannot override that

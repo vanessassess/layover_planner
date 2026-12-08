@@ -1,7 +1,8 @@
 /* Schiphol Public Flight API (v4) client. Server-only: the client secret never reaches the browser.
    Auth: the current developer platform uses OAuth client credentials (Client ID + Client Secret exchanged for a
    30 min bearer token). The legacy app_id/app_key headers stop working when the old platform is retired.
-   Field names follow the v4 flight schema; verify them against the reference in your developer portal account. */
+   Field names checked against live v4 responses (December 2026). Limits: 200 requests/second, 10,000/minute.
+   Codeshares come back as separate records whose mainFlight points at the operating flight. */
 import 'server-only';
 import { z } from 'zod';
 
@@ -106,12 +107,13 @@ function normalize(f: RawFlight): Flight {
   };
 }
 
-/** "KL 0691" / "kl691" -> ["KL691", "KL0691"]: spellings to try, since carriers pad flight numbers differently */
+/** "KL 691" / "kl0691" -> ["KL0691", "KL691"]: spellings to try. Schiphol pads to 4 digits (KL0691, HV5951),
+    so that form goes first and usually hits on the first call; the others are a fallback. */
 export function flightNameCandidates(s: string): string[] {
   const m = s.toUpperCase().replace(/\s+/g, '').match(/^([A-Z0-9]{2})(\d{1,4})([A-Z]?)$/);
   if (!m) return [];
   const n = String(Number(m[2]));
-  return [...new Set([n, n.padStart(3, '0'), n.padStart(4, '0')])].map((d) => `${m[1]}${d}${m[3]}`);
+  return [...new Set([n.padStart(4, '0'), n, n.padStart(3, '0')])].map((d) => `${m[1]}${d}${m[3]}`);
 }
 
 // short in-memory cache per warm instance; the route also sets CDN cache headers
@@ -161,13 +163,4 @@ function mockFlights({ flightName, date, direction }: { flightName: string; date
     states: ['SCH'], routeArea: 'schengen', destinations: ['LIS'],
   };
   return direction === 'A' ? [arr] : direction === 'D' ? [dep] : [arr, dep];
-}
-
-/** minutes since midnight in Amsterdam local time, for the time model */
-export function amsMinutes(iso: string): number {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .formatToParts(new Date(iso));
-  const h = Number(parts.find((p) => p.type === 'hour')!.value);
-  const m = Number(parts.find((p) => p.type === 'minute')!.value);
-  return h * 60 + m;
 }
