@@ -121,3 +121,36 @@ describe('flight changes and the delay rule', () => {
     expect(flightChanges(looked({ cancelled: true })).keys).toEqual(['cancelled']);
   });
 });
+
+describe('stay plan by departure side', () => {
+  it('only suggests places on the side of passport control the flight leaves from', async () => {
+    const { stayPicks } = await import('./stay');
+    const { sideOf } = await import('@/lib/airside');
+    const non = { ...looked(), mode: 'stay' as const, stayChips: ['quiet', 'food', 'coffee', 'paid'] };
+    const sch = { ...non, departure: { ...non.departure, flight: flight({ routeArea: 'schengen', gate: 'C10' }) } };
+    for (const [s, side] of [[non, 'non-schengen'], [sch, 'schengen']] as const) {
+      const p = stayPicks(s);
+      expect(p.spaces.length).toBeGreaterThan(0);
+      for (const x of [...p.spaces, ...p.foods, ...p.coffees]) expect(sideOf(x.area)).toBe(side);
+    }
+  });
+
+  it('uses the gate for the walk back from security, at least 10 min', async () => {
+    const { gateWalk, computePlan } = await import('./state');
+    const near = looked({ gate: 'E2' });
+    const far = looked({ gate: 'G9' });
+    expect(gateWalk(near)).toBeGreaterThanOrEqual(10);
+    expect(gateWalk(far)).toBeGreaterThan(gateWalk(near));
+    expect(computePlan(far).d.walkGate).toBe(gateWalk(far));
+  });
+});
+
+describe('GateAway pass discounts', () => {
+  it('shows agreed deals to everyone and deals in discussion only when planned deals are switched on', async () => {
+    const { passOf } = await import('./stay');
+    expect(passOf({ pass: 10, passLive: true }, false)).toBe(10);
+    expect(passOf({ pass: 10 }, false)).toBe(0);
+    expect(passOf({ pass: 10 }, true)).toBe(10);
+    expect(passOf({}, true)).toBe(0);
+  });
+});

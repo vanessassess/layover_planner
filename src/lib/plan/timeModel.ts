@@ -30,6 +30,8 @@ export type PlanInput = {
   carry?: Carry;
   arrivingNonSchengen?: boolean;
   visaBlocked?: boolean; // passport needs a Schengen visa and the user has none
+  /** walk from security / passport control to the gate, from the gate's pier (see lib/airside); default 15 */
+  gateWalk?: number;
   interests?: Interest[];
   swaps?: Record<string, string>; // original activity id -> replacement id
   adj?: Record<string, number>; // per-step user adjustments in minutes (passOut, locker, walk_<id>, act_<id>, ...)
@@ -73,7 +75,7 @@ export function buildTimeline(input: PlanInput, peak: boolean, useAdj: boolean):
     bag: locker ? Math.max(0, 5 + A('bag')) : 0,
     security: Math.max(5, 20 + (pwd ? 10 : 0) + (nb ? 30 : 0) + (peak ? 20 : 0) + A('security')),
     passBack: Math.max(5, 15 + A('passBack')),
-    walkGate: Math.max(0, 15 + (pwd ? 10 : 0) + A('walkGate')),
+    walkGate: Math.max(0, (input.gateWalk ?? 15) + (pwd ? 10 : 0) + A('walkGate')),
   };
   const land = input.landing;
   const gateAt = input.boarding - input.buffer;

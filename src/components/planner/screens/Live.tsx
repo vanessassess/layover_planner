@@ -413,7 +413,7 @@ function Done(ctx: Ctx) {
 
 const FB_STEPS = {
   explore: [['exit', 'Getting out'], ['locker', 'Locker'], ['trainOut', 'Ride to town'], ['stops', 'City stops'], ['trainBack', 'Ride back'], ['security', 'Security & passport'], ['gate', 'Walk to gate']],
-  stay: [['transfer', 'Transfer to Pier D'], ['work', 'Workspace'], ['food', 'Food'], ['gate', 'Walk to gate']],
+  stay: [['transfer', 'Transfer'], ['work', 'Workspace'], ['food', 'Food'], ['gate', 'Walk to gate']],
 } as const;
 
 type FbKey = 'conf' | 'times' | 'follow' | 'pmf';
