@@ -109,7 +109,7 @@ export function liveModel(s: State, now: number): LiveModel {
     t = r.end;
   }
   for (const a of acts) {
-    steps.push({ t: a.walkAt, title: a.name, sub: `${a.walk} min walk · there ${fmt(a.at)} to ${fmt(a.end)}`, link: gd(prev, a.q, 'walking'), act: a.id });
+    steps.push({ t: a.walkAt, title: a.name, sub: `${a.walk} min walk`, link: gd(prev, a.q, 'walking'), act: a.id });
     prev = a.q;
   }
   const back = steps.length;
@@ -125,7 +125,7 @@ export function liveModel(s: State, now: number): LiveModel {
     steps.push({ t: dep, title: 'Taxi to Schiphol', sub: `About 25 min plus a traffic buffer · arrives around ${fmt(arr)}`, link: gd(prev, 'Schiphol Airport', 'driving'), ret: true });
   } else {
     const vh = m === 'bus' ? 'bus 397' : 'train';
-    steps.push({ t: P.leaveBy, title: `Walk back to ${m === 'bus' ? 'Leidseplein' : 'Centraal'}`, sub: `${d.walkBack} min walk · catch the ${fmt(dep)} ${vh}`, link: gd(prev, T.hub, 'walking'), ret: true });
+    steps.push({ t: P.leaveBy, title: `Walk back to ${m === 'bus' ? 'Leidseplein' : 'Centraal'}`, sub: `${d.walkBack} min walk`, link: gd(prev, T.hub, 'walking'), ret: true });
     if (lv.taxiAt != null) steps.push({ t: lv.taxiAt, title: 'Taxi to Schiphol', sub: `About 25 min · arrives around ${fmt(arr)}`, link: gd(T.hub, 'Schiphol Airport', 'driving'), ret: true });
     else
       steps.push({

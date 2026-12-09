@@ -1,6 +1,6 @@
 'use client';
 import type { Ctx } from '../Planner';
-import { arrivingNonSchengen, COUNTRIES, gateLabel, needsVisa, type State } from '../state';
+import { gateLabel, placeNames, type State } from '../state';
 import { Cta, Head, Icon, InfoTip, Seg } from '../ui';
 
 export const AssistNote = () => (
@@ -30,35 +30,12 @@ export function BufferField({ s, set, short }: { s: State; set: Ctx['set']; shor
 }
 
 export function About({ s, set, go }: Ctx) {
-  const dest = s.departure.flight?.destinations.join('/') || 'your final destination';
-  const ns = arrivingNonSchengen(s);
-  const done = !!s.passport && !!s.bags && !!s.carry && s.access !== null;
+  const dest = placeNames(s.departure.flight) || 'your final destination';
+  const done = !!s.bags && !!s.carry && s.access !== null;
   return (
     <>
       <Head title="About you" sub="A few details change how much time you have available." />
       <div className="form sections">
-        <div className="field">
-          <label htmlFor="pp" className="lab-ic"><Icon name="passport" />Passport country</label>
-          <select id="pp" value={s.passport} onChange={(e) => set({ passport: e.target.value })}>
-            <option value="" disabled>Select your country</option>
-            {COUNTRIES.map(([c]) => <option key={c}>{c}</option>)}
-          </select>
-          <InfoTip label="Why do we ask?">
-            We only ask for the country on your passport, nothing else. It decides which visa and entry rules apply when you leave Schiphol.
-          </InfoTip>
-        </div>
-        {ns && needsVisa(s.passport) ? (
-          <div className="field">
-            <label className="check">
-              <input type="checkbox" checked={s.visa} onChange={(e) => set({ visa: e.target.checked })} />
-              <span>I have a Schengen visa</span>
-            </label>
-            <InfoTip label="Why do we ask?">
-              You land outside the Schengen area. To leave Schiphol and go into Amsterdam, your passport needs a Schengen visa (a residence permit of a Schengen country also works). Without one you stay airside, and your Stay plan works fine.
-            </InfoTip>
-            {!s.visa ? <p className="note">{s.passport} passports need a Schengen visa to leave the airport. You can still plan a stay airside.</p> : null}
-          </div>
-        ) : null}
         <Seg id="bags" label={`Will your checked bags go through to ${dest}?`} value={s.bags} onChange={(bags) => set({ bags })}
           options={[['no', 'No', 'bagout', 'Collect at AMS'], ['yes', 'Yes', 'tag', 'Checked through'], ['unsure', 'Not sure', 'question', 'We plan safe']]}>
           {s.bags === 'unsure' ? <p className="plus">We plan as if you collect them: +30 min and a large locker. Better safe than rushed.</p> : null}
@@ -76,7 +53,7 @@ export function About({ s, set, go }: Ctx) {
         </Seg>
         <Seg id="access" label="Do you or anyone with you need step-free routes or assistance?"
           value={s.access === null ? null : s.access ? 'true' : 'false'} onChange={(v) => set({ access: v === 'true' })}
-          options={[['false', 'No', 'walk'], ['true', 'Yes', 'access', 'Step-free + help']]}>
+          options={[['false', 'No', 'walk'], ['true', 'Yes', 'access']]}>
           {s.access ? (
             <>
               <p className="plus">We add time: +15 min on the way out, +10 min security, +10 min to the gate, +5 min to the station. City stops are step-free only.</p>

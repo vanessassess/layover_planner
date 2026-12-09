@@ -80,6 +80,8 @@ export type Flight = {
   /** route.eu: S = Schengen, E = EU non-Schengen, N = non-EU */
   routeArea: 'schengen' | 'eu' | 'non-eu' | null;
   destinations: string[];
+  /** airport code -> city, e.g. YYZ -> Toronto, where Schiphol knows it */
+  cities?: Record<string, string>;
   isCodeshare: boolean;
   mainFlight: string | null;
 };
@@ -102,6 +104,7 @@ function normalize(f: RawFlight): Flight {
     cancelled: states.includes('CNX'),
     routeArea: area,
     destinations: f.route?.destinations ?? [],
+    cities: {},
     isCodeshare: !!f.mainFlight && f.mainFlight !== f.flightName,
     mainFlight: f.mainFlight ?? null,
   };
@@ -147,8 +150,29 @@ export async function findFlights(params: { flightName: string; date: string; di
     const p = RawFlight.safeParse(f);
     return p.success ? [normalize(p.data)] : [];
   });
+  const names = await cityNames([...new Set(data.flatMap((f) => f.destinations))]);
+  for (const f of data) f.cities = Object.fromEntries(f.destinations.filter((c) => names[c]).map((c) => [c, names[c]]));
   cache.set(key, { at: Date.now(), data });
   return data;
+}
+
+// city names never change, so they are kept for the life of the instance
+const cities = new Map<string, string | null>();
+
+/** city names for airport codes from Schiphol's destinations list; a code it doesn't know (or a failed call) is left out */
+async function cityNames(codes: string[]): Promise<Record<string, string>> {
+  await Promise.all(
+    codes.filter((c) => /^[A-Z]{3}$/.test(c) && !cities.has(c)).map(async (c) => {
+      try {
+        const res = await fetch(`${API_BASE}/destinations/${c}`, { headers: { Authorization: `Bearer ${await getToken()}`, Accept: 'application/json' }, cache: 'no-store' });
+        const j = res.ok ? ((await res.json()) as { city?: string | null; publicName?: { english?: string | null } | null }) : null;
+        cities.set(c, j?.city || j?.publicName?.english || null);
+      } catch {
+        // leave it out this time; the next lookup tries again
+      }
+    }),
+  );
+  return Object.fromEntries(codes.flatMap((c) => (cities.get(c) ? [[c, cities.get(c)!]] : [])));
 }
 
 /* Offline/dev fallback so the app works before credentials are set: the prototype's reference trip. */
@@ -156,11 +180,11 @@ function mockFlights({ flightName, date, direction }: { flightName: string; date
   const dep: Flight = {
     flightName, direction: 'departure', scheduled: `${date}T15:20:00.000+01:00`, estimated: null, actual: null,
     boardingExpected: `${date}T14:50:00.000+01:00`, gate: 'D7', pier: 'D', terminal: 2, states: ['SCH'], cancelled: false,
-    routeArea: 'non-eu', destinations: ['YYZ'], isCodeshare: false, mainFlight: flightName,
+    routeArea: 'non-eu', destinations: ['YYZ'], cities: { YYZ: 'Toronto' }, isCodeshare: false, mainFlight: flightName,
   };
   const arr: Flight = {
     ...dep, direction: 'arrival', scheduled: `${date}T08:35:00.000+01:00`, boardingExpected: null, gate: null,
-    states: ['SCH'], routeArea: 'schengen', destinations: ['LIS'],
+    states: ['SCH'], routeArea: 'schengen', destinations: ['LIS'], cities: { LIS: 'Lisbon' },
   };
   return direction === 'A' ? [arr] : direction === 'D' ? [dep] : [arr, dep];
 }

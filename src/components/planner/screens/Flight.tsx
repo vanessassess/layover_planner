@@ -1,9 +1,10 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { Flight } from '@/lib/schiphol/client';
-import { amsDate, dur, fmt, minutesFromDay } from '@/lib/time';
+import { pdfText, readTicket } from '@/lib/ticket';
+import { amsDate, amsToday, dur, fmt, minutesFromDay } from '@/lib/time';
 import type { Ctx } from '../Planner';
-import { boarding, departureMin, flightsReady, landingMin, type Leg, type State } from '../state';
+import { boarding, departureMin, flightsReady, landingMin, placeNames, type Leg, type State } from '../state';
 import { BoardTile, Cta, Head, Icon } from '../ui';
 
 /* Schiphol publicFlightState codes, newest last */
@@ -28,8 +29,66 @@ async function lookup(flightNo: string, date: string, direction: 'A' | 'D'): Pro
   }
 }
 
+type Ticket = 'idle' | 'reading' | 'done' | 'partial' | 'unreadable';
+
+const landsAt = (f: Flight) => Date.parse(f.actual ?? f.estimated ?? f.scheduled);
+
+/** reads the ticket, then checks the flight numbers it found against Schiphol. The date printed next to the connecting
+    flight is its departure from Amsterdam, so that flight is matched first (latest date first). The arriving flight is
+    then the other number that lands on that day or the day before, before the connection leaves: the date on the
+    ticket for it is often its departure elsewhere, a day earlier. Returns what it could match. */
+async function matchTicket(file: File) {
+  const g = readTicket(await pdfText(file), amsToday());
+  const cands = g.flights.slice(0, 4);
+  const days = [...g.dates].reverse().slice(0, 2);
+  if (!days.length) days.push(amsToday());
+  type Hit = { no: string; day: string; leg: Pick<Leg, 'flight' | 'status'> };
+  let dep: Hit | null = null;
+  for (const no of [...cands.slice(1), cands[0]].filter(Boolean)) {
+    for (const day of days) {
+      const leg = await lookup(no, day, 'D');
+      if (leg.flight) { dep = { no, day, leg }; break; }
+    }
+    if (dep) break;
+  }
+  let arr: Hit | null = null;
+  if (dep)
+    for (const no of cands.filter((n) => n !== dep!.no)) {
+      for (const day of [dep.day, addDay(dep.day, -1)]) {
+        const leg = await lookup(no, day, 'A');
+        if (leg.flight && landsAt(leg.flight) < Date.parse(dep.leg.flight!.scheduled)) { arr = { no, day, leg }; break; }
+      }
+      if (arr) break;
+    }
+  return { g, arr, dep };
+}
+
 export function FlightScreen({ s, set, go }: Ctx) {
   const [busy, setBusy] = useState(false);
+  const [ticket, setTicket] = useState<Ticket>('idle');
+  const file = useRef<HTMLInputElement>(null);
+
+  async function upload(f: File | undefined) {
+    if (!f) return;
+    setTicket('reading');
+    const shown = new Promise((r) => setTimeout(r, 1400)); // let the three reading steps play
+    try {
+      const { g, arr, dep } = await matchTicket(f);
+      await shown;
+      if (!g.flights.length) return setTicket('unreadable');
+      const day = arr?.day ?? dep?.day ?? g.dates[0] ?? s.date;
+      const arrNo = arr?.no ?? g.flights.find((n) => n !== dep?.no) ?? g.flights[0];
+      set({
+        date: day, manual: false, server: null,
+        arrival: { flightNo: arrNo, ...(arr?.leg ?? { flight: null, status: 'idle' }) },
+        departure: { flightNo: dep?.no ?? g.flights.find((n) => n !== arrNo) ?? '', ...(dep?.leg ?? { flight: null, status: 'idle' }) },
+      });
+      setTicket(arr && dep ? 'done' : 'partial');
+    } catch {
+      await shown;
+      setTicket('unreadable');
+    }
+  }
   const canSearch = s.arrival.flightNo.trim().length >= 3 && s.departure.flightNo.trim().length >= 3 && !!s.date;
 
   async function search() {
@@ -50,7 +109,26 @@ export function FlightScreen({ s, set, go }: Ctx) {
 
   return (
     <>
-      <Head title="Your flights" sub="Enter both flight numbers. We look them up live at Schiphol." />
+      <Head title="Your flights" sub="Upload your ticket and we read your flights." />
+      {!s.manual ? (
+        <div className={`upload ${ticket === 'reading' ? 'reading' : ticket === 'done' ? 'done' : ''}`}>
+          <input ref={file} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
+          {ticket === 'reading' ? (
+            <div className="scan" role="status" aria-live="polite">
+              <div className="scan-doc" aria-hidden="true"><i /><i /><i /><i /><span className="scan-bar" /></div>
+              <div className="scan-txt"><b>Reading your ticket</b><span className="scan-steps"><span>Finding your flights</span><span>Checking times and gates</span><span>Checking your bags</span></span></div>
+            </div>
+          ) : ticket === 'done' ? (
+            <div className="up-ok"><Icon name="check" /><div><b>Ticket read</b><span>{s.arrival.flightNo.toUpperCase()} and {s.departure.flightNo.toUpperCase()}, found at Schiphol.</span></div></div>
+          ) : (
+            <>
+              <button className="btn secondary" onClick={() => file.current?.click()}><Icon name="upload" /> Upload PDF ticket</button>
+              {ticket === 'partial' ? <p className="hint" role="status">We read your ticket but could not match both flights at Schiphol. Check the flight numbers and the date below, then tap Find my flights.</p> : null}
+              {ticket === 'unreadable' ? <p className="hint" role="status">We could not find flight numbers in this file. Type them in below.</p> : null}
+            </>
+          )}
+        </div>
+      ) : null}
       {!s.manual ? (
         <div className="manual-box">
           <div className="grid2">
@@ -102,7 +180,7 @@ export function FlightScreen({ s, set, go }: Ctx) {
         </div>
       )}
       {!s.manual && s.arrival.flight && s.departure.flight ? <Itinerary s={s} /> : null}
-      {ready && departureMin(s) !== null ? (
+      {ready && s.manual && departureMin(s) !== null ? (
         <p className="hint">Layover: {dur((departureMin(s) ?? 0) - (land ?? 0))} from landing to departure.</p>
       ) : null}
       {wrongOrder ? <p className="warn"><Icon name="info" /><span>Your connecting flight leaves before you land. Check the flight numbers and the date.</span></p> : null}
@@ -173,7 +251,7 @@ function Itinerary({ s }: { s: State }) {
         details={[
           ['Scheduled', t(a.scheduled)],
           ['Difference', late > 5 ? `${late} min late` : late < -5 ? `${-late} min early` : 'On time'],
-          ['From', `${a.destinations.join(', ')}, ${a.routeArea ? AREA[a.routeArea] : 'area unknown'}`],
+          ['From', `${placeNames(a, ', ')}, ${a.routeArea ? AREA[a.routeArea] : 'area unknown'}`],
           ...(a.gate ? [['Arrival gate', a.gate] as [string, string]] : []),
         ]} />
       <div className="leg-gap" aria-hidden="true"><span />Layover at Schiphol<span /></div>
@@ -183,9 +261,9 @@ function Itinerary({ s }: { s: State }) {
         details={[
           ['Departs', `${t(d.scheduled)}${nextDay ? ' (next day)' : ''}${d.estimated ? ` · expected ${t(d.estimated)}` : ''}`],
           ['Gate', d.gate ? `${d.gate}${d.pier ? ` · Pier ${d.pier}` : ''}` : 'Not assigned yet'],
-          ['To', `${d.destinations.join(', ')}, ${d.routeArea ? AREA[d.routeArea] : 'area unknown'}`],
+          ['To', `${placeNames(d, ', ')}, ${d.routeArea ? AREA[d.routeArea] : 'area unknown'}`],
         ]}
-        foot={b.estimated ? 'Boarding time is estimated as 30 min before departure until the airline publishes it.' : 'Live data from Schiphol'} />
+        foot={b.estimated ? 'Boarding time is estimated as 30 min before departure until the airline publishes it.' : undefined} />
     </div>
   );
 }

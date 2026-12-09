@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ACTIVITIES, CHECKED, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
+import { ACTIVITIES, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
 import { allowedActivity, TRANSPORT, type Plan } from '@/lib/plan/timeModel';
 import { reasonFor } from '@/lib/reco/reasons';
-import { crossesPassport, departureSide, passOf, stayPicks, stayTimes, walkFor } from '../stay';
+import { passOf, stayPicks, stayTimes, walkFor } from '../stay';
 import { logEvent } from '../events';
 import { newLive } from '../live';
 import { dur, fmt } from '@/lib/time';
 import type { Ctx } from '../Planner';
-import { arrivingNonSchengen, boarding, computePlan, flightLabel, gateLabel, needsVisa, PARTNERS, planRequest, STAY_CHIPS, type State } from '../state';
+import { arrivingNonSchengen, boarding, computePlan, gateLabel, PARTNERS, planRequest, type State } from '../state';
 import { PassSheet } from '../PassSheet';
 import { Cta, Dots, gd, gq, Head, Icon, MapLink, Sheet } from '../ui';
 import { AssistNote, BufferField } from './About';
@@ -91,7 +91,6 @@ export function Results(ctx: Ctx) {
       ) : (
         <Explore {...ctx} open={setSheet} />
       )}
-      {status === 'error' ? <p className="hint">Your plan could not be saved right now. Everything below still works.</p> : null}
       {sheet?.kind === 'buffer' ? (
         <Sheet title="Time at the gate" onClose={() => setSheet(null)}>
           <BufferField s={s} set={ctx.set} />
@@ -121,19 +120,13 @@ function Anchor({ s, open }: { s: State } & Open) {
 
 function Verdict({ s, P, open }: { s: State; P: Plan } & Open) {
   const cls = { SAFE: 'safe', MARGINAL: 'marg', UNSAFE: 'unsafe', BLOCKED: 'blocked' }[P.verdict];
-  const T = TRANSPORT[s.transport ?? 'train'];
   let main: string;
-  let sub = '';
   let why = '';
-  if (P.verdict === 'BLOCKED') {
-    main = "You can't leave the airport";
-    why = `${s.passport} passports need a Schengen visa to pass passport control.`;
-  } else if (P.verdict === 'UNSAFE') {
+  if (P.verdict === 'UNSAFE') {
     main = 'Stay airside today';
     why = `Only ${dur(Math.max(0, P.baseCity))} in the city after the airport steps. Too little to go and come back safely.`;
   } else {
     main = `Be back at Schiphol by ${fmt(P.backBy)}`;
-    sub = `${T.every ? `${fmt(P.dep)} ${s.transport ?? 'train'} from ${T.hub}` : `Taxi at ${fmt(P.dep)}`} · leave your last stop by ${fmt(P.leaveBy)} · ${dur(P.city)} in the city`;
     why = [P.peak ? 'Peak hour at security adds 20 min.' : '', P.over > 0 ? `Your stops run ${P.over} min past ${fmt(P.leaveBy)}.` : ''].filter(Boolean).join(' ');
   }
   return (
@@ -141,33 +134,9 @@ function Verdict({ s, P, open }: { s: State; P: Plan } & Open) {
       <span className="v-tag">{P.verdict}</span>
       <div className="v-main">
         <b>{main}</b>
-        {sub ? <span className="v-sub">{sub}</span> : null}
         {why ? <span className="v-why">{why}</span> : null}
         <Anchor s={s} open={open} />
       </div>
-    </section>
-  );
-}
-
-function Checklist({ s, set }: Ctx) {
-  const dest = s.departure.flight?.destinations.join('/') ?? 'your destination';
-  const nonSchengenOut = s.departure.flight ? s.departure.flight.routeArea !== 'schengen' : true;
-  // staying airside you only meet passport control when the transfer crosses between Schengen and non-Schengen
-  const passport = s.mode === 'stay' ? crossesPassport(s) !== false : nonSchengenOut;
-  const items: [string, string, string][] = [
-    ['entry', `Entry rules for ${dest} checked?`, `Many countries need a visa or an electronic travel authorisation before you board. Check the official rules for your passport${needsVisa(s.passport) ? ' early' : ''}.`],
-    ['bp', 'Boarding pass on your phone', `${flightLabel(s)}${gateLabel(s) !== 'your gate' ? `, gate ${gateLabel(s)}` : ''}. You need it at ${s.mode === 'stay' ? 'the gate' : 'security'}${passport ? ' and passport control' : ''}.`],
-    ['pp', 'Passport with you', passport ? (s.mode === 'stay' ? 'You pass passport control on your transfer.' : 'You pass passport control on the way back to the non-Schengen gates.') : 'Keep it with you, airlines check ID at the gate.'],
-  ];
-  return (
-    <section className="checklist">
-      <h3 className="sec">Before you go</h3>
-      {items.map(([k, t, b]) => (
-        <button key={k} className="chk" aria-pressed={!!s.checks[k]} onClick={() => set({ checks: { ...s.checks, [k]: !s.checks[k] } })}>
-          <i>{s.checks[k] ? <Icon name="check" /> : null}</i>
-          <span><b>{t}</b><small>{b}</small></span>
-        </button>
-      ))}
     </section>
   );
 }
@@ -179,18 +148,7 @@ function Saved({ s, set, go }: Ctx) {
     if (!s.live || s.live.done) set({ live: newLive(s) });
     go('live');
   };
-  return (
-    <>
-      <div className="aside">
-        <Icon name="check" />
-        <div>
-          <b>{s.server.saved ? 'Your plan is saved' : 'Your plan is ready'}</b>
-          <span>Plan ID {s.server.id}. Live mode counts down to the moment you need to head back and watches your connecting flight.</span>
-        </div>
-      </div>
-      <Cta label={s.live && !s.live.done ? 'Back to live mode' : 'Start my layover'} onClick={start} />
-    </>
-  );
+  return <Cta label={s.live && !s.live.done ? 'Back to live mode' : 'Start my layover'} onClick={start} />;
 }
 
 /* ---------- explore ---------- */
@@ -225,7 +183,7 @@ function Explore(ctx: Ctx & Open) {
     taxi: ['Taxi to the city center', <>Official taxi rank in front of Schiphol Plaza, card payment in every car. About <b>€50 to €65</b>. 25 min without traffic, drop-off at Amsterdam Centraal.</>, gd('Schiphol Airport', 'Amsterdam Centraal', 'driving'), 'Open in Google Maps (driving)'],
   }[m] as [string, React.ReactNode, string, string];
   const backTxt = {
-    train: <>Walk {d.walkBack} min to Centraal and take the <b>{fmt(P.dep)}</b> train (arrives {fmt(P.arr)}). Trains leave at :03, :13, :23 and so on.</>,
+    train: <>Walk {d.walkBack} min to Centraal and take the <b>{fmt(P.dep)}</b> train (arrives {fmt(P.arr)}).</>,
     bus: <>Walk {d.walkBack} min to Leidseplein and take the <b>{fmt(P.dep)}</b> bus 397 (arrives {fmt(P.arr)}). Buses leave about every 10 min.</>,
     taxi: <>Book or hail a taxi at {last ? last.short : 'your last stop'}: be in the car by <b>{fmt(P.dep)}</b>. {d.trainBack} min to Schiphol including a traffic buffer (arrives {fmt(P.arr)}).</>,
   }[m];
@@ -249,7 +207,6 @@ function Explore(ctx: Ctx & Open) {
             {ns ? 'Follow the signs for Arrivals and Passport control. Keep your passport ready.' : 'You arrive from inside Schengen: no passport control on the way out. Follow the signs for Arrivals and Schiphol Plaza.'}
             {extras ? <> <b>{extras}.</b></> : null}
           </p>
-          <MapLink url={gq('Schiphol Airport Arrivals Hall')} />
         </li>
         <li>
           {!P.locker ? (
@@ -314,7 +271,6 @@ function Explore(ctx: Ctx & Open) {
             Not your thing? Swap a stop or <button className="link" onClick={() => go('prefs')}>change your interests</button>.
             {Object.keys(s.adj).length ? <> <button className="link" onClick={() => set({ adj: {} })}>Reset to suggested times</button></> : null}
           </p>
-          {P.over < 0 ? <p className="soft">{dur(-P.over)} spare before you head back.</p> : null}
           {P.over > 0 ? <p className="overmsg">Your stops run {P.over} min past {fmt(P.leaveBy)}. Shorten or swap a stop.</p> : null}
         </li>
         <li>
@@ -331,10 +287,8 @@ function Explore(ctx: Ctx & Open) {
             <div><time>{fmt(P.gateAt - d.walkGate)}</time><dt>Walk to {gateTxt}</dt><dd>{dur(d.walkGate)}</dd></div>
             <div className="fin"><time>{fmt(b.min)}</time><dt>Boarding</dt><dd>{s.buffer} min early</dd></div>
           </dl>
-          <MapLink url={gq(`Schiphol Airport Gate ${gate(s)}`)} />
         </li>
       </ol>
-      <Checklist {...ctx} />
       <p className="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
       <div className="aside rather"><Icon name="laptop" />
         <div><b>Would you rather stay inside the airport?</b><span>Work, eat and rest close to {gateTxt}, no {m} needed.</span><br />
@@ -386,11 +340,8 @@ function Stay(ctx: Ctx & Open) {
   const { s, open } = ctx;
   const P = computePlan(s);
   const { sp, food: fd, coffee: cf, wantCoffee, wantFood } = stayPicks(s);
-  const labels = STAY_CHIPS.filter((c) => s.stayChips.includes(c[0])).map((c) => c[1].toLowerCase()).join(', ');
   const t = stayTimes(s);
-  const side = departureSide(s);
   const toGate = s.access ? 'To meeting point' : gate(s) ? `To gate ${gate(s)}` : 'To your gate';
-  const source = (url: string) => <a className="link src" href={url} target="_blank" rel="noopener">Source</a>;
   const foodCard = (f: Food, k: 'food' | 'coffee') => (
     <article className="pcard">
       <header><div><h4>{f.name}</h4><span className="where">{f.where} · {f.kind}</span></div>{f.hours ? <span className="price">{f.hours === '24/7' ? 'Open 24/7' : f.hours.replace('-', ' to ')}</span> : null}</header>
@@ -401,7 +352,7 @@ function Stay(ctx: Ctx & Open) {
       {f.tip ? <p className="tip"><b>Tip</b>{f.tip}</p> : null}
       {passOf(f) ? <div className="pass-row"><Icon name="qr" /><div><b>{passOf(f)}% off with your GateAway pass</b><span>Example deal (prototype)</span></div><button className="btn small secondary" onClick={() => open({ kind: 'pass', food: f })}>Show pass</button></div> : null}
       <div className="leave"><span>Order by</span><b>{fmt(t.orderBy(f))}</b></div>
-      <div className="act-f">{source(f.src)}<button className="btn small ghost" onClick={() => open({ kind: 'stay', k })}><Icon name="swap" />Swap</button></div>
+      <div className="act-f"><button className="btn small ghost" onClick={() => open({ kind: 'stay', k })}><Icon name="swap" />Swap</button></div>
     </article>
   );
   const b = boarding(s)!;
@@ -415,10 +366,6 @@ function Stay(ctx: Ctx & Open) {
           <span className="v-anchor">You&apos;ll be there {s.buffer} min early · <button className="link" onClick={() => open({ kind: 'buffer' })}>change</button></span>
         </div>
       </section>
-      <p className="hint">
-        {side ? `You transfer to the ${side === 'schengen' ? 'Schengen side (Lounge 1, gates B, C and D59-87)' : 'non-Schengen side (Lounges 2 and 3, gates D1-57, E, F, G and H)'}, so we only suggest places there.` : 'We could not tell which side of passport control your flight leaves from, so places on both sides are shown.'}
-        {' '}Walking times are estimates. Places checked on schiphol.nl on {CHECKED}.
-      </p>
       {s.access ? (
         <>
           <h3 className="sec"><Icon name="access" />Assistance</h3>
@@ -432,7 +379,7 @@ function Stay(ctx: Ctx & Open) {
       ) : null}
       {sp ? (
         <>
-          <h3 className="sec"><Icon name="laptop" />Place to work or rest <small>{labels ? `Matched to: ${labels}` : 'Closest first'}</small></h3>
+          <h3 className="sec"><Icon name="laptop" />Place to work or rest</h3>
           <div className="cards">
             <article className="pcard">
               <header><div><h4>{sp.name}</h4><span className="where">{sp.where}</span></div><span className="price">{sp.price}</span></header>
@@ -447,7 +394,7 @@ function Stay(ctx: Ctx & Open) {
               {sp.note ? <p className="tip"><b>Good to know</b>{sp.note}</p> : null}
               {sp.book ? <BookLink s={s} b={sp.book} id={sp.id} /> : null}
               <div className="leave"><span>Leave this spot by</span><b>{fmt(t.spaceLeave(sp))}</b></div>
-              <div className="act-f">{source(sp.src)}<button className="btn small ghost" onClick={() => open({ kind: 'stay', k: 'space' })}><Icon name="swap" />Swap</button></div>
+              <div className="act-f"><button className="btn small ghost" onClick={() => open({ kind: 'stay', k: 'space' })}><Icon name="swap" />Swap</button></div>
             </article>
           </div>
         </>
@@ -455,7 +402,6 @@ function Stay(ctx: Ctx & Open) {
       {wantFood && fd ? (<><h3 className="sec"><Icon name="fork" />Food <small>Order times include 20 min to eat</small></h3><div className="cards">{foodCard(fd, 'food')}</div></>) : null}
       {wantCoffee && cf ? (<><h3 className="sec"><Icon name="cup" />Café <small>Coffee, tea and other drinks</small></h3><div className="cards">{foodCard(cf, 'coffee')}</div></>) : null}
       {sp?.book ? <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which places we suggest or your times.</span></p> : null}
-      <Checklist {...ctx} />
       {P.v0 === 'SAFE' ? (
         <div className="aside"><Icon name="route" />
           <div><b>You&apos;d also have had time to explore the city.</b><span>{dur(P.city)} in Amsterdam, back at Schiphol by {fmt(P.backBy)}.</span><br />
