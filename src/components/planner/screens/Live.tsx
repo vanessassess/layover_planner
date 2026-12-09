@@ -7,6 +7,7 @@ import { amsDate, amsToday, dur, fmt, minutesFromDay } from '@/lib/time';
 import type { Flight } from '@/lib/schiphol/client';
 import type { Ctx } from '../Planner';
 import { DONE_ART } from '../art';
+import { FB_FOLLOW, FB_PMF, FB_STEPS, FB_TIMES } from '../feedback';
 import { logEvent } from '../events';
 import { currentStep, flightChanges, liveModel, phaseOf, type LiveModel } from '../live';
 import { boarding, computePlan, flightLabel, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
@@ -411,10 +412,6 @@ function Done(ctx: Ctx) {
   );
 }
 
-const FB_STEPS = {
-  explore: [['exit', 'Getting out'], ['locker', 'Locker'], ['trainOut', 'Ride to town'], ['stops', 'City stops'], ['trainBack', 'Ride back'], ['security', 'Security & passport'], ['gate', 'Walk to gate']],
-  stay: [['transfer', 'Transfer'], ['work', 'Workspace'], ['food', 'Food'], ['gate', 'Walk to gate']],
-} as const;
 
 type FbKey = 'conf' | 'times' | 'follow' | 'pmf';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -481,7 +478,7 @@ function FeedbackForm({ s, set }: Ctx) {
       <div className="fb-q"><span className="fb-l"><i>1</i>How confident did you feel about making your connection?</span>
         {choice('conf', [['1', '1', 'Very stressed'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5', 'Totally calm']], 'scale')}</div>
       <div className="fb-q"><span className="fb-l"><i>2</i>Were our time estimates right?</span>
-        {choice('times', [['tight', 'Too tight'], ['right', 'About right'], ['loose', 'Too generous']])}
+        {choice('times', FB_TIMES)}
         {f.times && f.times !== 'right' ? (
           <>
             <span className="fb-sub">Which steps were off?</span>
@@ -495,9 +492,9 @@ function FeedbackForm({ s, set }: Ctx) {
         ) : null}
       </div>
       <div className="fb-q"><span className="fb-l"><i>3</i>{stay ? 'Did the places fit what you needed?' : 'Did you follow the plan?'}</span>
-        {choice('follow', stay ? [['yes', 'Yes, all of it'], ['partly', 'Partly'], ['no', 'Not really']] : [['all', 'Yes, all of it'], ['some', 'Changed some stops'], ['other', 'Did something else']])}</div>
+        {choice('follow', FB_FOLLOW[stay ? 'stay' : 'explore'].map(([v, t]) => [v, t] as [string, string]))}</div>
       <div className="fb-q"><span className="fb-l"><i>4</i>How would you feel if you could no longer use GateAway?</span>
-        {choice('pmf', [['very', 'Very disappointed'], ['somewhat', 'Somewhat disappointed'], ['not', 'Not disappointed']])}</div>
+        {choice('pmf', FB_PMF)}</div>
       <div className="fb-q"><label className="fb-l" htmlFor="fbText"><i>5</i>What is the one thing we should improve? <em>Optional</em></label>
         <textarea id="fbText" rows={3} maxLength={2000} value={f.text} placeholder="e.g. the train platform was hard to find, I wanted more food options"
           onChange={(e) => fb({ text: e.target.value })} /></div>

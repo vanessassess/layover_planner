@@ -1,8 +1,8 @@
 # GateAway: layover planner
 A web app for travellers with long layovers at Amsterdam Schiphol who want to know whether leaving the airport is worth it.
 
-- **App:** the planner at `/` (React, `src/components/planner/`): Welcome → Flight (live Schiphol lookup) → About you → Choose → Preferences → Your plan. The prototype's CSS is reused unchanged in `src/app/globals.css`.
-- **Clickable prototype:** `prototype/prototype_index.html`, also served at `/prototype.html`. A single self-contained file with all data simulated. It stays the design reference for screens not rebuilt yet (live mode, feedback).
+- **App:** the planner at `/` (React, `src/components/planner/`): Welcome → Flight (live Schiphol lookup) → About you → Choose → Preferences → Your plan → Live (countdown, flight alerts, feedback). The prototype's CSS is reused unchanged in `src/app/globals.css`.
+- **Clickable prototype:** `prototype/prototype_index.html`, also served at `/prototype.html`. A single self-contained file with all data simulated, kept as the design reference.
 - **Stack:** Next.js (App Router, TypeScript) on Vercel, Postgres on Neon (Drizzle ORM), Schiphol Public Flight API, and a hybrid recommender. The roadmap is in [docs/PLAN.md](docs/PLAN.md).
 
 ## How it fits together
@@ -19,6 +19,7 @@ A web app for travellers with long layovers at Amsterdam Schiphol who want to kn
 | Wording | `scripts/explain.ts`, writes `src/data/reasons.json` | The local model (Ollama `gemma3:4b`) writes one "why this fits you" line per stop and interest ahead of time; the app looks them up, so production calls no model and costs nothing. Review the file after running `npm run explain`: the app shows the lines as they are. |
 | Live wording (optional) | `src/lib/reco/llm.ts`, `POST /api/explain` | With `LLM_LIVE=1`, a model behind any OpenAI-compatible API writes fresh lines per plan instead. Falls back to the stored lines. |
 | Learning | `GET /api/cron/learn`, nightly via `vercel.json` | Recomputes `item_stats` from plans and events. |
+| Insights | `/admin`, `GET /api/admin/export?table=feedback\|plans\|events` | Password-protected overview of plans, live-mode use, feedback per mode, comments, stops and the travellers happy to chat, plus CSV downloads. Off unless `ADMIN_PASSWORD` is set. |
 
 ## Local development
 
@@ -32,6 +33,7 @@ Settings go in `.env.local` (ignored by git). Fill in what you have: without the
 
 | Variable | Purpose |
 | --- | --- |
+| `ADMIN_PASSWORD` | Turns on `/admin` (insights and CSV export). At least 12 characters; the browser asks for it, any user name works. Generate one with `openssl rand -hex 16`. |
 | `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET` | Schiphol Flight API (developer.schiphol.nl → My Applications). Without them `/api/flights` returns a mock KL 0691. |
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon Postgres: pooled and direct connection strings. Without them plans are not saved. |
 | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | Model endpoint for `npm run explain` and for live wording. Defaults: `http://localhost:11434/v1` and `gemma3:4b` (Ollama). Any OpenAI-compatible host works, e.g. `https://openrouter.ai/api/v1` with `google/gemma-3-4b-it`. |
@@ -61,6 +63,6 @@ After changing the catalog, run `npm run db:seed` (and the production seed, step
 
 1. Import the GitHub repo in Vercel. The framework (Next.js) is detected automatically.
 2. Storage → add **Neon Postgres** from the Marketplace. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for production and previews.
-3. Settings → Environment Variables: `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET` and `CRON_SECRET` (any long random string). No model settings are needed; add `LLM_LIVE=1` plus the `LLM_*` endpoint only if you want live wording.
+3. Settings → Environment Variables: `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET`, `CRON_SECRET` (any long random string) and `ADMIN_PASSWORD` (for `/admin`). No model settings are needed; add `LLM_LIVE=1` plus the `LLM_*` endpoint only if you want live wording.
 4. Create the tables in production once, from your machine: put the `main` branch's connection strings in `.env.production.local` (git-ignored), then run `ENV_FILE=.env.production.local npm run db:migrate` and `ENV_FILE=.env.production.local npm run db:seed`. Do the same after every new migration.
 5. Push to `main` to deploy to production. Every PR gets a preview URL.
