@@ -9,6 +9,8 @@ import type { Ctx } from '../Planner';
 import { DONE_ART } from '../art';
 import { FB_FOLLOW, FB_PMF, FB_STEPS, FB_TIMES } from '../feedback';
 import { logEvent } from '../events';
+import { PassSheet } from '../PassSheet';
+import type { Food } from '@/data/catalog';
 import { currentStep, flightChanges, liveModel, phaseOf, type LiveModel } from '../live';
 import { boarding, computePlan, flightLabel, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
 import { Art, BoardTile, Head, Icon } from '../ui';
@@ -21,6 +23,7 @@ const gateTxt = (s: State) => (gate(s) ? `gate ${gate(s)}` : 'your gate');
 export function Live(ctx: Ctx) {
   const { s, set, go } = ctx;
   const [clock, setClock] = useState(() => Date.now());
+  const [pass, setPass] = useState<Food | null>(null);
   useEffect(() => {
     const tick = () => setClock(Date.now());
     const id = setInterval(tick, TICK_MS);
@@ -190,7 +193,10 @@ export function Live(ctx: Ctx) {
               <b>{x.title}</b>
               <span>{x.sub}</span>
               {i === cur ? (
-                <div><a className="btn small primary dir" href={x.link} target="_blank" rel="noopener"><Icon name="pin" />Directions</a></div>
+                <div className="lstep-acts">
+                  <a className="btn small primary dir" href={x.link} target="_blank" rel="noopener"><Icon name="pin" />Directions</a>
+                  {x.pass ? <button className="btn small secondary" onClick={() => setPass(x.pass!)}><Icon name="qr" />Show pass</button> : null}
+                </div>
               ) : null}
             </div>
           </li>
@@ -207,6 +213,7 @@ export function Live(ctx: Ctx) {
       ) : null}
       <FlightMini s={s} checking={checking} />
       <p className="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
+      {pass ? <PassSheet planId={s.server?.saved ? s.server.id : null} food={pass} close={() => setPass(null)} /> : null}
     </>
   );
 }

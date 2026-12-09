@@ -42,7 +42,7 @@ export const planEvents = pgTable(
     id: serial('id').primaryKey(),
     planId: text('plan_id').notNull().references(() => plans.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    type: text('type', { enum: ['extend', 'skip', 'swap', 'missed_ride', 'booking_click', 'flight_change', 'arrived_gate'] }).notNull(),
+    type: text('type', { enum: ['extend', 'skip', 'swap', 'missed_ride', 'booking_click', 'flight_change', 'arrived_gate', 'pass_redeemed'] }).notNull(),
     itemId: text('item_id'),
     payload: jsonb('payload'),
   },

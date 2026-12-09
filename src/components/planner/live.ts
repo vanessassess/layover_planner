@@ -1,13 +1,15 @@
 /* Live mode model, ported from liveModel() in the prototype. Pure: given the state and the current time
    (minutes from landing-day midnight) it returns the timeline, the head-back target and the phase.
    Rule carried over from the prototype: the head-back time never moves during the day, only the stops do. */
+import type { Food } from '@/data/catalog';
 import { TRANSPORT } from '@/lib/plan/timeModel';
 import { fmt } from '@/lib/time';
 import { arrivingNonSchengen, boarding, computePlan, gate, reportedBoarding, type Live, type State } from './state';
 import { departureSide, passOf, stayPicks, stayTimes, transferStep, walkFor } from './stay';
 import { gd, gq } from './maps';
 
-export type Step = { t: number; title: string; sub: string; link: string; act?: string; ret?: boolean };
+/** `pass`: the venue's GateAway deal, so live mode can show the pass QR */
+export type Step = { t: number; title: string; sub: string; link: string; act?: string; ret?: boolean; pass?: Food };
 export type Phase = 'calm' | 'amber' | 'red' | 'onway' | 'done';
 
 export type LiveModel = {
@@ -60,9 +62,9 @@ export function liveModel(s: State, now: number): LiveModel {
     const tr = transferStep(s);
     const steps: Step[] = [
       { t: P.land, title: tr.title, sub: tr.sub, link: gq('Schiphol Airport transfer') },
-      ...(cof && c ? [{ t: P.land + 30, title: `Café break at ${c.name}`, sub: passOf(c) ? `${c.where} · ${passOf(c)}% off with your GateAway pass` : `${c.where} · ${c.kind}`, link: gq(`Schiphol Airport ${c.name}`) }] : []),
+      ...(cof && c ? [{ t: P.land + 30, title: `Café break at ${c.name}`, sub: passOf(c) ? `${c.where} · ${passOf(c)}% off with your GateAway pass` : `${c.where} · ${c.kind}`, link: gq(`Schiphol Airport ${c.name}`), pass: passOf(c) ? c : undefined }] : []),
       ...(sp ? [{ t: P.land + (cof ? 45 : 30), title: `${sp.tags.includes('quiet') || sp.tags.includes('power') ? 'Work or rest' : 'Relax'} at ${sp.name}`, sub: sp.where, link: gq(`Schiphol Airport ${sp.name}`) }] : []),
-      ...(wantFood && f ? [{ t: lunch, title: `Eat at ${f.name}`, sub: `${f.where} · order by ${fmt(t.orderBy(f))} · about ${f.wait} min wait`, link: gq(`Schiphol Airport ${f.name}`) }] : []),
+      ...(wantFood && f ? [{ t: lunch, title: `Eat at ${f.name}`, sub: `${f.where} · order by ${fmt(t.orderBy(f))} · about ${f.wait} min wait${passOf(f) ? ` · ${passOf(f)}% off with your GateAway pass` : ''}`, link: gq(`Schiphol Airport ${f.name}`), pass: passOf(f) ? f : undefined }] : []),
     ];
     const back = steps.length;
     if (s.access)

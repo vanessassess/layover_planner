@@ -61,8 +61,8 @@ async function Insights() {
       <section>
         <h2>During the layover</h2>
         <div className="a-grid">
-          <Bars title="What people did in live mode" data={S.events} order={['extend', 'skip', 'swap', 'missed_ride', 'booking_click', 'arrived_gate', 'flight_change']}
-            labels={{ extend: 'Stayed longer at a stop', skip: 'Skipped a stop', swap: 'Swapped a stop (on the plan)', missed_ride: 'Missed a train or bus', booking_click: 'Opened a booking link', arrived_gate: 'Reached the gate', flight_change: 'Flight changed' }} />
+          <Bars title="What people did in live mode" data={S.events} order={['extend', 'skip', 'swap', 'missed_ride', 'booking_click', 'pass_redeemed', 'arrived_gate', 'flight_change']}
+            labels={{ extend: 'Stayed longer at a stop', skip: 'Skipped a stop', swap: 'Swapped a stop (on the plan)', missed_ride: 'Missed a train or bus', booking_click: 'Opened a booking link', pass_redeemed: 'Used a GateAway pass', arrived_gate: 'Reached the gate', flight_change: 'Flight changed' }} />
           <Bars title="Flight changes seen" data={S.flightChanges} order={['delay', 'earlier', 'gate', 'cancelled']}
             labels={{ delay: 'Delay', earlier: 'Earlier boarding', gate: 'Gate change', cancelled: 'Cancelled' }} />
         </div>
@@ -168,16 +168,16 @@ function Places({ items }: { items: ItemLine[] }) {
   return (
     <section>
       <h2>Stops and places</h2>
-      <p className="a-note">Planned: how often it was in a saved plan. The other columns count what travellers did with it. Swaps happen on the plan, the rest during the layover.</p>
+      <p className="a-note">Planned: how often it was in a saved plan. The other columns count what travellers did with it. Swaps happen on the plan, the rest during the layover. Pass uses are the discounts staff confirmed after scanning a pass: the count a partner pays commission on.</p>
       {items.length ? (
         <div className="a-scroll">
           <table className="a-table">
-            <thead><tr><th scope="col">Stop or place</th><th scope="col">Planned</th><th scope="col">Stayed longer</th><th scope="col">Skipped</th><th scope="col">Swapped</th><th scope="col">Booking clicks</th></tr></thead>
+            <thead><tr><th scope="col">Stop or place</th><th scope="col">Planned</th><th scope="col">Stayed longer</th><th scope="col">Skipped</th><th scope="col">Swapped</th><th scope="col">Booking clicks</th><th scope="col">Pass uses</th></tr></thead>
             <tbody>
               {items.map((x) => (
                 <tr key={x.id}>
                   <th scope="row">{x.name}</th>
-                  <td>{x.shown}</td><td>{x.extend}</td><td>{x.skip}</td><td>{x.swap}</td><td>{x.booking}</td>
+                  <td>{x.shown}</td><td>{x.extend}</td><td>{x.skip}</td><td>{x.swap}</td><td>{x.booking}</td><td>{x.pass}</td>
                 </tr>
               ))}
             </tbody>
