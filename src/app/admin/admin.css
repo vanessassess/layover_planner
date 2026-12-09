@@ -1,0 +1,46 @@
+/* Admin insights page. Uses the planner's tokens from globals.css; one hue (delft) for every bar, since each bar
+   chart shows a single series. */
+.admin{max-width:1120px;margin:0 auto;padding:28px 20px 60px;color:var(--ink)}
+.admin h1{font-family:var(--serif);font-size:34px;font-weight:600;margin:0}
+.admin h2{font-family:var(--serif);font-size:24px;font-weight:600;margin:36px 0 10px}
+.admin h2 small,.admin h3 small{font:500 14px var(--sans);color:var(--ink2);margin-left:6px}
+.admin h3{font-size:18px;margin:0 0 8px}
+.a-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.a-head nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:15px}
+.a-head nav span{color:var(--ink2)}
+.a-head a{color:var(--delft2);font-weight:650}
+.a-note{color:var(--ink2);font-size:14.5px;margin:10px 0}
+.a-empty{color:var(--ink3);font-size:14.5px;margin:6px 0}
+.a-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
+.a-tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.a-tile span{font-size:14px;font-weight:650;color:var(--ink2)}
+.a-tile b{font-family:var(--serif);font-size:36px;line-height:1.15;font-variant-numeric:tabular-nums}
+.a-tile small{font-size:13px;color:var(--ink2)}
+.a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.a-grid.two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+@media(max-width:520px){.a-grid.two{grid-template-columns:1fr}}
+.a-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:8px;align-content:start}
+.a-big{font-family:var(--serif);font-size:22px;margin:0}
+.a-big small{font:500 13.5px var(--sans);color:var(--ink2)}
+.a-bars{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.a-card .a-bars{border:0;padding:6px 0;border-top:1px solid var(--line);border-radius:0}
+.a-bars figcaption{font-weight:650;font-size:14.5px;margin-bottom:6px}
+.a-bars table{width:100%;border-collapse:collapse;font-size:14px}
+.a-bars th{text-align:left;font-weight:500;padding:3px 10px 3px 0;width:42%;color:var(--ink)}
+.a-bars td{padding:3px 0}
+.a-bars td.bar{width:100%}
+.a-bars td.bar i{display:block;height:10px;min-width:2px;background:var(--delft);border-radius:0 4px 4px 0}
+.a-bars td.num{text-align:right;padding-left:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.a-bars td.soft{color:var(--ink2);min-width:44px}
+.a-bars tr:hover th,.a-bars tr:hover td{background:var(--dsoft)}
+.a-comments{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.a-comments li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.a-comments q{font-size:15.5px}
+.a-comments span{font-size:13px;color:var(--ink2)}
+.a-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.a-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.a-table th,.a-table td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.a-table th[scope=row],.a-table td:first-child,.a-table thead th:first-child{text-align:left}
+.a-table thead th{font-weight:650;color:var(--ink2);background:var(--paper2)}
+.a-table tbody tr:last-child th,.a-table tbody tr:last-child td{border-bottom:0}
+.a-table a{color:var(--delft2)}
