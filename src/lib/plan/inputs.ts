@@ -18,6 +18,7 @@ export const PlanRequest = z.object({
   carry: z.enum(['none', 'small', 'medium', 'large']).default('small'),
   arrivingNonSchengen: z.boolean().default(false),
   visaBlocked: z.boolean().default(false),
+  gateWalk: z.number().int().min(0).max(40).optional(),
   interests: z.array(z.enum(INTERESTS)).max(6).default([]),
   stayChips: z.array(z.string().max(20)).max(10).default([]),
   budget: z.enum(['budget', 'mid', 'premium']).default('mid'),

@@ -1,132 +1,656 @@
 {
   "spaces": [
     {
-      "id": "still",
-      "name": "Stillwater Work Pods",
-      "where": "Pier D, upper level",
-      "quiet": 5,
-      "wifi": "120 Mbps",
-      "power": "Every desk",
-      "calls": "No calls",
-      "price": "Free",
-      "walk": 6,
-      "tags": [
-        "quiet",
-        "power"
-      ],
-      "paid": false
-    },
-    {
-      "id": "dock",
-      "name": "Dock D Workbench",
-      "where": "Coffee bar next to gate D4",
-      "quiet": 2,
-      "wifi": "60 Mbps",
-      "power": "Counter outlets",
-      "calls": "Calls fine",
-      "price": "Free with a coffee",
-      "walk": 3,
-      "tags": [
-        "power",
-        "calls",
-        "coffee"
-      ],
-      "paid": false
-    },
-    {
-      "id": "polder",
-      "name": "Polder Lounge",
-      "where": "Lounge level above Pier D",
+      "id": "aspire26",
+      "name": "Aspire Lounge 26",
+      "area": "L1",
+      "where": "Lounge 1, second floor",
       "quiet": 4,
-      "wifi": "200 Mbps",
-      "power": "Every seat",
-      "calls": "Phone booths",
-      "price": "€45 day pass",
-      "walk": 9,
+      "wifi": "Lounge Wi-Fi",
+      "price": "Paid entry, book ahead",
+      "hours": "06:00-21:00",
       "tags": [
         "quiet",
         "power",
-        "calls",
-        "rest",
         "food",
-        "coffee"
+        "coffee",
+        "rest"
       ],
       "paid": true,
       "book": {
-        "p": "loungepass",
-        "label": "Book day pass",
-        "url": "https://www.loungepass.com/"
-      }
+        "p": "aspire",
+        "label": "Book lounge entry",
+        "url": "https://www.aspirelounges.com/"
+      },
+      "note": "For flights within Schengen. Anyone can book a spot for a fee.",
+      "src": "https://www.schiphol.nl/en/page/airline-lounges/"
     },
     {
-      "id": "tulip",
-      "name": "Tulip Rest Cabins",
-      "where": "Next to Lounge 3",
+      "id": "aspire41",
+      "name": "Aspire Lounge 41",
+      "area": "L2",
+      "where": "Lounge 2, top floor at Pier E",
+      "quiet": 4,
+      "wifi": "Lounge Wi-Fi",
+      "price": "Paid entry, book ahead",
+      "hours": "06:00-22:00",
+      "tags": [
+        "quiet",
+        "power",
+        "food",
+        "coffee",
+        "rest"
+      ],
+      "paid": true,
+      "book": {
+        "p": "aspire",
+        "label": "Book lounge entry",
+        "url": "https://www.aspirelounges.com/"
+      },
+      "note": "Being refurbished: for now only business class here, others use the temporary Aspire Café Lounge 41.",
+      "src": "https://www.schiphol.nl/en/blog/schiphols-lounges/"
+    },
+    {
+      "id": "library",
+      "name": "Airport Library",
+      "area": "HB",
+      "where": "Holland Boulevard, between Lounges 2 and 3",
+      "quiet": 4,
+      "wifi": "Free Schiphol Wi-Fi",
+      "price": "Free",
+      "hours": "24/7",
+      "tags": [
+        "quiet"
+      ],
+      "paid": false,
+      "note": "Open around the clock. Books, music and seating, next to Rijksmuseum Schiphol.",
+      "src": "https://www.schiphol.nl/en/blog/satisfy-your-love-of-literature-at-schiphol/"
+    },
+    {
+      "id": "meditation",
+      "name": "Meditation Centre",
+      "area": "L2",
+      "where": "Lounge 2, second floor, next to Frames",
       "quiet": 5,
-      "wifi": "80 Mbps",
-      "power": "In each cabin",
+      "wifi": "Free Schiphol Wi-Fi",
+      "calls": "No calls",
+      "price": "Free",
+      "tags": [
+        "rest"
+      ],
+      "paid": false,
+      "note": "The one truly silent place at Schiphol: for rest, prayer or meditation, not for laptop work.",
+      "src": "https://www.schiphol.nl/en/you-and-schiphol/special-places-schiphol/"
+    },
+    {
+      "id": "park",
+      "name": "Airport Park",
+      "area": "L1",
+      "where": "Lounge 1, second floor above Pier D",
+      "quiet": 3,
+      "wifi": "Free Schiphol Wi-Fi",
+      "power": "Bikes that charge your phone",
+      "price": "Free",
+      "tags": [
+        "rest",
+        "power"
+      ],
+      "paid": false,
+      "note": "Indoor park with trees and birdsong, and an outdoor terrace to watch planes.",
+      "src": "https://www.schiphol.nl/en/you-and-schiphol/special-places-schiphol/"
+    },
+    {
+      "id": "yotelair",
+      "name": "YOTELAIR cabins",
+      "area": "L2",
+      "where": "Lounge 2, after passport control",
+      "quiet": 5,
+      "wifi": "Fast hotel Wi-Fi",
       "calls": "Private cabin",
-      "price": "€29 per hour",
-      "walk": 12,
+      "price": "Cabins by the hour",
       "tags": [
         "quiet",
         "rest",
         "calls",
         "power"
       ],
-      "paid": true
+      "paid": true,
+      "book": {
+        "p": "yotel",
+        "label": "Book a cabin",
+        "url": "https://www.yotel.com/en/hotels/yotelair-amsterdam-schiphol"
+      },
+      "note": "Airside hotel: book a private cabin by the hour to sleep, work or shower.",
+      "src": "https://www.yotel.com/en/hotels/yotelair-amsterdam-schiphol",
+      "power": "Work desk in the cabin"
+    },
+    {
+      "id": "showers",
+      "name": "Free shower cabins",
+      "area": "EF",
+      "where": "Passage to the E and F gates: follow the First Aid signs from Lounge 2",
+      "quiet": 2,
+      "wifi": "Free Schiphol Wi-Fi",
+      "price": "Free",
+      "hours": "24/7",
+      "tags": [
+        "rest"
+      ],
+      "paid": false,
+      "note": "Bring your own towel and toiletries.",
+      "src": "https://www.schiphol.nl/en/at-schiphol/services/shower-at-schiphol/"
+    },
+    {
+      "id": "mercure",
+      "name": "Mercure Hotel showers",
+      "area": "L3",
+      "where": "Lounge 3, upper level, opposite the KLM Crown Lounge",
+      "quiet": 3,
+      "wifi": "Free Schiphol Wi-Fi",
+      "price": "€22.50 per shower",
+      "hours": "24/7",
+      "tags": [
+        "rest"
+      ],
+      "paid": true,
+      "note": "Towel and toiletries included.",
+      "src": "https://www.schiphol.nl/en/at-schiphol/services/shower-at-schiphol/"
     }
   ],
   "food": [
     {
-      "id": "pot",
-      "name": "Hollandse Pot",
-      "kind": "Dutch kitchen",
-      "price": "€16 to €22",
-      "wait": 10,
-      "walk": 5,
-      "tags": [
-        "food"
-      ],
-      "tip": "The stamppot comes out fastest. Ask for a runway window table."
-    },
-    {
-      "id": "noodle",
-      "name": "Noord Noodle Bar",
-      "kind": "Ramen and rice bowls",
-      "price": "€14 to €19",
-      "wait": 8,
-      "walk": 7,
-      "tags": [
-        "food"
-      ],
-      "tip": "Order at the kiosk by the entrance to skip the counter queue."
-    },
-    {
-      "id": "grachten",
-      "name": "Grachten Bakery",
-      "kind": "Coffee, tea and sandwiches",
-      "price": "€4 to €11",
-      "wait": 3,
-      "walk": 2,
+      "id": "baskets",
+      "name": "Café Baskèts",
+      "kind": "Coffee, juice, sandwiches, wine",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 5,
       "tags": [
         "coffee",
         "food"
       ],
-      "pass": 5,
-      "tip": "Best flat white on Pier D. Grab and go if you are short on time."
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/cafe-baskets/",
+      "hours": "05:00-21:00"
     },
     {
-      "id": "kiosk",
-      "name": "Pier D Espresso Bar",
-      "kind": "Coffee, tea and pastries to go",
-      "price": "€3 to €6",
-      "wait": 2,
-      "walk": 1,
+      "id": "eataly",
+      "name": "Eataly",
+      "kind": "Italian: pizza, coffee, sandwiches",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 10,
+      "tags": [
+        "food",
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/eataly/",
+      "hours": "04:00-22:00"
+    },
+    {
+      "id": "loaf",
+      "name": "LOAF",
+      "kind": "French bakery: baguettes, sourdough",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 5,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/loaf/",
+      "hours": "24/7",
+      "tip": "Open around the clock."
+    },
+    {
+      "id": "parkcafe",
+      "name": "Park Café",
+      "kind": "Salads, rolls, burgers, juices",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 8,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/park-cafe/",
+      "hours": "24/7",
+      "tip": "Open around the clock."
+    },
+    {
+      "id": "wanderer",
+      "name": "The Wanderer",
+      "kind": "Breakfast, lunch and dinner, cocktails",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 15,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/the-wanderer/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "twotigers",
+      "name": "Two Tigers",
+      "kind": "Sushi and noodles",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 10,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/two-tigers/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "delisalon",
+      "name": "Deli Salon",
+      "kind": "Breakfast, barista coffee, drinks",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 6,
+      "tags": [
+        "coffee",
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/salon/",
+      "hours": "04:00-22:00"
+    },
+    {
+      "id": "grandsalon",
+      "name": "Grand Café Salon",
+      "kind": "Breakfast, dinner, drinks",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 15,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/salon/",
+      "hours": "06:30-21:30"
+    },
+    {
+      "id": "starbucks-l1",
+      "name": "Starbucks",
+      "kind": "Barista coffee, muffins",
+      "area": "L1",
+      "where": "Lounge 1",
+      "wait": 5,
       "tags": [
         "coffee"
       ],
-      "tip": "Right by the gate seats. The quickest drink if boarding is close."
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/starbucks/",
+      "hours": "24/7"
+    },
+    {
+      "id": "comunal",
+      "name": "Café Comunal",
+      "kind": "Sandwiches, pizza, drinks",
+      "area": "C",
+      "where": "Pier C",
+      "wait": 8,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/cafe-comunal/",
+      "hours": "04:00-21:30"
+    },
+    {
+      "id": "kiosco",
+      "name": "Kiosco Comunal",
+      "kind": "Grab and go: rolls, salads, croissants",
+      "area": "C",
+      "where": "Pier C",
+      "wait": 3,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/kiosco-comunal/",
+      "hours": "05:00-21:00"
+    },
+    {
+      "id": "dammers",
+      "name": "Dammer’s Tap",
+      "kind": "Amsterdam beer, burgers, snacks",
+      "area": "B",
+      "where": "Pier B",
+      "wait": 12,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/dammers-tap/",
+      "hours": "06:00-21:30"
+    },
+    {
+      "id": "birra",
+      "name": "Birra Moretti Bar",
+      "kind": "Pizza, rolls, drinks",
+      "area": "L4",
+      "where": "Lounge 4 (M gates)",
+      "wait": 8,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/birra-moretti-bar/",
+      "hours": "05:00-21:00"
+    },
+    {
+      "id": "stach-l4",
+      "name": "STACH",
+      "kind": "Coffee, sandwiches, salads",
+      "area": "L4",
+      "where": "Lounge 4 (M gates)",
+      "wait": 5,
+      "tags": [
+        "coffee",
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/stach/",
+      "hours": "04:30-21:00"
+    },
+    {
+      "id": "breadco",
+      "name": "Amsterdam Bread Co.",
+      "kind": "Sandwiches, croissants, coffee",
+      "area": "L2",
+      "where": "Lounge 2",
+      "wait": 4,
+      "tags": [
+        "food",
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/amsterdam-bread-co/",
+      "hours": "24/7",
+      "tip": "Open around the clock."
+    },
+    {
+      "id": "bubbles",
+      "name": "Bubbles Seafood & Winebar",
+      "kind": "Seafood, champagne, barista coffee",
+      "area": "L2",
+      "where": "Lounge 2",
+      "wait": 15,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/bubbles-seafood-and-winebar/",
+      "hours": "06:30-21:00"
+    },
+    {
+      "id": "frames",
+      "name": "Frames",
+      "kind": "Pinsa, porridge, coffee",
+      "area": "L2",
+      "where": "Lounge 2",
+      "wait": 8,
+      "tags": [
+        "food",
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/frames/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "heineken",
+      "name": "Heineken Bar",
+      "kind": "Beer, burgers, nachos",
+      "area": "L2",
+      "where": "Lounge 2",
+      "wait": 12,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/heineken-bar/",
+      "hours": "06:30-21:00"
+    },
+    {
+      "id": "sushinoodles",
+      "name": "Sushi & Noodles",
+      "kind": "Sushi, noodles, Japanese food",
+      "area": "L2",
+      "where": "Lounge 2",
+      "wait": 10,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/sushi-and-noodles/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "oven",
+      "name": "The Oven (Street Food Market)",
+      "kind": "Pizza, salads, rolls",
+      "area": "L2",
+      "where": "Lounge 2",
+      "wait": 8,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/street-food-market/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "lavazza-l2",
+      "name": "Lavazza",
+      "kind": "Coffee, rolls, salads",
+      "area": "L2",
+      "where": "Lounge 2",
+      "wait": 4,
+      "tags": [
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/lavazza/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "lavazza-d",
+      "name": "Lavazza",
+      "kind": "Coffee, rolls, salads",
+      "area": "D-N",
+      "where": "Pier D, on the way to gates D1-57",
+      "wait": 4,
+      "tags": [
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/lavazza/",
+      "hours": "06:00-21:00"
+    },
+    {
+      "id": "harvest",
+      "name": "Harvest Market",
+      "kind": "Pizza, burgers, salads",
+      "area": "D-N",
+      "where": "Pier D, on the way to gates D1-57",
+      "wait": 8,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/harvest-market/",
+      "hours": "24/7",
+      "tip": "Open around the clock."
+    },
+    {
+      "id": "murphys",
+      "name": "Murphy’s Irish Pub",
+      "kind": "Pub classics, burgers, drinks",
+      "area": "D-N",
+      "where": "Pier D, on the way to gates D1-57",
+      "wait": 12,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/murphys-irish-pub/",
+      "hours": "06:30-21:00"
+    },
+    {
+      "id": "olea",
+      "name": "Olea",
+      "kind": "Mediterranean food, rolls",
+      "area": "E",
+      "where": "Pier E",
+      "wait": 8,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/olea/",
+      "hours": "06:30-21:00"
+    },
+    {
+      "id": "silverscreen",
+      "name": "Silverscreen Bar",
+      "kind": "American food, burgers",
+      "area": "E",
+      "where": "Pier E",
+      "wait": 12,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/silverscreen/",
+      "hours": "06:30-21:00"
+    },
+    {
+      "id": "moods",
+      "name": "Moods Eatery & Bar",
+      "kind": "Burgers, eggs, juices, coffee",
+      "area": "F",
+      "where": "Pier F",
+      "wait": 12,
+      "tags": [
+        "food",
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/moods/",
+      "hours": "08:00-21:00"
+    },
+    {
+      "id": "butcher",
+      "name": "The Butcher",
+      "kind": "Burgers, fries, milkshakes",
+      "area": "F",
+      "where": "Pier F",
+      "wait": 8,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/the-butcher/",
+      "hours": "07:00-22:00"
+    },
+    {
+      "id": "pana",
+      "name": "Pana Eatery & Bar",
+      "kind": "Flatbreads, salads, snacks",
+      "area": "G",
+      "where": "Pier G",
+      "wait": 10,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/?side=airside"
+    },
+    {
+      "id": "bread",
+      "name": "Bread!",
+      "kind": "Sandwiches, croissants, coffee",
+      "area": "L3",
+      "where": "Lounge 3",
+      "wait": 4,
+      "tags": [
+        "food",
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/bread/",
+      "hours": "24/7",
+      "tip": "Open around the clock."
+    },
+    {
+      "id": "carluccios",
+      "name": "Carluccio’s",
+      "kind": "Italian: pizza, pasta, breakfast",
+      "area": "L3",
+      "where": "Lounge 3",
+      "wait": 15,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/carluccios/",
+      "hours": "05:00-22:00"
+    },
+    {
+      "id": "east",
+      "name": "East Bar & Bites",
+      "kind": "Asian food, poke bowls",
+      "area": "L3",
+      "where": "Lounge 3",
+      "wait": 10,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/east-bar-and-bites/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "joe",
+      "name": "Joe & The Juice",
+      "kind": "Juices, sandwiches, coffee",
+      "area": "L3",
+      "where": "Lounge 3",
+      "wait": 5,
+      "tags": [
+        "food",
+        "coffee"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/joe-and-the-juice/",
+      "hours": "06:30-21:00"
+    },
+    {
+      "id": "vit",
+      "name": "VIT",
+      "kind": "Smoothies, sandwiches",
+      "area": "L3",
+      "where": "Lounge 3",
+      "wait": 4,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/vit/",
+      "hours": "07:00-21:00"
+    },
+    {
+      "id": "dutchkitchen",
+      "name": "Dutch Kitchen",
+      "kind": "Pancakes, sandwiches, croquettes",
+      "area": "HB",
+      "where": "Holland Boulevard",
+      "wait": 12,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/dutch-kitchen-bar-and-cocktails/"
+    },
+    {
+      "id": "kebaya",
+      "name": "Kebaya",
+      "kind": "Sushi, dim sum, ramen, wok dishes",
+      "area": "HB",
+      "where": "Holland Boulevard",
+      "wait": 10,
+      "tags": [
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/kebaya/",
+      "hours": "10:00-21:00"
+    },
+    {
+      "id": "stach-hb",
+      "name": "STACH",
+      "kind": "Coffee, sandwiches, salads",
+      "area": "HB",
+      "where": "Holland Boulevard",
+      "wait": 5,
+      "tags": [
+        "coffee",
+        "food"
+      ],
+      "src": "https://www.schiphol.nl/en/at-schiphol/eat-and-drink/facilities/stach/",
+      "hours": "06:30-21:00"
     }
   ],
   "acts": [
@@ -318,5 +842,6 @@
         "url": "https://www.tiqets.com/en/search?q=Rijksmuseum"
       }
     }
-  ]
+  ],
+  "checked": "2026-12-09"
 }

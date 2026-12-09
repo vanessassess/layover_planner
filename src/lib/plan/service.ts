@@ -18,10 +18,11 @@ export async function loadCatalog(): Promise<{ acts: Activity[]; spaces: Space[]
   return { acts: of<Activity>('activity'), spaces: of<Space>('space'), food: of<Food>('food'), stats };
 }
 
-/** Same rule as the prototype: paid places only if the user allows them, most matching chips first, then closest. */
+/** paid places only if the user allows them, most matching chips first. The browser narrows this down by
+    departure side, opening hours and walking time to the gate, which the server doesn't know. */
 function pickSpaces(spaces: Space[], chips: string[]) {
   const sc = (s: Space) => s.tags.filter((t) => chips.includes(t)).length;
-  return spaces.filter((s) => !s.paid || chips.includes('paid')).sort((a, b) => sc(b) - sc(a) || a.walk - b.walk).slice(0, 3);
+  return spaces.filter((s) => !s.paid || chips.includes('paid')).sort((a, b) => sc(b) - sc(a));
 }
 
 export async function createPlan(req: PlanRequest) {
@@ -39,6 +40,7 @@ export async function createPlan(req: PlanRequest) {
     carry: req.carry,
     arrivingNonSchengen: req.arrivingNonSchengen,
     visaBlocked: req.visaBlocked,
+    gateWalk: req.gateWalk,
     interests: req.interests,
     swaps: req.swaps,
     adj: req.adj,

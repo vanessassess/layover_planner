@@ -49,6 +49,14 @@ npm run db:seed      # loads the catalog into the database
 
 Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
+## Airside places
+
+`src/data/catalog.json` lists real places after security at Schiphol: restaurants, cafés, lounges, quiet spots and showers. Each one has its area (lounge or pier), opening hours and the page its facts came from (`src`); `checked` is the date they were last compared with schiphol.nl. Facts the source doesn't give (prices, power outlets) are left out, and waiting times are our estimates. Schiphol's site blocks automated fetching, so updates are done by hand in a browser.
+
+The planner only suggests places on the side of passport control the connecting flight leaves from (Lounge 1, B, C, D59-87 and M are Schengen; Lounges 2 and 3, D1-57, E, F, G and H are not), only while they are open, and estimates walking times to the actual gate (`src/lib/airside.ts`). GateAway pass discounts: give a venue `"pass": 10` (percent). Travellers see it once the deal is agreed and the venue has `"passLive": true`; until then it shows only where `NEXT_PUBLIC_SHOW_PLANNED_DEALS=1` is set (local `.env.local` or Vercel preview, for demos). Booking links carry the `ref=gateaway` referral tag and the commission note.
+
+After changing the catalog, run `npm run db:seed` (and the production seed, step 4 below): it also switches off places that were removed.
+
 ## Deploying to Vercel
 
 1. Import the GitHub repo in Vercel. The framework (Next.js) is detected automatically.

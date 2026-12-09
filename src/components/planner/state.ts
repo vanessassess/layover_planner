@@ -4,6 +4,7 @@ import type { Interest } from '@/data/catalog';
 import type { Flight } from '@/lib/schiphol/client';
 import { plan as runTimeModel, type Carry, type PlanInput, type TransportMode } from '@/lib/plan/timeModel';
 import { minutesFromDay, toMin } from '@/lib/time';
+import { gateSide, gateWalkFromSecurity, type Side } from '@/lib/airside';
 
 export const ORDER = ['welcome', 'flight', 'about', 'choose', 'prefs', 'results', 'live'] as const;
 export const NAMES = ['Welcome', 'Flight', 'About you', 'Your choice', 'Preferences', 'Your plan', 'Live'];
@@ -24,7 +25,7 @@ export const INTERESTS: [Interest, string, string][] = [
   ['museum', 'Museum', 'frame'], ['food', 'Food', 'fork'], ['cafe', 'Café', 'cup'], ['shopping', 'Shopping', 'basket'],
   ['sports', 'Sports', 'ball'], ['nature', 'Nature', 'leaf'],
 ];
-export const PARTNERS: Record<string, string> = { tiqets: 'Tiqets', gyg: 'GetYourGuide', viator: 'Viator', loungepass: 'Lounge Pass' };
+export const PARTNERS: Record<string, string> = { tiqets: 'Tiqets', gyg: 'GetYourGuide', viator: 'Viator', loungepass: 'Lounge Pass', aspire: 'Aspire', yotel: 'YOTEL' };
 
 export type Leg = { flightNo: string; flight: Flight | null; status: 'idle' | 'loading' | 'found' | 'notfound' | 'error' };
 
@@ -186,6 +187,16 @@ export const flightLabel = (s: State) => s.departure.flight?.flightName ?? (s.de
 export const arrivingNonSchengen = (s: State) =>
   s.manual ? s.manualNonSchengen : !!s.arrival.flight && s.arrival.flight.routeArea !== 'schengen';
 
+/** the side of passport control the connecting flight leaves from; null when we can't tell (typed-in times) */
+export function departureSide(s: State): Side | null {
+  const f = s.manual ? null : s.departure.flight;
+  if (f?.routeArea) return f.routeArea === 'schengen' ? 'schengen' : 'non-schengen';
+  return gateSide(gate(s));
+}
+
+/** walk from security back to the gate on the way back from the city: at least 10 min, more for far gates */
+export const gateWalk = (s: State) => Math.min(25, Math.max(10, gateWalkFromSecurity(gate(s), departureSide(s))));
+
 export const flightsReady = (s: State) => landingMin(s) !== null && boarding(s) !== null && boarding(s)!.min > landingMin(s)!;
 
 export function planInput(s: State): PlanInput {
@@ -200,6 +211,7 @@ export function planInput(s: State): PlanInput {
     carry: s.carry === 'large' ? 'large' : s.carry === 'medium' ? 'medium' : s.carry === 'none' ? 'none' : 'small',
     arrivingNonSchengen: arrivingNonSchengen(s),
     visaBlocked: needsVisa(s.passport) && !s.visa,
+    gateWalk: gateWalk(s),
     interests: s.interests,
     swaps: s.swaps,
     adj: s.adj,
@@ -226,6 +238,7 @@ export function planRequest(s: State) {
     carry: i.carry,
     arrivingNonSchengen: i.arrivingNonSchengen,
     visaBlocked: i.visaBlocked,
+    gateWalk: i.gateWalk,
     interests: s.interests,
     stayChips: s.stayChips,
     budget: s.budget ?? 'mid',

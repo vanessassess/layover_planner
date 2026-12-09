@@ -4,7 +4,7 @@
 import { TRANSPORT } from '@/lib/plan/timeModel';
 import { fmt } from '@/lib/time';
 import { arrivingNonSchengen, boarding, computePlan, gate, reportedBoarding, type Live, type State } from './state';
-import { stayPicks, stayTimes } from './stay';
+import { departureSide, passOf, stayPicks, stayTimes, transferStep, walkFor } from './stay';
 import { gd, gq } from './maps';
 
 export type Step = { t: number; title: string; sub: string; link: string; act?: string; ret?: boolean };
@@ -52,23 +52,27 @@ export function liveModel(s: State, now: number): LiveModel {
   if (s.mode === 'stay') {
     const { sp, food: f, coffee: c, wantCoffee: cof, wantFood } = stayPicks(s);
     const t = stayTimes(s);
-    const fLeave = t.leaveFor(f.walk);
-    const lunch = Math.max(P.land + (cof ? 60 : 45), t.orderBy(f) - 10);
+    // the walk to the gate starts at the last place of the day
+    const last = wantFood && f ? f : sp;
+    const walk = last ? walkFor(s, last.area) : walkFor(s, departureSide(s) === 'schengen' ? 'L1' : 'L2');
+    const fLeave = t.leaveFor(walk);
+    const lunch = f ? Math.max(P.land + (cof ? 60 : 45), t.orderBy(f) - 10) : 0;
+    const tr = transferStep(s);
     const steps: Step[] = [
-      { t: P.land, title: 'Transfer to Pier D', sub: arrivingNonSchengen(s) ? 'Passport control, then follow the signs to the D gates.' : 'Follow the signs to the D gates.', link: gq('Schiphol Airport Pier D') },
-      ...(cof ? [{ t: P.land + 30, title: `Café break at ${c.name}`, sub: c.pass ? `${c.kind} · ${c.pass}% off with your GateAway pass` : c.kind, link: gq(`Schiphol Airport ${c.name}`) }] : []),
-      { t: P.land + (cof ? 45 : 30), title: `Work at ${sp.name}`, sub: `${sp.where} · ${sp.wifi} Wi-Fi`, link: gq(`Schiphol Airport ${sp.name}`) },
-      ...(wantFood ? [{ t: lunch, title: `Lunch at ${f.name}`, sub: `Order by ${fmt(t.orderBy(f))} · about ${f.wait} min wait`, link: gq(`Schiphol Airport ${f.name}`) }] : []),
+      { t: P.land, title: tr.title, sub: tr.sub, link: gq('Schiphol Airport transfer') },
+      ...(cof && c ? [{ t: P.land + 30, title: `Café break at ${c.name}`, sub: passOf(c) ? `${c.where} · ${passOf(c)}% off with your GateAway pass` : `${c.where} · ${c.kind}`, link: gq(`Schiphol Airport ${c.name}`) }] : []),
+      ...(sp ? [{ t: P.land + (cof ? 45 : 30), title: `${sp.tags.includes('quiet') || sp.tags.includes('power') ? 'Work or rest' : 'Relax'} at ${sp.name}`, sub: sp.where, link: gq(`Schiphol Airport ${sp.name}`) }] : []),
+      ...(wantFood && f ? [{ t: lunch, title: `Eat at ${f.name}`, sub: `${f.where} · order by ${fmt(t.orderBy(f))} · about ${f.wait} min wait`, link: gq(`Schiphol Airport ${f.name}`) }] : []),
     ];
     const back = steps.length;
     if (s.access)
       steps.push(
-        { t: fLeave, title: 'Go to the assistance meeting point', sub: `Be there by ${fmt(t.assistMeet)} · next to passport control`, link: gq('Schiphol Airport assistance'), ret: true },
-        { t: t.assistMeet, title: `With assistance to ${gateName(s)}`, sub: 'Staff take you through passport control on a step-free route', link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true },
+        { t: fLeave, title: 'Go to the assistance meeting point', sub: `Be there by ${fmt(t.assistMeet)} · ask staff or press an assistance call button`, link: gq('Schiphol Airport assistance'), ret: true },
+        { t: t.assistMeet, title: `With assistance to ${gateName(s)}`, sub: 'Staff take you to your gate on a step-free route', link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true },
       );
-    else steps.push({ t: fLeave, title: `Walk to ${gateName(s)}`, sub: `${f.walk} min from Pier D, 5 min spare`, link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true });
+    else steps.push({ t: fLeave, title: `Walk to ${gateName(s)}`, sub: `About ${walk} min${last ? ` from ${last.name}` : ''}, 5 min spare`, link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true });
     const gateArr = board - s.buffer;
-    return { steps, back, target: fLeave, gateArr, early: s.buffer, autoAt: fLeave + 5, lastName: wantFood ? f.name : sp.name, walk: f.walk, dep: fLeave, arr: gateArr, mode: 'stay', dropped: [] };
+    return { steps, back, target: fLeave, gateArr, early: s.buffer, autoAt: fLeave + 5, lastName: last?.name ?? 'your spot', walk, dep: fLeave, arr: gateArr, mode: 'stay', dropped: [] };
   }
 
   const d = P.d;

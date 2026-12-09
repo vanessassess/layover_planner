@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ACTIVITIES, FOOD, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
+import { ACTIVITIES, CHECKED, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
 import { allowedActivity, TRANSPORT, type Plan } from '@/lib/plan/timeModel';
 import { reasonFor } from '@/lib/reco/reasons';
-import { coffeeList, foodList, pickSpaces, stayTimes } from '../stay';
+import { crossesPassport, departureSide, passOf, stayPicks, stayTimes, walkFor } from '../stay';
 import { logEvent } from '../events';
 import { newLive } from '../live';
 import { dur, fmt } from '@/lib/time';
@@ -150,10 +150,12 @@ function Verdict({ s, P, open }: { s: State; P: Plan } & Open) {
 function Checklist({ s, set }: Ctx) {
   const dest = s.departure.flight?.destinations.join('/') ?? 'your destination';
   const nonSchengenOut = s.departure.flight ? s.departure.flight.routeArea !== 'schengen' : true;
+  // staying airside you only meet passport control when the transfer crosses between Schengen and non-Schengen
+  const passport = s.mode === 'stay' ? crossesPassport(s) !== false : nonSchengenOut;
   const items: [string, string, string][] = [
     ['entry', `Entry rules for ${dest} checked?`, `Many countries need a visa or an electronic travel authorisation before you board. Check the official rules for your passport${needsVisa(s.passport) ? ' early' : ''}.`],
-    ['bp', 'Boarding pass on your phone', `${flightLabel(s)}${gateLabel(s) !== 'your gate' ? `, gate ${gateLabel(s)}` : ''}. You need it at security${nonSchengenOut ? ' and passport control' : ''}.`],
-    ['pp', 'Passport with you', nonSchengenOut ? 'You pass passport control on the way back to the non-Schengen gates.' : 'Keep it with you, airlines check ID at the gate.'],
+    ['bp', 'Boarding pass on your phone', `${flightLabel(s)}${gateLabel(s) !== 'your gate' ? `, gate ${gateLabel(s)}` : ''}. You need it at ${s.mode === 'stay' ? 'the gate' : 'security'}${passport ? ' and passport control' : ''}.`],
+    ['pp', 'Passport with you', passport ? (s.mode === 'stay' ? 'You pass passport control on your transfer.' : 'You pass passport control on the way back to the non-Schengen gates.') : 'Keep it with you, airlines check ID at the gate.'],
   ];
   return (
     <section className="checklist">
@@ -381,30 +383,23 @@ function SwapSheet({ s, set, id, close }: Ctx & { id: string; close: () => void 
 function Stay(ctx: Ctx & Open) {
   const { s, open } = ctx;
   const P = computePlan(s);
-  const spaces = pickSpaces(s.stayChips);
-  const sp = spaces.find((x) => x.id === s.space) ?? spaces[0];
-  const fd = FOOD.find((f) => f.id === s.food) ?? foodList()[0];
-  const cf = FOOD.find((f) => f.id === s.coffee) ?? coffeeList()[0];
-  const wantCoffee = s.stayChips.includes('coffee');
-  const wantFood = s.stayChips.includes('food') || !wantCoffee;
+  const { sp, food: fd, coffee: cf, wantCoffee, wantFood } = stayPicks(s);
   const labels = STAY_CHIPS.filter((c) => s.stayChips.includes(c[0])).map((c) => c[1].toLowerCase()).join(', ');
   const t = stayTimes(s);
-  // walking times in the catalog are measured to the Pier D gates; only name the gate when it is on Pier D
-  const toGate = s.access ? 'To meeting point' : gate(s).startsWith('D') ? `To gate ${gate(s)}` : 'To Pier D gates';
-  const swapBtn = (k: 'space' | 'food' | 'coffee') => (
-    <div className="act-f"><span /><button className="btn small ghost" onClick={() => open({ kind: 'stay', k })}><Icon name="swap" />Swap</button></div>
-  );
+  const side = departureSide(s);
+  const toGate = s.access ? 'To meeting point' : gate(s) ? `To gate ${gate(s)}` : 'To your gate';
+  const source = (url: string) => <a className="link src" href={url} target="_blank" rel="noopener">Source</a>;
   const foodCard = (f: Food, k: 'food' | 'coffee') => (
     <article className="pcard">
-      <header><div><h4>{f.name}</h4><span className="where">{f.kind}</span></div><span className="price">{f.price}</span></header>
+      <header><div><h4>{f.name}</h4><span className="where">{f.where} · {f.kind}</span></div>{f.hours ? <span className="price">{f.hours === '24/7' ? 'Open 24/7' : f.hours.replace('-', ' to ')}</span> : null}</header>
       <ul className="facts">
-        <li><Icon name="clock" /><span>Wait</span><b>{f.wait} min</b></li>
-        <li><Icon name="walk" /><span>{toGate}</span><b>{f.walk} min walk</b></li>
+        <li><Icon name="clock" /><span>Wait</span><b>about {f.wait} min</b></li>
+        <li><Icon name="walk" /><span>{toGate}</span><b>about {walkFor(s, f.area)} min walk</b></li>
       </ul>
-      <p className="tip"><b>Tip</b>{f.tip}</p>
-      {f.pass ? <div className="pass-row"><Icon name="qr" /><div><b>{f.pass}% off with your GateAway pass</b><span>The pass comes with live mode</span></div></div> : null}
+      {f.tip ? <p className="tip"><b>Tip</b>{f.tip}</p> : null}
+      {passOf(f) ? <div className="pass-row"><Icon name="qr" /><div><b>{passOf(f)}% off with your GateAway pass</b><span>The pass comes with live mode</span></div></div> : null}
       <div className="leave"><span>Order by</span><b>{fmt(t.orderBy(f))}</b></div>
-      {swapBtn(k)}
+      <div className="act-f">{source(f.src)}<button className="btn small ghost" onClick={() => open({ kind: 'stay', k })}><Icon name="swap" />Swap</button></div>
     </article>
   );
   const b = boarding(s)!;
@@ -418,9 +413,10 @@ function Stay(ctx: Ctx & Open) {
           <span className="v-anchor">You&apos;ll be there {s.buffer} min early · <button className="link" onClick={() => open({ kind: 'buffer' })}>change</button></span>
         </div>
       </section>
-      {gate(s) && !gate(s).startsWith('D') ? (
-        <p className="hint">Places below are around Pier D. Your gate is on Pier {s.departure.flight?.pier ?? gate(s)[0]}, so allow a little more walking time.</p>
-      ) : null}
+      <p className="hint">
+        {side ? `You transfer to the ${side === 'schengen' ? 'Schengen side (Lounge 1, gates B, C and D59-87)' : 'non-Schengen side (Lounges 2 and 3, gates D1-57, E, F, G and H)'}, so we only suggest places there.` : 'We could not tell which side of passport control your flight leaves from, so places on both sides are shown.'}
+        {' '}Walking times are estimates. Places checked on schiphol.nl on {CHECKED}.
+      </p>
       {s.access ? (
         <>
           <h3 className="sec"><Icon name="access" />Assistance</h3>
@@ -432,25 +428,31 @@ function Stay(ctx: Ctx & Open) {
           <AssistNote />
         </>
       ) : null}
-      <h3 className="sec"><Icon name="laptop" />Place to work <small>{labels ? `Matched to: ${labels}` : 'Closest first'}</small></h3>
-      <div className="cards">
-        <article className="pcard">
-          <header><div><h4>{sp.name}</h4><span className="where">{sp.where}</span></div><span className="price">{sp.price}</span></header>
-          <ul className="facts">
-            <li><Icon name="quiet" /><span>Quiet</span><b><Dots n={sp.quiet} /></b></li>
-            <li><Icon name="wifi" /><span>Wi-Fi</span><b>{sp.wifi}</b></li>
-            <li><Icon name="plug" /><span>Power</span><b>{sp.power}</b></li>
-            <li><Icon name="phone" /><span>Calls</span><b>{sp.calls}</b></li>
-            <li><Icon name="walk" /><span>{toGate}</span><b>{sp.walk} min walk</b></li>
-          </ul>
-          {sp.book ? <BookLink s={s} b={sp.book} id={sp.id} /> : null}
-          <div className="leave"><span>Leave this spot by</span><b>{fmt(t.spaceLeave(sp))}</b></div>
-          {swapBtn('space')}
-        </article>
-      </div>
-      {wantFood ? (<><h3 className="sec"><Icon name="fork" />Food <small>Order times include 20 min to eat</small></h3><div className="cards">{foodCard(fd, 'food')}</div></>) : null}
-      {wantCoffee ? (<><h3 className="sec"><Icon name="cup" />Café <small>Coffee, tea and other drinks</small></h3><div className="cards">{foodCard(cf, 'coffee')}</div></>) : null}
-      {sp.book ? <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which places we suggest or your times.</span></p> : null}
+      {sp ? (
+        <>
+          <h3 className="sec"><Icon name="laptop" />Place to work or rest <small>{labels ? `Matched to: ${labels}` : 'Closest first'}</small></h3>
+          <div className="cards">
+            <article className="pcard">
+              <header><div><h4>{sp.name}</h4><span className="where">{sp.where}</span></div><span className="price">{sp.price}</span></header>
+              <ul className="facts">
+                <li><Icon name="quiet" /><span>Quiet</span><b><Dots n={sp.quiet} /></b></li>
+                <li><Icon name="wifi" /><span>Wi-Fi</span><b>{sp.wifi}</b></li>
+                {sp.power ? <li><Icon name="plug" /><span>Power</span><b>{sp.power}</b></li> : null}
+                {sp.calls ? <li><Icon name="phone" /><span>Calls</span><b>{sp.calls}</b></li> : null}
+                {sp.hours ? <li><Icon name="clock" /><span>Open</span><b>{sp.hours === '24/7' ? '24/7' : sp.hours.replace('-', ' to ')}</b></li> : null}
+                <li><Icon name="walk" /><span>{toGate}</span><b>about {walkFor(s, sp.area)} min walk</b></li>
+              </ul>
+              {sp.note ? <p className="tip"><b>Good to know</b>{sp.note}</p> : null}
+              {sp.book ? <BookLink s={s} b={sp.book} id={sp.id} /> : null}
+              <div className="leave"><span>Leave this spot by</span><b>{fmt(t.spaceLeave(sp))}</b></div>
+              <div className="act-f">{source(sp.src)}<button className="btn small ghost" onClick={() => open({ kind: 'stay', k: 'space' })}><Icon name="swap" />Swap</button></div>
+            </article>
+          </div>
+        </>
+      ) : null}
+      {wantFood && fd ? (<><h3 className="sec"><Icon name="fork" />Food <small>Order times include 20 min to eat</small></h3><div className="cards">{foodCard(fd, 'food')}</div></>) : null}
+      {wantCoffee && cf ? (<><h3 className="sec"><Icon name="cup" />Café <small>Coffee, tea and other drinks</small></h3><div className="cards">{foodCard(cf, 'coffee')}</div></>) : null}
+      {sp?.book ? <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which places we suggest or your times.</span></p> : null}
       <Checklist {...ctx} />
       {P.v0 === 'SAFE' ? (
         <div className="aside"><Icon name="route" />
@@ -467,13 +469,14 @@ function Stay(ctx: Ctx & Open) {
 function StaySwapSheet({ s, set, k, close }: Ctx & { k: 'space' | 'food' | 'coffee'; close: () => void }) {
   const t = stayTimes(s);
   const space = k === 'space';
-  const list: (Space | Food)[] = space ? pickSpaces(s.stayChips) : k === 'coffee' ? coffeeList() : foodList();
-  const cur = space ? (s.space ?? list[0].id) : k === 'coffee' ? (s.coffee ?? list[0].id) : (s.food ?? list[0].id);
-  const sub = (x: Space | Food) => ('wifi' in x ? `${x.where} · ${x.wifi} Wi-Fi · ${x.walk} min walk` : `${x.kind} · ${x.price} · ${x.wait} min wait`);
+  const { spaces, foods, coffees } = stayPicks(s);
+  const list: (Space | Food)[] = space ? spaces : k === 'coffee' ? coffees : foods;
+  const cur = (space ? s.space : k === 'coffee' ? s.coffee : s.food) ?? list[0]?.id;
+  const sub = (x: Space | Food) => ('wifi' in x ? `${x.where} · ${x.price} · about ${walkFor(s, x.area)} min to the gate` : `${x.where} · ${x.kind} · about ${x.wait} min wait`);
   const when = (x: Space | Food) => ('wifi' in x ? `Leave by ${fmt(t.spaceLeave(x))}` : `Order by ${fmt(t.orderBy(x))}`);
   return (
-    <Sheet title={space ? 'Choose a place to work' : k === 'coffee' ? 'Choose a café' : 'Choose where to eat'} onClose={close}>
-      <p className="hint">{space ? 'Best match for your choices first.' : 'All close to Pier D.'} Your gate time stays the same.</p>
+    <Sheet title={space ? 'Choose a place to work or rest' : k === 'coffee' ? 'Choose a café' : 'Choose where to eat'} onClose={close}>
+      <p className="hint">{space ? 'Best match for your choices first.' : 'Open when you need them, closest to your gate first.'} Your gate time stays the same.</p>
       <div className="swaps">
         {list.map((x) => (
           <button key={x.id} className="swap-opt" aria-pressed={x.id === cur} onClick={() => { set({ [k]: x.id }); close(); }}>
