@@ -9,10 +9,11 @@ import { newLive } from '../live';
 import { dur, fmt } from '@/lib/time';
 import type { Ctx } from '../Planner';
 import { arrivingNonSchengen, boarding, computePlan, flightLabel, gateLabel, needsVisa, PARTNERS, planRequest, STAY_CHIPS, type State } from '../state';
+import { PassSheet } from '../PassSheet';
 import { Cta, Dots, gd, gq, Head, Icon, MapLink, Sheet } from '../ui';
 import { AssistNote, BufferField } from './About';
 
-type SheetKind = { kind: 'buffer' } | { kind: 'swap'; id: string } | { kind: 'stay'; k: 'space' | 'food' | 'coffee' } | null;
+type SheetKind = { kind: 'buffer' } | { kind: 'swap'; id: string } | { kind: 'stay'; k: 'space' | 'food' | 'coffee' } | { kind: 'pass'; food: Food } | null;
 
 /** Saves the plan once per set of inputs and brings back the ranking scores and the "why this fits" lines. */
 function useServerPlan({ s, set }: Ctx) {
@@ -99,6 +100,7 @@ export function Results(ctx: Ctx) {
       ) : null}
       {sheet?.kind === 'swap' ? <SwapSheet {...ctx} id={sheet.id} close={() => setSheet(null)} /> : null}
       {sheet?.kind === 'stay' ? <StaySwapSheet {...ctx} k={sheet.k} close={() => setSheet(null)} /> : null}
+      {sheet?.kind === 'pass' ? <PassSheet planId={s.server?.saved ? s.server.id : null} food={sheet.food} close={() => setSheet(null)} /> : null}
     </>
   );
 }
@@ -397,7 +399,7 @@ function Stay(ctx: Ctx & Open) {
         <li><Icon name="walk" /><span>{toGate}</span><b>about {walkFor(s, f.area)} min walk</b></li>
       </ul>
       {f.tip ? <p className="tip"><b>Tip</b>{f.tip}</p> : null}
-      {passOf(f) ? <div className="pass-row"><Icon name="qr" /><div><b>{passOf(f)}% off with your GateAway pass</b><span>The pass comes with live mode</span></div></div> : null}
+      {passOf(f) ? <div className="pass-row"><Icon name="qr" /><div><b>{passOf(f)}% off with your GateAway pass</b><span>Example deal (prototype)</span></div><button className="btn small secondary" onClick={() => open({ kind: 'pass', food: f })}>Show pass</button></div> : null}
       <div className="leave"><span>Order by</span><b>{fmt(t.orderBy(f))}</b></div>
       <div className="act-f">{source(f.src)}<button className="btn small ghost" onClick={() => open({ kind: 'stay', k })}><Icon name="swap" />Swap</button></div>
     </article>

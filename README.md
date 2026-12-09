@@ -19,6 +19,7 @@ A web app for travellers with long layovers at Amsterdam Schiphol who want to kn
 | Wording | `scripts/explain.ts`, writes `src/data/reasons.json` | The local model (Ollama `gemma3:4b`) writes one "why this fits you" line per stop and interest ahead of time; the app looks them up, so production calls no model and costs nothing. Review the file after running `npm run explain`: the app shows the lines as they are. |
 | Live wording (optional) | `src/lib/reco/llm.ts`, `POST /api/explain` | With `LLM_LIVE=1`, a model behind any OpenAI-compatible API writes fresh lines per plan instead. Falls back to the stored lines. |
 | Learning | `GET /api/cron/learn`, nightly via `vercel.json` | Recomputes `item_stats` from plans and events. |
+| GateAway pass | `GET /api/plans/:id/pass?item=`, `/p/:token`, `POST /api/pass/redeem` | A QR per plan and partner venue, shown from the plan and in live mode. Staff scan it with their phone camera: the page says whether it is valid, and "Give discount" stores a `pass_redeemed` event (once per plan and venue). Those events are the count partners pay commission on; they show on `/admin`. The link is signed (see `PASS_SECRET`), so it can't be changed to another venue, plan or day, and it runs out 2 h after boarding. |
 | Insights | `/admin`, `GET /api/admin/export?table=feedback\|plans\|events` | Password-protected overview of plans, live-mode use, feedback per mode, comments, stops and the travellers happy to chat, plus CSV downloads. Off unless `ADMIN_PASSWORD` is set. |
 
 ## Local development
@@ -33,6 +34,7 @@ Settings go in `.env.local` (ignored by git). Fill in what you have: without the
 
 | Variable | Purpose |
 | --- | --- |
+| `PASS_SECRET` | Optional. Signs GateAway pass links (at least 16 characters, `openssl rand -hex 32`). Without it the key is derived from `CRON_SECRET` or `ADMIN_PASSWORD`, so the pass works with no extra setting. Changing the secret in use voids every pass already shown. |
 | `ADMIN_PASSWORD` | Turns on `/admin` (insights and CSV export). At least 12 characters; the browser asks for it, any user name works. Generate one with `openssl rand -hex 16`. |
 | `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET` | Schiphol Flight API (developer.schiphol.nl → My Applications). Without them `/api/flights` returns a mock KL 0691. |
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon Postgres: pooled and direct connection strings. Without them plans are not saved. |
@@ -55,7 +57,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 `src/data/catalog.json` lists real places after security at Schiphol: restaurants, cafés, lounges, quiet spots and showers. Each one has its area (lounge or pier), opening hours and the page its facts came from (`src`); `checked` is the date they were last compared with schiphol.nl. Facts the source doesn't give (prices, power outlets) are left out, and waiting times are our estimates. Schiphol's site blocks automated fetching, so updates are done by hand in a browser.
 
-The planner only suggests places on the side of passport control the connecting flight leaves from (Lounge 1, B, C, D59-87 and M are Schengen; Lounges 2 and 3, D1-57, E, F, G and H are not), only while they are open, and estimates walking times to the actual gate (`src/lib/airside.ts`). GateAway pass discounts: give a venue `"pass": 10` (percent). Travellers see it once the deal is agreed and the venue has `"passLive": true`; until then it shows only where `NEXT_PUBLIC_SHOW_PLANNED_DEALS=1` is set (local `.env.local` or Vercel preview, for demos). Booking links carry the `ref=gateaway` referral tag and the commission note.
+The planner only suggests places on the side of passport control the connecting flight leaves from (Lounge 1, B, C, D59-87 and M are Schengen; Lounges 2 and 3, D1-57, E, F, G and H are not), only while they are open, and estimates walking times to the actual gate (`src/lib/airside.ts`). GateAway pass discounts: give a venue `"pass": 10` (percent). For the prototype every venue has an example 10 % deal, shown the same in every environment; set each venue's real percentage once partners sign, or remove `pass` where there is no deal. Booking links carry the `ref=gateaway` referral tag and the commission note.
 
 After changing the catalog, run `npm run db:seed` (and the production seed, step 4 below): it also switches off places that were removed.
 
@@ -63,6 +65,6 @@ After changing the catalog, run `npm run db:seed` (and the production seed, step
 
 1. Import the GitHub repo in Vercel. The framework (Next.js) is detected automatically.
 2. Storage → add **Neon Postgres** from the Marketplace. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for production and previews.
-3. Settings → Environment Variables: `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET`, `CRON_SECRET` (any long random string) and `ADMIN_PASSWORD` (for `/admin`). No model settings are needed; add `LLM_LIVE=1` plus the `LLM_*` endpoint only if you want live wording.
+3. Settings → Environment Variables: `SCHIPHOL_CLIENT_ID`, `SCHIPHOL_CLIENT_SECRET`, `CRON_SECRET` (any long random string) and `ADMIN_PASSWORD` (for `/admin`; the GateAway pass also signs with a key derived from these). No model settings are needed; add `LLM_LIVE=1` plus the `LLM_*` endpoint only if you want live wording.
 4. Create the tables in production once, from your machine: put the `main` branch's connection strings in `.env.production.local` (git-ignored), then run `ENV_FILE=.env.production.local npm run db:migrate` and `ENV_FILE=.env.production.local npm run db:seed`. Do the same after every new migration.
 5. Push to `main` to deploy to production. Every PR gets a preview URL.

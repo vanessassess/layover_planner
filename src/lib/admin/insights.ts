@@ -68,7 +68,7 @@ function modeFeedback(rows: FeedbackRow[]): ModeFeedback {
   };
 }
 
-export type ItemLine = { id: string; name: string; shown: number; extend: number; skip: number; swap: number; booking: number };
+export type ItemLine = { id: string; name: string; shown: number; extend: number; skip: number; swap: number; booking: number; pass: number };
 
 export function summarize(r: Rows, now = new Date()) {
   const planMode = new Map(r.plans.map((p) => [p.id, p.mode]));
@@ -84,7 +84,7 @@ export function summarize(r: Rows, now = new Date()) {
   const items = new Map<string, ItemLine>();
   const line = (id: string) => {
     let l = items.get(id);
-    if (!l) items.set(id, (l = { id, name: r.names[id] ?? id, shown: 0, extend: 0, skip: 0, swap: 0, booking: 0 }));
+    if (!l) items.set(id, (l = { id, name: r.names[id] ?? id, shown: 0, extend: 0, skip: 0, swap: 0, booking: 0, pass: 0 }));
     return l;
   };
   for (const p of r.plans) for (const id of p.itemIds ?? []) line(id).shown++;
@@ -94,6 +94,7 @@ export function summarize(r: Rows, now = new Date()) {
     else if (e.type === 'skip') line(e.itemId).skip++;
     else if (e.type === 'swap') line(e.itemId).swap++;
     else if (e.type === 'booking_click') line(e.itemId).booking++;
+    else if (e.type === 'pass_redeemed') line(e.itemId).pass++;
   }
 
   const flightChanges = count(r.events.filter((e) => e.type === 'flight_change'), (e) => String(obj(e.payload).change ?? '').split(':')[0] || 'other');

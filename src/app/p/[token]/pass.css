@@ -1,0 +1,24 @@
+/* Staff check page: large, plain, readable on a phone at a busy till. */
+.pc{max-width:460px;margin:0 auto;padding:28px 18px 48px;color:var(--ink);display:grid;gap:14px}
+.pc-brand{font-family:var(--serif);font-size:22px;font-weight:600;margin:0;color:var(--delft2)}
+.pc-card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:12px}
+.pc-card p{margin:0;font-size:17px}
+.pc-card.ok{border-color:var(--safe);background:var(--safe-bg)}
+.pc-card.used{border-color:var(--marg);background:var(--marg-bg)}
+.pc-card.bad{border-color:var(--unsafe);background:var(--unsafe-bg)}
+.pc-state{font-family:var(--serif);font-size:34px!important;font-weight:600;display:flex;align-items:center;gap:12px}
+.pc-state span{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;font:700 24px var(--sans)}
+.ok .pc-state span{background:var(--safe)}
+.used .pc-state span{background:var(--marg)}
+.bad .pc-state span{background:var(--unsafe)}
+.pc-deal{font-size:20px!important}
+.pc-card dl{margin:0;display:grid;gap:6px}
+.pc-card dl div{display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.pc-card dt{color:var(--ink2)}
+.pc-card dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.pc-btn{font:700 19px var(--sans);padding:16px;border-radius:16px;border:0;background:var(--delft);color:#fff;cursor:pointer}
+.pc-btn:disabled{opacity:.6}
+.pc-done{font-weight:650;color:var(--safe)}
+.pc-done.again{color:var(--unsafe)}
+.pc-note{color:var(--ink2);font-size:15px!important}
+.pc-proto{margin:0;padding:12px 16px;border-radius:14px;background:var(--marg-bg);border:1.5px solid var(--marg);color:#6E4802;font-size:15px}

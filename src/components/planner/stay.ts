@@ -25,9 +25,8 @@ export function transferStep(s: State) {
   };
 }
 
-/** the pass discount to show for a venue, or 0 (see Food.pass) */
-export const passOf = (f: Pick<Food, 'pass' | 'passLive'>, showPlanned = process.env.NEXT_PUBLIC_SHOW_PLANNED_DEALS === '1') =>
-  f.pass && (f.passLive || showPlanned) ? f.pass : 0;
+/** the GateAway pass discount at a venue in percent, or 0 */
+export const passOf = (f: Pick<Food, 'pass'>) => f.pass ?? 0;
 
 export const walkFor = (s: State, area: Area) => walkToGate(area, gate(s), departureSide(s));
 export const areaName = (a: Area) => AREA_NAME[a];

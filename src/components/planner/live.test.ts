@@ -146,11 +146,9 @@ describe('stay plan by departure side', () => {
 });
 
 describe('GateAway pass discounts', () => {
-  it('shows agreed deals to everyone and deals in discussion only when planned deals are switched on', async () => {
+  it('shows the deal set in the catalog, or none', async () => {
     const { passOf } = await import('./stay');
-    expect(passOf({ pass: 10, passLive: true }, false)).toBe(10);
-    expect(passOf({ pass: 10 }, false)).toBe(0);
-    expect(passOf({ pass: 10 }, true)).toBe(10);
-    expect(passOf({}, true)).toBe(0);
+    expect(passOf({ pass: 10 })).toBe(10);
+    expect(passOf({})).toBe(0);
   });
 });

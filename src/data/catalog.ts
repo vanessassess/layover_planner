@@ -38,10 +38,8 @@ export type Food = {
   id: string; name: string; kind: string; area: Area; where: string; hours?: string;
   wait: number; // minutes from ordering to food, our estimate
   tags: string[]; tip?: string; price?: string; src: string;
-  /** GateAway pass discount in percent. Shown to travellers only once the venue has agreed (`passLive`);
-      deals still in discussion show only where NEXT_PUBLIC_SHOW_PLANNED_DEALS=1 (pitch demos, previews). */
+  /** GateAway pass discount in percent. Prototype: example deals, the same in every environment, until partners sign. */
   pass?: number;
-  passLive?: boolean;
 };
 
 export const ACTIVITIES = raw.acts as Activity[];

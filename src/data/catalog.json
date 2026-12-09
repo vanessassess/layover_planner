@@ -165,6 +165,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 5,
+      "pass": 10,
       "tags": [
         "coffee",
         "food"
@@ -179,6 +180,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 10,
+      "pass": 10,
       "tags": [
         "food",
         "coffee"
@@ -193,6 +195,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 5,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -207,6 +210,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -221,6 +225,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 15,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -234,6 +239,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 10,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -247,6 +253,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 6,
+      "pass": 10,
       "tags": [
         "coffee",
         "food"
@@ -261,6 +268,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 15,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -274,6 +282,7 @@
       "area": "L1",
       "where": "Lounge 1",
       "wait": 5,
+      "pass": 10,
       "tags": [
         "coffee"
       ],
@@ -287,6 +296,7 @@
       "area": "C",
       "where": "Pier C",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -300,6 +310,7 @@
       "area": "C",
       "where": "Pier C",
       "wait": 3,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -313,6 +324,7 @@
       "area": "B",
       "where": "Pier B",
       "wait": 12,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -326,6 +338,7 @@
       "area": "L4",
       "where": "Lounge 4 (M gates)",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -339,6 +352,7 @@
       "area": "L4",
       "where": "Lounge 4 (M gates)",
       "wait": 5,
+      "pass": 10,
       "tags": [
         "coffee",
         "food"
@@ -353,6 +367,7 @@
       "area": "L2",
       "where": "Lounge 2",
       "wait": 4,
+      "pass": 10,
       "tags": [
         "food",
         "coffee"
@@ -368,6 +383,7 @@
       "area": "L2",
       "where": "Lounge 2",
       "wait": 15,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -381,6 +397,7 @@
       "area": "L2",
       "where": "Lounge 2",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food",
         "coffee"
@@ -395,6 +412,7 @@
       "area": "L2",
       "where": "Lounge 2",
       "wait": 12,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -408,6 +426,7 @@
       "area": "L2",
       "where": "Lounge 2",
       "wait": 10,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -421,6 +440,7 @@
       "area": "L2",
       "where": "Lounge 2",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -434,6 +454,7 @@
       "area": "L2",
       "where": "Lounge 2",
       "wait": 4,
+      "pass": 10,
       "tags": [
         "coffee"
       ],
@@ -447,6 +468,7 @@
       "area": "D-N",
       "where": "Pier D, on the way to gates D1-57",
       "wait": 4,
+      "pass": 10,
       "tags": [
         "coffee"
       ],
@@ -460,6 +482,7 @@
       "area": "D-N",
       "where": "Pier D, on the way to gates D1-57",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -474,6 +497,7 @@
       "area": "D-N",
       "where": "Pier D, on the way to gates D1-57",
       "wait": 12,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -487,6 +511,7 @@
       "area": "E",
       "where": "Pier E",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -500,6 +525,7 @@
       "area": "E",
       "where": "Pier E",
       "wait": 12,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -513,6 +539,7 @@
       "area": "F",
       "where": "Pier F",
       "wait": 12,
+      "pass": 10,
       "tags": [
         "food",
         "coffee"
@@ -527,6 +554,7 @@
       "area": "F",
       "where": "Pier F",
       "wait": 8,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -540,6 +568,7 @@
       "area": "G",
       "where": "Pier G",
       "wait": 10,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -552,6 +581,7 @@
       "area": "L3",
       "where": "Lounge 3",
       "wait": 4,
+      "pass": 10,
       "tags": [
         "food",
         "coffee"
@@ -567,6 +597,7 @@
       "area": "L3",
       "where": "Lounge 3",
       "wait": 15,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -580,6 +611,7 @@
       "area": "L3",
       "where": "Lounge 3",
       "wait": 10,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -593,6 +625,7 @@
       "area": "L3",
       "where": "Lounge 3",
       "wait": 5,
+      "pass": 10,
       "tags": [
         "food",
         "coffee"
@@ -607,6 +640,7 @@
       "area": "L3",
       "where": "Lounge 3",
       "wait": 4,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -620,6 +654,7 @@
       "area": "HB",
       "where": "Holland Boulevard",
       "wait": 12,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -632,6 +667,7 @@
       "area": "HB",
       "where": "Holland Boulevard",
       "wait": 10,
+      "pass": 10,
       "tags": [
         "food"
       ],
@@ -645,6 +681,7 @@
       "area": "HB",
       "where": "Holland Boulevard",
       "wait": 5,
+      "pass": 10,
       "tags": [
         "coffee",
         "food"
