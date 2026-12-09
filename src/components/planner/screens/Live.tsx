@@ -12,7 +12,7 @@ import { logEvent } from '../events';
 import { PassSheet } from '../PassSheet';
 import type { Food } from '@/data/catalog';
 import { currentStep, flightChanges, liveModel, phaseOf, type LiveModel } from '../live';
-import { boarding, computePlan, flightLabel, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
+import { boarding, computePlan, flightLabel, placeNames, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
 import { Art, BoardTile, Head, Icon } from '../ui';
 
 const TICK_MS = 15_000;
@@ -405,7 +405,7 @@ function Done(ctx: Ctx) {
       <div className="done-card" role="status">
         <Art svg={DONE_ART} />
         <h2>You reached {gateTxt(s)}</h2>
-        <p>Boarding <b>{fmt(b.min)}</b> · {flightLabel(s)}{s.departure.flight?.destinations.length ? ` to ${s.departure.flight.destinations.join('/')}` : ''}</p>
+        <p>Boarding <b>{fmt(b.min)}</b> · {flightLabel(s)}{s.departure.flight?.destinations.length ? ` to ${placeNames(s.departure.flight)}` : ''}</p>
         <p>Have a safe flight!</p>
       </div>
       <FeedbackForm {...ctx} />
@@ -481,7 +481,7 @@ function FeedbackForm({ s, set }: Ctx) {
   return (
     <section className="fb-card" aria-labelledby="fbh">
       <h3 id="fbh">How was your layover?</h3>
-      <p className="hint">About 1 minute. Your answers make the next plan more accurate.</p>
+      <p className="hint">Your answers make the next plan more accurate.</p>
       <div className="fb-q"><span className="fb-l"><i>1</i>How confident did you feel about making your connection?</span>
         {choice('conf', [['1', '1', 'Very stressed'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5', 'Totally calm']], 'scale')}</div>
       <div className="fb-q"><span className="fb-l"><i>2</i>Were our time estimates right?</span>
@@ -514,7 +514,7 @@ function FeedbackForm({ s, set }: Ctx) {
           onChange={(e) => fb({ email: e.target.value })} />
       ) : null}
       <button className="btn primary" onClick={send} disabled={!ready}>{f.status === 'sending' ? 'Sending…' : 'Send feedback'}</button>
-      {!f.conf || !f.pmf ? <p className="hint">Answer questions 1 and 4 to send.</p> : !emailOk ? <p className="hint">Enter a valid email, or untick the box.</p> : null}
+      {f.conf && f.pmf && !emailOk ? <p className="hint">Enter a valid email, or untick the box.</p> : null}
       {f.status === 'error' ? <p className="hint" role="alert">Your feedback could not be sent right now. Please try again.</p> : null}
       <p className="disc">We store your answers with your plan ID, not your name. Your email is kept only if you tick the box, and only to arrange the chat.</p>
     </section>

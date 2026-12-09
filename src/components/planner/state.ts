@@ -10,12 +10,6 @@ export const ORDER = ['welcome', 'flight', 'about', 'choose', 'prefs', 'results'
 export const NAMES = ['Welcome', 'Flight', 'About you', 'Your choice', 'Preferences', 'Your plan', 'Live'];
 export type Screen = (typeof ORDER)[number];
 
-export const COUNTRIES: [string, boolean][] = [
-  ['Australia', false], ['Brazil', false], ['Canada', false], ['China', true], ['France', false], ['Germany', false],
-  ['India', true], ['Japan', false], ['Netherlands', false], ['Nigeria', true], ['Portugal', false], ['South Africa', true],
-  ['United Kingdom', false], ['United States', false],
-];
-export const needsVisa = (c: string) => !!COUNTRIES.find((x) => x[0] === c)?.[1];
 
 export const STAY_CHIPS: [string, string, string][] = [
   ['quiet', 'Quiet workspace', 'quiet'], ['power', 'Power outlets', 'plug'], ['calls', 'Calls possible', 'phone'], ['food', 'Food', 'fork'],
@@ -182,6 +176,10 @@ export function departureMin(s: State): number | null {
 
 export const gate = (s: State) => (s.manual ? null : s.departure.flight?.gate ?? null);
 export const gateLabel = (s: State) => gate(s) ?? 'your gate';
+/** "Toronto (YYZ)" where Schiphol gave us the city, else the airport code; several destinations joined by `sep` */
+export const placeNames = (f: Flight | null | undefined, sep = '/') =>
+  (f?.destinations ?? []).map((c) => (f?.cities?.[c] ? `${f.cities[c]} (${c})` : c)).join(sep);
+
 export const flightLabel = (s: State) => s.departure.flight?.flightName ?? (s.departure.flightNo.toUpperCase() || 'your flight');
 
 export const arrivingNonSchengen = (s: State) =>
@@ -210,7 +208,7 @@ export function planInput(s: State): PlanInput {
     bagsCheckedThrough: s.bags === 'yes',
     carry: s.carry === 'large' ? 'large' : s.carry === 'medium' ? 'medium' : s.carry === 'none' ? 'none' : 'small',
     arrivingNonSchengen: arrivingNonSchengen(s),
-    visaBlocked: needsVisa(s.passport) && !s.visa,
+    visaBlocked: false, // the MVP doesn't ask for the passport country, so it never blocks the city on a visa
     gateWalk: gateWalk(s),
     interests: s.interests,
     swaps: s.swaps,

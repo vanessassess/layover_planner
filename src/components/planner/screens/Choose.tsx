@@ -1,5 +1,5 @@
 'use client';
-import { dur, fmt } from '@/lib/time';
+import { dur } from '@/lib/time';
 import { SHORT_LAYOVER_MIN } from '@/lib/plan/timeModel';
 import type { Ctx } from '../Planner';
 import { computePlan, departureMin, gateLabel, landingMin } from '../state';
@@ -12,11 +12,10 @@ export function Choose({ s, set, go }: Ctx) {
   const short = lay < SHORT_LAYOVER_MIN;
   const recExplore = P.v0 === 'SAFE' && !short;
   let reason: string;
-  if (short && P.v0 !== 'BLOCKED') reason = `Your layover is ${dur(lay)}. Under 4 hours, staying airside is the calmer choice.`;
-  else if (recExplore) reason = `${dur(P.city)} in the city, back at Schiphol by ${fmt(P.backBy)}.`;
-  else if (P.v0 === 'MARGINAL') reason = `The city is possible but tight (${dur(P.city)}, peak-hour security). Staying is calmer.`;
-  else if (P.v0 === 'BLOCKED') reason = 'Your passport needs a Schengen visa to leave the airport.';
-  else reason = 'Not enough time to go into the city and back safely.';
+  if (recExplore) reason = `${dur(P.city)} in the city`;
+  else if (short) reason = `${dur(lay)} layover`;
+  else if (P.v0 === 'MARGINAL') reason = `Only ${dur(P.city)} in the city`;
+  else reason = 'Not enough time for the city';
 
   const card = (m: 'stay' | 'explore', title: string, desc: string, art: string) => {
     const rec = (m === 'explore') === recExplore;
