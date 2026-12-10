@@ -8,7 +8,7 @@ import { logEvent } from '../events';
 import { newLive } from '../live';
 import { dur, fmt } from '@/lib/time';
 import type { Ctx } from '../Planner';
-import { arrivingNonSchengen, boarding, computePlan, gateLabel, PARTNERS, planRequest, type State } from '../state';
+import { arrivingNonSchengen, boarding, computePlan, gateLabel, INTERESTS, PARTNERS, planRequest, type State } from '../state';
 import { PassSheet } from '../PassSheet';
 import { Cta, Dots, gd, gq, Head, Icon, MapLink, Sheet } from '../ui';
 import { AssistNote, BufferField } from './About';
@@ -73,6 +73,10 @@ function BookLink({ s, b, id }: { s: State; b: Booking; id: string }) {
     </div>
   );
 }
+
+/** the category a stop is shown under: the first of its tags the traveller picked, else its main tag */
+const actCat = (a: Activity, interests: string[]) =>
+  INTERESTS.find(([id]) => id === (a.tags.find((t) => interests.includes(t)) ?? a.tags[0])) ?? INTERESTS[0];
 
 export function Results(ctx: Ctx) {
   const status = useServerPlan(ctx);
@@ -235,8 +239,13 @@ function Explore(ctx: Ctx & Open) {
               const why = s.server?.reasons[a.id] ?? reasonFor(a, s.interests);
               return (
                 <article className="act" key={a.id}>
-                  <div className="act-h"><h5>{a.name}</h5><span className="when">{fmt(a.at)} to {fmt(a.end)}</span></div>
-                  <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
+                  <div className="act-top">
+                    <span className="act-ic" title={actCat(a, s.interests)[1]}><Icon name={actCat(a, s.interests)[2]} /></span>
+                    <div className="act-ttl">
+                      <div className="act-h"><h5>{a.name}</h5><span className="when">{fmt(a.at)} to {fmt(a.end)}</span></div>
+                      <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
+                    </div>
+                  </div>
                   <ul className="facts">
                     <li><Icon name="walk" /><span>Walk there</span><b>{a.walk} min</b></li>
                     <li><Icon name="euro" /><span>Cost</span><b>{costOf(a, s)}</b></li>
