@@ -1,6 +1,7 @@
 'use client';
 /* Small building blocks, same markup and class names as the prototype so its CSS applies unchanged. */
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ICONS } from './art';
 
 export function Icon({ name, className = '' }: { name: string; className?: string }) {
@@ -140,12 +141,14 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     ref.current?.querySelector<HTMLElement>('input,button')?.focus();
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
+  // rendered into <body>: inside the animated screen a fixed backdrop only greyed out part of the page
+  return createPortal(
     <div className="modal" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" ref={ref}>
         <h3 id="sheet-title">{title}</h3>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
