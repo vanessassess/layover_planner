@@ -35,6 +35,32 @@ export function Live(ctx: Ctx) {
   }, []);
   const checking = useFlightPolling(ctx);
 
+  // preview only: the right arrow key (or a presenter clicker sending it) jumps to the next step, so the day can be
+  // shown without reaching for the button at the top of the page
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowRight' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return;
+      const next = document.querySelector<HTMLButtonElement>('[data-next-step]'); // only rendered in preview
+      if (!next) return;
+      e.preventDefault();
+      next.click();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // preview only: after each jump, bring the step that is happening now into view (or the head-back alert, once it shows)
+  const sim = !!s.live?.sim;
+  const offset = s.live?.offset ?? 0;
+  const back = !!s.live?.back;
+  useEffect(() => {
+    if (!sim) return;
+    const target = document.querySelector('.count.red') ?? document.querySelector('.lsteps .lstep.cur');
+    target?.scrollIntoView({ behavior: 'smooth', block: target.classList.contains('count') ? 'start' : 'center' });
+  }, [sim, offset, back]);
+
   if (!s.live || !s.date || !flightsReady(s)) {
     return (
       <>
@@ -181,7 +207,7 @@ export function Live(ctx: Ctx) {
         <div className="demo-strip">
           <span>Preview time <b>{fmt(now)}</b></span>
           <button className="btn small inkb" onClick={() => jump(15)}>Jump 15 min ahead</button>
-          <button className="btn small ghost" onClick={nextStep}>Next step</button>
+          <button className="btn small ghost" data-next-step onClick={nextStep} aria-keyshortcuts="ArrowRight" title="Shortcut: right arrow key">Next step</button>
           <button className="btn small ghost" onClick={realTime}>Back to real time</button>
         </div>
       ) : null}
