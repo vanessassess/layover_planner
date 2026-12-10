@@ -175,7 +175,7 @@ const Zone = ({ icon, label, city }: { icon: string; label: string; city?: boole
 );
 
 function Explore(ctx: Ctx & Open) {
-  const { s, set, go, open } = ctx;
+  const { s, set, open } = ctx;
   const P = computePlan(s);
   useReasons(ctx, P.acts.map((a) => a.id));
   const d = P.d;
@@ -265,7 +265,7 @@ function Explore(ctx: Ctx & Open) {
                       <div className="act-h"><h5>{a.name}</h5></div>
                       <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
                       <div className="chips">
-                        <span className="chip-s"><Icon name="euro" />{costOf(a, s)}</span>
+                        <span className="chip-s" title="Cost"><Icon name="wallet" />{costOf(a, s)}</span>
                         {s.access ? <span className="chip-s"><Icon name="check" />Step-free</span> : null}
                       </div>
                     </div>
@@ -296,10 +296,6 @@ function Explore(ctx: Ctx & Open) {
           {P.acts.some((a) => a.book) ? (
             <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which stops we suggest or your times.</span></p>
           ) : null}
-          <p className="soft-note">
-            Not your thing? Swap a stop or <button className="link" onClick={() => go('prefs')}>change your interests</button>.
-            {Object.keys(s.adj).length ? <> <button className="link" onClick={() => set({ adj: {} })}>Reset to suggested times</button></> : null}
-          </p>
           {P.over > 0 ? <p className="overmsg">Your stops run {P.over} min past {fmt(P.leaveBy)}. Shorten or swap a stop.</p> : null}
         </li>
         <li>
