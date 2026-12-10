@@ -195,8 +195,7 @@ export function Live(ctx: Ctx) {
       <Head title={stay ? 'Your stay, live' : 'Your city trip, live'} />
       <Alerts {...ctx} />
       {bar}
-      {note}
-      {quick}
+      {cur < 0 ? note : null}
       {before && !lv.sim ? (
         <div className="demo-strip">
           <span>Want to see how it works before you fly?</span>
@@ -224,6 +223,8 @@ export function Live(ctx: Ctx) {
                   {x.pass ? <button className="btn small secondary" onClick={() => setPass(x.pass!)}><Icon name="qr" />Show pass</button> : null}
                 </div>
               ) : null}
+              {/* what can go wrong at this stop sits with the stop itself, not at the top of the page */}
+              {i === cur ? <>{note}{quick}</> : null}
             </div>
           </li>
         ))}

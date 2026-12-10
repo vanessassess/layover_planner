@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, Fragment } from 'react';
 import { ACTIVITIES, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
 import { allowedActivity, TRANSPORT, type Plan } from '@/lib/plan/timeModel';
 import { reasonFor } from '@/lib/reco/reasons';
@@ -8,7 +8,7 @@ import { logEvent } from '../events';
 import { newLive } from '../live';
 import { dur, fmt } from '@/lib/time';
 import type { Ctx } from '../Planner';
-import { arrivingNonSchengen, boarding, computePlan, gateLabel, PARTNERS, planRequest, type State } from '../state';
+import { arrivingNonSchengen, boarding, computePlan, gateLabel, INTERESTS, PARTNERS, planRequest, type State } from '../state';
 import { PassSheet } from '../PassSheet';
 import { Cta, Dots, gd, gq, Head, Icon, MapLink, Sheet } from '../ui';
 import { AssistNote, BufferField } from './About';
@@ -62,17 +62,35 @@ function useReasons({ s, addReasons }: Ctx, ids: string[]) {
 const bookUrl = (s: State, b: Booking, id: string) =>
   `${b.url}${b.url.includes('?') ? '&' : '?'}ref=gateaway&sub_id=${encodeURIComponent(`${s.server?.id ?? 'GA-LOCAL'}-${id}`)}`;
 
+/** booking button for a partner. The commission is said right under it, before the click; the info button explains it */
 function BookLink({ s, b, id }: { s: State; b: Booking; id: string }) {
+  const [why, setWhy] = useState(false);
   return (
     <div className="act-book">
       <a className="btn small secondary" href={bookUrl(s, b, id)} target="_blank" rel="noopener sponsored" onClick={() => logEvent(s, 'booking_click', id)}>
         <Icon name="ticket" />
         {b.label}
       </a>
-      <span>via {PARTNERS[b.p]}</span>
+      <span className="aff">
+        via {PARTNERS[b.p]} · we earn a commission
+        <button className="aff-i" aria-label="How we earn money" onClick={() => setWhy(true)}><Icon name="info" /></button>
+      </span>
+      {why ? (
+        <Sheet title="How we earn money" onClose={() => setWhy(false)}>
+          <div className="aff-why">
+          <p>When you book through GateAway, {PARTNERS[b.p]} pays us a small commission. The price for you stays the same.</p>
+          <p>It never changes which stops we suggest or your times: we pick stops only by your interests and the time you have.</p>
+          </div>
+          <button className="btn primary" onClick={() => setWhy(false)}>Got it</button>
+        </Sheet>
+      ) : null}
     </div>
   );
 }
+
+/** the category a stop is shown under: the first of its tags the traveller picked, else its main tag */
+const actCat = (a: Activity, interests: string[]) =>
+  INTERESTS.find(([id]) => id === (a.tags.find((t) => interests.includes(t)) ?? a.tags[0])) ?? INTERESTS[0];
 
 export function Results(ctx: Ctx) {
   const status = useServerPlan(ctx);
@@ -155,8 +173,23 @@ function Saved({ s, set, go }: Ctx) {
 
 const costOf = (a: Activity, s: State) => (typeof a.cost === 'string' ? a.cost : a.cost[s.budget ?? 'mid']);
 
+/** timeline marker of a plan step: start time and duration on the left (wide screens), an icon on the line */
+function Mark({ icon, t, d, city }: { icon: string; t: number; d: number; city?: boolean }) {
+  return (
+    <>
+      <span className="tl-time" aria-hidden="true"><time>{fmt(t)}</time><small>{dur(d)}</small></span>
+      <span className={`tl-ic${city ? ' city' : ''}`} aria-hidden="true"><Icon name={icon} /></span>
+    </>
+  );
+}
+
+/** a thin divider between the parts of the day: airport, city, airport again */
+const Zone = ({ icon, label, city }: { icon: string; label: string; city?: boolean }) => (
+  <li className={`zone${city ? ' city' : ''}`}><Icon name={icon} />{label}</li>
+);
+
 function Explore(ctx: Ctx & Open) {
-  const { s, set, go, open } = ctx;
+  const { s, set, open } = ctx;
   const P = computePlan(s);
   useReasons(ctx, P.acts.map((a) => a.id));
   const d = P.d;
@@ -200,48 +233,57 @@ function Explore(ctx: Ctx & Open) {
           <div><b>Planned step-free.</b> Extra time is built into every airport step, and all city stops have no steps. Free airport assistance can meet you at arrival and again at Schiphol Plaza on your way back: request it ideally 48 h before your flight.</div>
         </div>
       ) : null}
-      <ol className="plan">
+      <ol className="plan tl">
+        <Zone icon="plane" label="At Schiphol" />
         <li>
+          <Mark icon={ns ? 'passport' : 'bagout'} t={P.land} d={d.passOut} />
           <div className="step-h"><h4>{ns ? 'Passport control & exit' : 'Exit via Arrivals'}</h4><span className="when">{fmt(P.land)} · {dur(d.passOut)}</span></div>
           <p>
             {ns ? 'Follow the signs for Arrivals and Passport control. Keep your passport ready.' : 'You arrive from inside Schengen: no passport control on the way out. Follow the signs for Arrivals and Schiphol Plaza.'}
             {extras ? <> <b>{extras}.</b></> : null}
           </p>
         </li>
+        {/* no locker needed (small bag or none): the step is left out, the plan goes straight to the ride */}
+        {P.locker ? (
+          <li>
+            <Mark icon="suitcase" t={P.exitAt} d={d.locker} />
+            <div className="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span className="when">{fmt(P.exitAt)} · {dur(d.locker)}</span></div>
+            <p>{P.bigLocker ? 'Large' : 'Medium'} locker, <b>{P.bigLocker ? '€15' : '€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.{P.needsBags ? ' Your checked bag comes off the belt here, so it goes in the locker too.' : ''}</p>
+            <MapLink url={gq('Schiphol Plaza luggage lockers')} />
+          </li>
+        ) : null}
         <li>
-          {!P.locker ? (
-            <>
-              <div className="step-h"><h4>Luggage lockers</h4><span className="when">skipped</span></div>
-              <p>Small bag: no locker needed. Go straight to the {m}.</p>
-            </>
-          ) : (
-            <>
-              <div className="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span className="when">{fmt(P.exitAt)} · {dur(d.locker)}</span></div>
-              <p>{P.bigLocker ? 'Large' : 'Medium'} locker, <b>{P.bigLocker ? '€15' : '€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.{P.needsBags ? ' Your checked bag comes off the belt here, so it goes in the locker too.' : ''}</p>
-            </>
-          )}
-          <MapLink url={gq('Schiphol Plaza luggage lockers')} />
-        </li>
-        <li>
+          <Mark icon={m === 'taxi' ? 'car' : m} t={P.lockerEnd} d={d.trainOut} />
           <div className="step-h"><h4>{out[0]}</h4><span className="when">{fmt(P.lockerEnd)} · {dur(d.trainOut)}</span></div>
+          {m !== 'taxi' ? <p className="tap"><Icon name="contactless" /><span><b>Tap to pay:</b> hold a contactless bank card or your phone to the reader when you get on and again when you get off. No ticket needed.</span></p> : null}
           <p>{out[1]} You arrive around <b>{fmt(P.cityAt)}</b>.</p>
           <MapLink url={out[2]} label={out[3]} />
         </li>
+        <Zone icon="pin" label="In Amsterdam" city />
         <li>
+          <Mark icon="pin" t={P.cityAt} d={P.city} city />
           <div className="step-h"><h4>In the city</h4><span className="when">{fmt(P.cityAt)} to {fmt(P.leaveBy)} · {dur(P.city)}</span></div>
-          <div className="acts">
+          {/* a small timeline of its own: the walk on the line, each stop branching off at its time */}
+          <div className="acts subtl">
             {P.acts.map((a, i) => {
               const from = froms[i];
               const why = s.server?.reasons[a.id] ?? reasonFor(a, s.interests);
               return (
-                <article className="act" key={a.id}>
-                  <div className="act-h"><h5>{a.name}</h5><span className="when">{fmt(a.at)} to {fmt(a.end)}</span></div>
-                  <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
-                  <ul className="facts">
-                    <li><Icon name="walk" /><span>Walk there</span><b>{a.walk} min</b></li>
-                    <li><Icon name="euro" /><span>Cost</span><b>{costOf(a, s)}</b></li>
-                    {s.access ? <li><Icon name="check" /><span>Access</span><b>Step-free</b></li> : null}
-                  </ul>
+                <Fragment key={a.id}>
+                <p className="walk-leg"><span className="wl-ic"><Icon name="walk" /></span><time>{fmt(a.walkAt)}</time><span><b>{a.walk} min walk</b> from {i === 0 ? T.start.replace(' Amsterdam', '') : P.acts[i - 1].short}</span></p>
+                <div className="stop-at"><time>{fmt(a.at)}</time><span>to {fmt(a.end)}</span></div>
+                <article className="act">
+                  <div className="act-top">
+                    <span className="act-ic" title={actCat(a, s.interests)[1]}><Icon name={actCat(a, s.interests)[2]} /></span>
+                    <div className="act-ttl">
+                      <div className="act-h"><h5>{a.name}</h5></div>
+                      <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
+                      <div className="chips">
+                        <span className="chip-s" title="Cost"><Icon name="coins" />{costOf(a, s)}</span>
+                        {s.access ? <span className="chip-s"><Icon name="check" />Step-free</span> : null}
+                      </div>
+                    </div>
+                  </div>
                   <div className="stay-time">
                     <span><Icon name="clock" />Time there</span>
                     <div className="pm">
@@ -261,25 +303,22 @@ function Explore(ctx: Ctx & Open) {
                     <button className="btn small ghost" onClick={() => open({ kind: 'swap', id: a.id })}><Icon name="swap" />Swap</button>
                   </div>
                 </article>
+                </Fragment>
               );
             })}
           </div>
-          {P.acts.some((a) => a.book) ? (
-            <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which stops we suggest or your times.</span></p>
-          ) : null}
-          <p className="soft-note">
-            Not your thing? Swap a stop or <button className="link" onClick={() => go('prefs')}>change your interests</button>.
-            {Object.keys(s.adj).length ? <> <button className="link" onClick={() => set({ adj: {} })}>Reset to suggested times</button></> : null}
-          </p>
           {P.over > 0 ? <p className="overmsg">Your stops run {P.over} min past {fmt(P.leaveBy)}. Shorten or swap a stop.</p> : null}
         </li>
         <li>
+          <Mark icon="back" t={P.leaveBy} d={P.arr - P.leaveBy} city />
           <div className="step-h"><h4>Head back</h4><span className="when">leave by {fmt(P.leaveBy)}</span></div>
           <p>Leave {last ? last.short : 'your last stop'} by <b>{fmt(P.leaveBy)}</b>. {backTxt}</p>
           <MapLink url={m === 'taxi' ? gd(last?.q ?? 'Dam Square Amsterdam', 'Schiphol Airport', 'driving') : gd(last?.q ?? 'Dam Square Amsterdam', T.hub, 'walking')} />
         </li>
+        <Zone icon="plane" label="Back at Schiphol" />
         <li>
-          <div className="step-h"><h4>Bag, security, passport, gate</h4><span className="when">from {fmt(P.backBy)}</span></div>
+          <Mark icon="shield" t={P.backBy} d={P.gateAt - P.backBy} />
+          <div className="step-h"><h4>{P.locker ? 'Bag, security, passport, gate' : 'Security, passport, gate'}</h4><span className="when">from {fmt(P.backBy)}</span></div>
           <dl className="mini">
             {P.locker ? <div><time>{fmt(P.backBy)}</time><dt>Collect your bag</dt><dd>{dur(d.bag)}</dd></div> : null}
             <div><time>{fmt(P.backBy + d.bag)}</time><dt>Security{P.peak ? ' (peak hour)' : ''}</dt><dd>{dur(d.security)}</dd></div>
@@ -401,7 +440,6 @@ function Stay(ctx: Ctx & Open) {
       ) : null}
       {wantFood && fd ? (<><h3 className="sec"><Icon name="fork" />Food <small>Order times include 20 min to eat</small></h3><div className="cards">{foodCard(fd, 'food')}</div></>) : null}
       {wantCoffee && cf ? (<><h3 className="sec"><Icon name="cup" />Café <small>Coffee, tea and other drinks</small></h3><div className="cards">{foodCard(cf, 'coffee')}</div></>) : null}
-      {sp?.book ? <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which places we suggest or your times.</span></p> : null}
       {P.v0 === 'SAFE' ? (
         <div className="aside"><Icon name="route" />
           <div><b>You&apos;d also have had time to explore the city.</b><span>{dur(P.city)} in Amsterdam, back at Schiphol by {fmt(P.backBy)}.</span><br />
