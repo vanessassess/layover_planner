@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, Fragment } from 'react';
 import { ACTIVITIES, type Activity, type Booking, type Food, type Space } from '@/data/catalog';
 import { allowedActivity, TRANSPORT, type Plan } from '@/lib/plan/timeModel';
 import { reasonFor } from '@/lib/reco/reasons';
@@ -241,7 +241,7 @@ function Explore(ctx: Ctx & Open) {
         <li>
           <Mark icon={m === 'taxi' ? 'car' : m} t={P.lockerEnd} d={d.trainOut} />
           <div className="step-h"><h4>{out[0]}</h4><span className="when">{fmt(P.lockerEnd)} · {dur(d.trainOut)}</span></div>
-          {m !== 'taxi' ? <p className="tap"><Icon name="phone" /><span><b>Tap to pay:</b> hold a contactless bank card or your phone to the reader when you get on and again when you get off. No ticket needed.</span></p> : null}
+          {m !== 'taxi' ? <p className="tap"><Icon name="contactless" /><span><b>Tap to pay:</b> hold a contactless bank card or your phone to the reader when you get on and again when you get off. No ticket needed.</span></p> : null}
           <p>{out[1]} You arrive around <b>{fmt(P.cityAt)}</b>.</p>
           <MapLink url={out[2]} label={out[3]} />
         </li>
@@ -249,23 +249,26 @@ function Explore(ctx: Ctx & Open) {
         <li>
           <Mark icon="pin" t={P.cityAt} d={P.city} city />
           <div className="step-h"><h4>In the city</h4><span className="when">{fmt(P.cityAt)} to {fmt(P.leaveBy)} · {dur(P.city)}</span></div>
-          <div className="acts">
+          {/* a small timeline of its own: the walk on the line, each stop branching off at its time */}
+          <div className="acts subtl">
             {P.acts.map((a, i) => {
               const from = froms[i];
               const why = s.server?.reasons[a.id] ?? reasonFor(a, s.interests);
               return (
-                <article className="act" key={a.id}>
+                <Fragment key={a.id}>
+                <p className="walk-leg"><span className="wl-ic"><Icon name="walk" /></span><time>{fmt(a.walkAt)}</time><span><b>{a.walk} min walk</b> from {i === 0 ? T.start.replace(' Amsterdam', '') : P.acts[i - 1].short}</span></p>
+                <div className="stop-at"><time>{fmt(a.at)}</time><span>to {fmt(a.end)}</span></div>
+                <article className="act">
                   <div className="act-top">
                     <span className="act-ic" title={actCat(a, s.interests)[1]}><Icon name={actCat(a, s.interests)[2]} /></span>
                     <div className="act-ttl">
-                      <div className="act-h"><h5>{a.name}</h5><span className="when">{fmt(a.at)} to {fmt(a.end)}</span></div>
+                      <div className="act-h"><h5>{a.name}</h5></div>
                       <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
+                      <div className="chips">
+                        <span className="chip-s"><Icon name="euro" />{costOf(a, s)}</span>
+                        {s.access ? <span className="chip-s"><Icon name="check" />Step-free</span> : null}
+                      </div>
                     </div>
-                    <ul className="facts act-meta">
-                      <li><Icon name="walk" /><span>Walk there</span><b>{a.walk} min</b></li>
-                      <li><Icon name="euro" /><span>Cost</span><b>{costOf(a, s)}</b></li>
-                      {s.access ? <li><Icon name="check" /><span>Access</span><b>Step-free</b></li> : null}
-                    </ul>
                   </div>
                   <div className="stay-time">
                     <span><Icon name="clock" />Time there</span>
@@ -286,6 +289,7 @@ function Explore(ctx: Ctx & Open) {
                     <button className="btn small ghost" onClick={() => open({ kind: 'swap', id: a.id })}><Icon name="swap" />Swap</button>
                   </div>
                 </article>
+                </Fragment>
               );
             })}
           </div>

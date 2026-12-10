@@ -355,17 +355,23 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .act-ttl .act-kind{margin-top:0}
 .act-ic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--dsoft);color:var(--delft);display:grid;place-items:center}
 .act-ic .ic{width:24px;height:24px}
-/* walk and cost: a full-width row under the title on phones, a compact column on the right on desktop */
-.act-top{flex-wrap:wrap}
-.act-top>.act-meta{flex-basis:100%}
-@media(min-width:900px){
-  .act-top{flex-wrap:nowrap}
-  .act-top>.act-meta{flex:none;flex-basis:auto;grid-template-columns:1fr;gap:6px;padding-left:16px;border-left:1px solid var(--line);margin-left:4px}
-  .act-meta li{grid-template-columns:18px auto;gap:8px;font-size:14.5px}
-  .act-meta li span{display:none}
-  .act-meta li b{text-align:left}
-  .act-meta .ic{width:17px;height:17px}
-}
+/* city stops: a sub-timeline. The walk sits on the line, each stop branches off at its arrival time */
+.subtl{position:relative;gap:0;padding-left:26px;margin-top:14px}
+.subtl::before{content:"";position:absolute;left:8px;top:6px;bottom:22px;width:2px;background:#C6D0EE;border-radius:2px}
+.subtl .walk-leg{position:relative;display:flex;align-items:center;gap:10px;margin:0;padding:4px 0 12px;font-size:15px;color:var(--ink2)}
+.subtl .walk-leg b{color:var(--ink)}
+.subtl .wl-ic{position:absolute;left:-28px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:2px solid #C6D0EE;display:grid;place-items:center;color:var(--delft)}
+.subtl .wl-ic .ic{width:13px;height:13px}
+.subtl .walk-leg time{font:600 14px var(--mono);color:var(--ink3)}
+.subtl .stop-at{position:relative;display:flex;align-items:baseline;gap:8px;margin:0 0 6px}
+.subtl .stop-at::before{content:"";position:absolute;left:-17px;top:calc(50% - 1px);width:13px;height:2px;background:#C6D0EE}
+.subtl .stop-at::after{content:"";position:absolute;left:-22px;top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--delft)}
+.subtl .stop-at time{font:700 16px var(--mono);color:var(--delft)}
+.subtl .stop-at span{font:500 14px var(--mono);color:var(--ink3)}
+.subtl .act{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip-s{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
+.chip-s .ic{width:15px;height:15px;color:var(--delft)}
 .act-more summary{cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:var(--delft);display:inline-flex;align-items:center;gap:6px;min-height:32px}
 .act-more summary::-webkit-details-marker{display:none}
 .act-more summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
