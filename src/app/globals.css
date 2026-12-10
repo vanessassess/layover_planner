@@ -223,6 +223,9 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .leg-more summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .leg-more[open] summary::after{transform:rotate(225deg) translateY(-2px)}
 .leg-more .t-grid{padding:0 16px 14px;width:100%;box-sizing:border-box}
+/* wide screens: the details sit on one line, each column as wide as its value */
+@media(min-width:560px){.leg-more .t-grid{grid-template-columns:max-content max-content 1fr;column-gap:40px;align-items:start}}
+.form-open{align-self:flex-start;margin:2px 0 6px}
 .leg-foot{padding:9px 16px;background:var(--paper2);border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
 .leg-gap{display:flex;align-items:center;gap:10px;padding:10px 6px;font-size:13px;color:var(--ink3);font-weight:600;letter-spacing:.04em}
 .leg-gap span{flex:1;border-top:2px dotted var(--line)}
@@ -330,6 +333,17 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .act-ttl .act-kind{margin-top:0}
 .act-ic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--dsoft);color:var(--delft);display:grid;place-items:center}
 .act-ic .ic{width:24px;height:24px}
+/* walk and cost: a full-width row under the title on phones, a compact column on the right on desktop */
+.act-top{flex-wrap:wrap}
+.act-top>.act-meta{flex-basis:100%}
+@media(min-width:900px){
+  .act-top{flex-wrap:nowrap}
+  .act-top>.act-meta{flex:none;flex-basis:auto;grid-template-columns:1fr;gap:6px;padding-left:16px;border-left:1px solid var(--line);margin-left:4px}
+  .act-meta li{grid-template-columns:18px auto;gap:8px;font-size:14.5px}
+  .act-meta li span{display:none}
+  .act-meta li b{text-align:left}
+  .act-meta .ic{width:17px;height:17px}
+}
 .act-more summary{cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:var(--delft);display:inline-flex;align-items:center;gap:6px;min-height:32px}
 .act-more summary::-webkit-details-marker{display:none}
 .act-more summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}

@@ -66,6 +66,7 @@ async function matchTicket(file: File) {
 export function FlightScreen({ s, set, go }: Ctx) {
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState<Ticket>('idle');
+  const [typing, setTyping] = useState(false); // the flight-number form opens on request; the ticket upload comes first
   const file = useRef<HTMLInputElement>(null);
 
   async function upload(f: File | undefined) {
@@ -106,6 +107,9 @@ export function FlightScreen({ s, set, go }: Ctx) {
   const land = landingMin(s);
   const b = boarding(s);
   const wrongOrder = land !== null && b !== null && b.min <= land;
+  // open the form when asked, when the ticket could not be fully matched, or when a lookup went wrong
+  const showForm = typing || ticket === 'partial' || ticket === 'unreadable'
+    || [s.arrival.status, s.departure.status].some((x) => x === 'notfound' || x === 'error');
 
   return (
     <>
@@ -129,7 +133,10 @@ export function FlightScreen({ s, set, go }: Ctx) {
           )}
         </div>
       ) : null}
-      {!s.manual ? (
+      {!s.manual && !showForm ? (
+        <button className="link form-open" onClick={() => setTyping(true)}>No PDF at hand? Type your flight numbers</button>
+      ) : null}
+      {!s.manual && showForm ? (
         <div className="manual-box">
           <div className="grid2">
             <label className="field">
@@ -158,7 +165,7 @@ export function FlightScreen({ s, set, go }: Ctx) {
             Enter times manually instead
           </button>
         </div>
-      ) : (
+      ) : !s.manual ? null : (
         <div className="manual-box">
           <div className="grid2">
             <label className="field">
@@ -201,12 +208,15 @@ function LegError({ leg, label, date }: { leg: Leg; label: string; date: string 
   return null;
 }
 
+const dayLabel = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso));
+
 function LegCard(p: { dir: string; f: Flight; from: string; to: string; keyLabel: string; keyVal: ReactNode; details: [string, ReactNode][]; foot?: ReactNode }) {
   const last = p.f.states[p.f.states.length - 1] ?? 'SCH';
   return (
     <article className="leg" aria-label={`${p.dir} flight ${p.f.flightName}`}>
       <div className="leg-top">
-        <span className="t-label">{p.dir}</span>
+        <span className="t-label">{p.dir} · {dayLabel(p.f.scheduled)}</span>
         <span className={`t-status ${WARN.has(last) ? 'del' : ''}`}>{STATE_LABEL[last] ?? last}</span>
       </div>
       <div className="leg-main">

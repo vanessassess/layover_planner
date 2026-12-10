@@ -212,20 +212,14 @@ function Explore(ctx: Ctx & Open) {
             {extras ? <> <b>{extras}.</b></> : null}
           </p>
         </li>
-        <li>
-          {!P.locker ? (
-            <>
-              <div className="step-h"><h4>Luggage lockers</h4><span className="when">skipped</span></div>
-              <p>Small bag: no locker needed. Go straight to the {m}.</p>
-            </>
-          ) : (
-            <>
-              <div className="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span className="when">{fmt(P.exitAt)} · {dur(d.locker)}</span></div>
-              <p>{P.bigLocker ? 'Large' : 'Medium'} locker, <b>{P.bigLocker ? '€15' : '€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.{P.needsBags ? ' Your checked bag comes off the belt here, so it goes in the locker too.' : ''}</p>
-            </>
-          )}
-          <MapLink url={gq('Schiphol Plaza luggage lockers')} />
-        </li>
+        {/* no locker needed (small bag or none): the step is left out, the plan goes straight to the ride */}
+        {P.locker ? (
+          <li>
+            <div className="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span className="when">{fmt(P.exitAt)} · {dur(d.locker)}</span></div>
+            <p>{P.bigLocker ? 'Large' : 'Medium'} locker, <b>{P.bigLocker ? '€15' : '€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.{P.needsBags ? ' Your checked bag comes off the belt here, so it goes in the locker too.' : ''}</p>
+            <MapLink url={gq('Schiphol Plaza luggage lockers')} />
+          </li>
+        ) : null}
         <li>
           <div className="step-h"><h4>{out[0]}</h4><span className="when">{fmt(P.lockerEnd)} · {dur(d.trainOut)}</span></div>
           <p>{out[1]} You arrive around <b>{fmt(P.cityAt)}</b>.</p>
@@ -245,12 +239,12 @@ function Explore(ctx: Ctx & Open) {
                       <div className="act-h"><h5>{a.name}</h5><span className="when">{fmt(a.at)} to {fmt(a.end)}</span></div>
                       <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
                     </div>
+                    <ul className="facts act-meta">
+                      <li><Icon name="walk" /><span>Walk there</span><b>{a.walk} min</b></li>
+                      <li><Icon name="euro" /><span>Cost</span><b>{costOf(a, s)}</b></li>
+                      {s.access ? <li><Icon name="check" /><span>Access</span><b>Step-free</b></li> : null}
+                    </ul>
                   </div>
-                  <ul className="facts">
-                    <li><Icon name="walk" /><span>Walk there</span><b>{a.walk} min</b></li>
-                    <li><Icon name="euro" /><span>Cost</span><b>{costOf(a, s)}</b></li>
-                    {s.access ? <li><Icon name="check" /><span>Access</span><b>Step-free</b></li> : null}
-                  </ul>
                   <div className="stay-time">
                     <span><Icon name="clock" />Time there</span>
                     <div className="pm">
