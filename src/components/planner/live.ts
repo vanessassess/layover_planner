@@ -9,7 +9,8 @@ import { departureSide, passOf, stayPicks, stayTimes, transferStep, walkFor } fr
 import { gd, gq } from './maps';
 
 /** `pass`: the venue's GateAway deal, so live mode can show the pass QR */
-export type Step = { t: number; title: string; sub: string; link: string; act?: string; ret?: boolean; pass?: Food };
+/** `icon`: the marker on the live timeline; `city`: the step happens in town (drawn in blue) */
+export type Step = { t: number; title: string; sub: string; link: string; act?: string; ret?: boolean; pass?: Food; icon?: string; city?: boolean };
 export type Phase = 'calm' | 'amber' | 'red' | 'onway' | 'done';
 
 export type LiveModel = {
@@ -61,18 +62,18 @@ export function liveModel(s: State, now: number): LiveModel {
     const lunch = f ? Math.max(P.land + (cof ? 60 : 45), t.orderBy(f) - 10) : 0;
     const tr = transferStep(s);
     const steps: Step[] = [
-      { t: P.land, title: tr.title, sub: tr.sub, link: gq('Schiphol Airport transfer') },
-      ...(cof && c ? [{ t: P.land + 30, title: `Café break at ${c.name}`, sub: passOf(c) ? `${c.where} · ${passOf(c)}% off with your GateAway pass` : `${c.where} · ${c.kind}`, link: gq(`Schiphol Airport ${c.name}`), pass: passOf(c) ? c : undefined }] : []),
-      ...(sp ? [{ t: P.land + (cof ? 45 : 30), title: `${sp.tags.includes('quiet') || sp.tags.includes('power') ? 'Work or rest' : 'Relax'} at ${sp.name}`, sub: sp.where, link: gq(`Schiphol Airport ${sp.name}`) }] : []),
-      ...(wantFood && f ? [{ t: lunch, title: `Eat at ${f.name}`, sub: `${f.where} · order by ${fmt(t.orderBy(f))} · about ${f.wait} min wait${passOf(f) ? ` · ${passOf(f)}% off with your GateAway pass` : ''}`, link: gq(`Schiphol Airport ${f.name}`), pass: passOf(f) ? f : undefined }] : []),
+      { t: P.land, title: tr.title, sub: tr.sub, link: gq('Schiphol Airport transfer'), icon: 'plane' },
+      ...(cof && c ? [{ t: P.land + 30, title: `Café break at ${c.name}`, sub: passOf(c) ? `${c.where} · ${passOf(c)}% off with your GateAway pass` : `${c.where} · ${c.kind}`, link: gq(`Schiphol Airport ${c.name}`), pass: passOf(c) ? c : undefined, icon: 'cup' }] : []),
+      ...(sp ? [{ t: P.land + (cof ? 45 : 30), title: `${sp.tags.includes('quiet') || sp.tags.includes('power') ? 'Work or rest' : 'Relax'} at ${sp.name}`, sub: sp.where, link: gq(`Schiphol Airport ${sp.name}`), icon: 'laptop' }] : []),
+      ...(wantFood && f ? [{ t: lunch, title: `Eat at ${f.name}`, sub: `${f.where} · order by ${fmt(t.orderBy(f))} · about ${f.wait} min wait${passOf(f) ? ` · ${passOf(f)}% off with your GateAway pass` : ''}`, link: gq(`Schiphol Airport ${f.name}`), pass: passOf(f) ? f : undefined, icon: 'fork' }] : []),
     ];
     const back = steps.length;
     if (s.access)
       steps.push(
-        { t: fLeave, title: 'Go to the assistance meeting point', sub: `Be there by ${fmt(t.assistMeet)} · ask staff or press an assistance call button`, link: gq('Schiphol Airport assistance'), ret: true },
-        { t: t.assistMeet, title: `With assistance to ${gateName(s)}`, sub: 'Staff take you to your gate on a step-free route', link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true },
+        { t: fLeave, title: 'Go to the assistance meeting point', sub: `Be there by ${fmt(t.assistMeet)} · ask staff or press an assistance call button`, link: gq('Schiphol Airport assistance'), ret: true, icon: 'access' },
+        { t: t.assistMeet, title: `With assistance to ${gateName(s)}`, sub: 'Staff take you to your gate on a step-free route', link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true, icon: 'access' },
       );
-    else steps.push({ t: fLeave, title: `Walk to ${gateName(s)}`, sub: `About ${walk} min${last ? ` from ${last.name}` : ''}, 5 min spare`, link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true });
+    else steps.push({ t: fLeave, title: `Walk to ${gateName(s)}`, sub: `About ${walk} min${last ? ` from ${last.name}` : ''}, 5 min spare`, link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), ret: true, icon: 'walk' });
     const gateArr = board - s.buffer;
     return { steps, back, target: fLeave, gateArr, early: s.buffer, autoAt: fLeave + 5, lastName: last?.name ?? 'your spot', walk, dep: fLeave, arr: gateArr, mode: 'stay', dropped: [] };
   }
@@ -82,13 +83,13 @@ export function liveModel(s: State, now: number): LiveModel {
   const T = TRANSPORT[m];
   const steps: Step[] = [];
   const ns = arrivingNonSchengen(s);
-  steps.push({ t: P.land, title: ns ? 'Passport control & exit' : 'Exit via Arrivals', sub: ns ? 'Follow Arrivals and Passport control.' : 'No passport control from inside Schengen. Follow Arrivals.', link: gq('Schiphol Airport Arrivals Hall') });
-  if (P.locker) steps.push({ t: P.exitAt, title: 'Luggage locker, Schiphol Plaza', sub: P.bigLocker ? 'Large locker · €15 per 24 h' : 'Medium locker · €12 per 24 h', link: gq('Schiphol Plaza luggage lockers') });
+  steps.push({ t: P.land, title: ns ? 'Passport control & exit' : 'Exit via Arrivals', sub: ns ? 'Follow Arrivals and Passport control.' : 'No passport control from inside Schengen. Follow Arrivals.', link: gq('Schiphol Airport Arrivals Hall'), icon: ns ? 'passport' : 'bagout' });
+  if (P.locker) steps.push({ t: P.exitAt, title: 'Luggage locker, Schiphol Plaza', sub: P.bigLocker ? 'Large locker · €15 per 24 h' : 'Medium locker · €12 per 24 h', link: gq('Schiphol Plaza luggage lockers'), icon: 'suitcase' });
   steps.push(
     {
-      train: { t: P.lockerEnd, title: 'Train to Amsterdam Centraal', sub: 'Platform 1 or 2 · tap in with your card · about €6.20', link: gd('Schiphol Airport station', 'Amsterdam Centraal', 'transit') },
-      bus: { t: P.lockerEnd, title: 'Bus 397 to Leidseplein', sub: 'Bus platform B, Schiphol Plaza · tap in with your card · about €7 · then 15 min walk to the center', link: gd('Schiphol Plaza', 'Leidseplein Amsterdam', 'transit') },
-      taxi: { t: P.lockerEnd, title: 'Taxi to the city center', sub: 'Taxi rank in front of Schiphol Plaza · about €50 to €65', link: gd('Schiphol Airport', 'Amsterdam Centraal', 'driving') },
+      train: { t: P.lockerEnd, title: 'Train to Amsterdam Centraal', sub: 'Platform 1 or 2 · tap in with your card · about €6.20', link: gd('Schiphol Airport station', 'Amsterdam Centraal', 'transit'), icon: 'train' },
+      bus: { t: P.lockerEnd, title: 'Bus 397 to Leidseplein', sub: 'Bus platform B, Schiphol Plaza · tap in with your card · about €7 · then 15 min walk to the center', link: gd('Schiphol Plaza', 'Leidseplein Amsterdam', 'transit'), icon: 'bus' },
+      taxi: { t: P.lockerEnd, title: 'Taxi to the city center', sub: 'Taxi rank in front of Schiphol Plaza · about €50 to €65', link: gd('Schiphol Airport', 'Amsterdam Centraal', 'driving'), icon: 'car' },
     }[m],
   );
 
@@ -109,7 +110,7 @@ export function liveModel(s: State, now: number): LiveModel {
     t = r.end;
   }
   for (const a of acts) {
-    steps.push({ t: a.walkAt, title: a.name, sub: `${a.walk} min walk`, link: gd(prev, a.q, 'walking'), act: a.id });
+    steps.push({ t: a.walkAt, title: a.name, sub: `${a.walk} min walk`, link: gd(prev, a.q, 'walking'), act: a.id, city: true });
     prev = a.q;
   }
   const back = steps.length;
@@ -121,12 +122,12 @@ export function liveModel(s: State, now: number): LiveModel {
   const gateArr = back0 + d.bag + d.security + d.passBack + d.walkGate;
   const lastShort = acts.length ? acts[acts.length - 1].short : 'your last stop';
   if (m === 'taxi') {
-    steps.push({ t: P.leaveBy, title: `Get a taxi at ${lastShort}`, sub: `Book it in an app or ask the venue · be in the car by ${fmt(dep)}`, link: gd(prev, 'Schiphol Airport', 'driving'), ret: true });
-    steps.push({ t: dep, title: 'Taxi to Schiphol', sub: `About 25 min plus a traffic buffer · arrives around ${fmt(arr)}`, link: gd(prev, 'Schiphol Airport', 'driving'), ret: true });
+    steps.push({ t: P.leaveBy, title: `Get a taxi at ${lastShort}`, sub: `Book it in an app or ask the venue · be in the car by ${fmt(dep)}`, link: gd(prev, 'Schiphol Airport', 'driving'), ret: true, icon: 'car', city: true });
+    steps.push({ t: dep, title: 'Taxi to Schiphol', sub: `About 25 min plus a traffic buffer · arrives around ${fmt(arr)}`, link: gd(prev, 'Schiphol Airport', 'driving'), ret: true, icon: 'car' });
   } else {
     const vh = m === 'bus' ? 'bus 397' : 'train';
-    steps.push({ t: P.leaveBy, title: `Walk back to ${m === 'bus' ? 'Leidseplein' : 'Centraal'}`, sub: `${d.walkBack} min walk`, link: gd(prev, T.hub, 'walking'), ret: true });
-    if (lv.taxiAt != null) steps.push({ t: lv.taxiAt, title: 'Taxi to Schiphol', sub: `About 25 min · arrives around ${fmt(arr)}`, link: gd(T.hub, 'Schiphol Airport', 'driving'), ret: true });
+    steps.push({ t: P.leaveBy, title: `Walk back to ${m === 'bus' ? 'Leidseplein' : 'Centraal'}`, sub: `${d.walkBack} min walk`, link: gd(prev, T.hub, 'walking'), ret: true, icon: 'back', city: true });
+    if (lv.taxiAt != null) steps.push({ t: lv.taxiAt, title: 'Taxi to Schiphol', sub: `About 25 min · arrives around ${fmt(arr)}`, link: gd(T.hub, 'Schiphol Airport', 'driving'), ret: true, icon: 'car' });
     else
       steps.push({
         t: dep,
@@ -134,12 +135,13 @@ export function liveModel(s: State, now: number): LiveModel {
         sub: `Arrives ${fmt(arr)}${lv.missed ? ` · next ${m === 'bus' ? 'bus' : 'train'} after the one you missed` : ''}`,
         link: gd(T.hub, m === 'bus' ? 'Schiphol Plaza' : 'Schiphol Airport station', 'transit'),
         ret: true,
+        icon: m,
       });
   }
-  if (P.locker) steps.push({ t: back0, title: 'Collect your bag', sub: 'Schiphol Plaza lockers', link: gq('Schiphol Plaza luggage lockers') });
-  steps.push({ t: back0 + d.bag, title: 'Security', sub: `About ${d.security} min`, link: gq('Schiphol Airport security') });
-  steps.push({ t: back0 + d.bag + d.security, title: 'Passport control', sub: `About ${d.passBack} min`, link: gq('Schiphol Airport passport control') });
-  steps.push({ t: gateArr - d.walkGate, title: `Walk to ${gateName(s)}`, sub: `${d.walkGate} min`, link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`) });
+  if (P.locker) steps.push({ t: back0, title: 'Collect your bag', sub: 'Schiphol Plaza lockers', link: gq('Schiphol Plaza luggage lockers'), icon: 'suitcase' });
+  steps.push({ t: back0 + d.bag, title: 'Security', sub: `About ${d.security} min`, link: gq('Schiphol Airport security'), icon: 'shield' });
+  steps.push({ t: back0 + d.bag + d.security, title: 'Passport control', sub: `About ${d.passBack} min`, link: gq('Schiphol Airport passport control'), icon: 'passport' });
+  steps.push({ t: gateArr - d.walkGate, title: `Walk to ${gateName(s)}`, sub: `${d.walkGate} min`, link: gq(`Schiphol Airport Gate ${gate(s) ?? ''}`), icon: 'walk' });
   return {
     steps, back, target: P.leaveBy, gateArr, early: board - gateArr, autoAt: lv.taxiAt ?? dep, lastName: lastShort,
     walk: d.walkBack, dep, arr, mode: m, dropped,

@@ -10,9 +10,9 @@ import { DONE_ART } from '../art';
 import { FB_FOLLOW, FB_PMF, FB_STEPS, FB_TIMES } from '../feedback';
 import { logEvent } from '../events';
 import { PassSheet } from '../PassSheet';
-import type { Food } from '@/data/catalog';
+import { ACTIVITIES, type Food } from '@/data/catalog';
 import { currentStep, flightChanges, liveModel, phaseOf, type LiveModel } from '../live';
-import { boarding, computePlan, flightLabel, placeNames, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
+import { boarding, computePlan, flightLabel, INTERESTS, placeNames, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
 import { Art, BoardTile, Head, Icon } from '../ui';
 
 const TICK_MS = 15_000;
@@ -83,6 +83,7 @@ export function Live(ctx: Ctx) {
   if (phase === 'done') return <Done {...ctx} />;
 
   const before = now < land; // the layover has not started yet
+  const showGate = !before && (phase === 'onway' || phase === 'red' || stay); // "I'm at my gate" once you're on the way back
   const cur = before ? -1 : currentStep(L, phase, now);
   const step = L.steps[cur];
   const left = L.target - now;
@@ -214,30 +215,32 @@ export function Live(ctx: Ctx) {
         {L.steps.map((x, i) => (
           <li key={i} className={`lstep ${i < cur ? 'past' : i === cur ? 'cur' : ''}`} aria-current={i === cur ? 'step' : undefined}>
             <time>{fmt(x.t)}</time>
+            <span className={`lic${x.city ? ' city' : ''}`} aria-hidden="true"><Icon name={i < cur ? 'check' : stepIcon(x, s)} /></span>
             <div>
               <b>{x.title}</b>
               <span>{x.sub}</span>
               {i === cur ? (
                 <div className="lstep-acts">
-                  <a className="btn small primary dir" href={x.link} target="_blank" rel="noopener"><Icon name="pin" />Directions</a>
+                  <a className={`btn small ${i === L.steps.length - 1 && showGate ? 'secondary' : 'primary'} dir`} href={x.link} target="_blank" rel="noopener"><Icon name="pin" />Directions</a>
                   {x.pass ? <button className="btn small secondary" onClick={() => setPass(x.pass!)}><Icon name="qr" />Show pass</button> : null}
+                  {i === L.steps.length - 1 && showGate ? <button className="btn small primary" onClick={atGate}><Icon name="check" />I&apos;m at my gate</button> : null}
                 </div>
               ) : null}
               {/* what can go wrong at this stop sits with the stop itself, not at the top of the page */}
               {i === cur ? <>{note}{quick}</> : null}
+              {/* the walk to the gate is where you arrive, so "I'm at my gate" sits there */}
+              {i === L.steps.length - 1 && showGate && i !== cur ? (
+                <div className="lstep-acts"><button className="btn small primary" onClick={atGate}><Icon name="check" />I&apos;m at my gate</button></div>
+              ) : null}
             </div>
           </li>
         ))}
         <li className="lstep end">
           <time>{fmt(L.gateArr)}</time>
+          <span className="lic" aria-hidden="true"><Icon name="plane" /></span>
           <div><b>At {gateTxt(s)}</b><span>{Math.max(0, b.min - L.gateArr)} min early · boarding {BT}</span></div>
         </li>
       </ol>
-      {!before && (phase === 'onway' || phase === 'red' || stay) ? (
-        <div className="actions static">
-          <button className="btn primary" onClick={atGate}>I&apos;m at my gate</button>
-        </div>
-      ) : null}
       <FlightMini s={s} checking={checking} />
       <p className="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
       {pass ? <PassSheet planId={s.server?.saved ? s.server.id : null} food={pass} close={() => setPass(null)} /> : null}
@@ -546,4 +549,12 @@ function FeedbackForm({ s, set }: Ctx) {
       <p className="disc">We store your answers with your plan ID, not your name. Your email is kept only if you tick the box, and only to arrange the chat.</p>
     </section>
   );
+}
+
+/** icon of a live step: a city stop shows its category (as on the plan), other steps bring their own */
+function stepIcon(x: { icon?: string; act?: string }, s: State) {
+  if (!x.act) return x.icon ?? 'pin';
+  const a = ACTIVITIES.find((v) => v.id === x.act);
+  const tag = a?.tags.find((t) => s.interests.includes(t)) ?? a?.tags[0];
+  return INTERESTS.find(([id]) => id === tag)?.[2] ?? 'pin';
 }
