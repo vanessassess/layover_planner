@@ -133,8 +133,8 @@ export function FlightScreen({ s, set, go }: Ctx) {
           )}
         </div>
       ) : null}
-      {!s.manual && !showForm ? (
-        <button className="link form-open" onClick={() => setTyping(true)}>No PDF at hand? Type your flight numbers</button>
+      {!s.manual && !showForm && ticket !== 'done' ? (
+        <button className="link form-open" onClick={() => setTyping(true)}>No PDF at hand? Enter flight details manually</button>
       ) : null}
       {!s.manual && showForm ? (
         <div className="manual-box">
@@ -191,6 +191,9 @@ export function FlightScreen({ s, set, go }: Ctx) {
         <p className="hint">Layover: {dur((departureMin(s) ?? 0) - (land ?? 0))} from landing to departure.</p>
       ) : null}
       {wrongOrder ? <p className="warn"><Icon name="info" /><span>Your connecting flight leaves before you land. Check the flight numbers and the date.</span></p> : null}
+      {ticket === 'done' && !showForm ? (
+        <p className="soft-note fix-data">Not the right data? <button className="link" onClick={() => setTyping(true)}>Change manually</button></p>
+      ) : null}
       <Cta label="Continue" onClick={() => go('about')} disabled={!ready} hint={s.manual ? 'Enter both times to continue.' : 'Find both flights to continue.'} />
     </>
   );

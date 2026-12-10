@@ -159,6 +159,21 @@ function Saved({ s, set, go }: Ctx) {
 
 const costOf = (a: Activity, s: State) => (typeof a.cost === 'string' ? a.cost : a.cost[s.budget ?? 'mid']);
 
+/** timeline marker of a plan step: start time and duration on the left (wide screens), an icon on the line */
+function Mark({ icon, t, d, city }: { icon: string; t: number; d: number; city?: boolean }) {
+  return (
+    <>
+      <span className="tl-time" aria-hidden="true"><time>{fmt(t)}</time><small>{dur(d)}</small></span>
+      <span className={`tl-ic${city ? ' city' : ''}`} aria-hidden="true"><Icon name={icon} /></span>
+    </>
+  );
+}
+
+/** a thin divider between the parts of the day: airport, city, airport again */
+const Zone = ({ icon, label, city }: { icon: string; label: string; city?: boolean }) => (
+  <li className={`zone${city ? ' city' : ''}`}><Icon name={icon} />{label}</li>
+);
+
 function Explore(ctx: Ctx & Open) {
   const { s, set, go, open } = ctx;
   const P = computePlan(s);
@@ -204,8 +219,10 @@ function Explore(ctx: Ctx & Open) {
           <div><b>Planned step-free.</b> Extra time is built into every airport step, and all city stops have no steps. Free airport assistance can meet you at arrival and again at Schiphol Plaza on your way back: request it ideally 48 h before your flight.</div>
         </div>
       ) : null}
-      <ol className="plan">
+      <ol className="plan tl">
+        <Zone icon="plane" label="At Schiphol" />
         <li>
+          <Mark icon={ns ? 'passport' : 'bagout'} t={P.land} d={d.passOut} />
           <div className="step-h"><h4>{ns ? 'Passport control & exit' : 'Exit via Arrivals'}</h4><span className="when">{fmt(P.land)} · {dur(d.passOut)}</span></div>
           <p>
             {ns ? 'Follow the signs for Arrivals and Passport control. Keep your passport ready.' : 'You arrive from inside Schengen: no passport control on the way out. Follow the signs for Arrivals and Schiphol Plaza.'}
@@ -215,17 +232,22 @@ function Explore(ctx: Ctx & Open) {
         {/* no locker needed (small bag or none): the step is left out, the plan goes straight to the ride */}
         {P.locker ? (
           <li>
+            <Mark icon="suitcase" t={P.exitAt} d={d.locker} />
             <div className="step-h"><h4>Luggage lockers · Schiphol Plaza</h4><span className="when">{fmt(P.exitAt)} · {dur(d.locker)}</span></div>
             <p>{P.bigLocker ? 'Large' : 'Medium'} locker, <b>{P.bigLocker ? '€15' : '€12'} per 24 h</b> (medium €12, large €15). Pay by card and keep the code.{P.needsBags ? ' Your checked bag comes off the belt here, so it goes in the locker too.' : ''}</p>
             <MapLink url={gq('Schiphol Plaza luggage lockers')} />
           </li>
         ) : null}
         <li>
+          <Mark icon={m === 'taxi' ? 'car' : m} t={P.lockerEnd} d={d.trainOut} />
           <div className="step-h"><h4>{out[0]}</h4><span className="when">{fmt(P.lockerEnd)} · {dur(d.trainOut)}</span></div>
+          {m !== 'taxi' ? <p className="tap"><Icon name="phone" /><span><b>Tap to pay:</b> hold a contactless bank card or your phone to the reader when you get on and again when you get off. No ticket needed.</span></p> : null}
           <p>{out[1]} You arrive around <b>{fmt(P.cityAt)}</b>.</p>
           <MapLink url={out[2]} label={out[3]} />
         </li>
+        <Zone icon="pin" label="In Amsterdam" city />
         <li>
+          <Mark icon="pin" t={P.cityAt} d={P.city} city />
           <div className="step-h"><h4>In the city</h4><span className="when">{fmt(P.cityAt)} to {fmt(P.leaveBy)} · {dur(P.city)}</span></div>
           <div className="acts">
             {P.acts.map((a, i) => {
@@ -277,12 +299,15 @@ function Explore(ctx: Ctx & Open) {
           {P.over > 0 ? <p className="overmsg">Your stops run {P.over} min past {fmt(P.leaveBy)}. Shorten or swap a stop.</p> : null}
         </li>
         <li>
+          <Mark icon="back" t={P.leaveBy} d={P.arr - P.leaveBy} city />
           <div className="step-h"><h4>Head back</h4><span className="when">leave by {fmt(P.leaveBy)}</span></div>
           <p>Leave {last ? last.short : 'your last stop'} by <b>{fmt(P.leaveBy)}</b>. {backTxt}</p>
           <MapLink url={m === 'taxi' ? gd(last?.q ?? 'Dam Square Amsterdam', 'Schiphol Airport', 'driving') : gd(last?.q ?? 'Dam Square Amsterdam', T.hub, 'walking')} />
         </li>
+        <Zone icon="plane" label="Back at Schiphol" />
         <li>
-          <div className="step-h"><h4>Bag, security, passport, gate</h4><span className="when">from {fmt(P.backBy)}</span></div>
+          <Mark icon="shield" t={P.backBy} d={P.gateAt - P.backBy} />
+          <div className="step-h"><h4>{P.locker ? 'Bag, security, passport, gate' : 'Security, passport, gate'}</h4><span className="when">from {fmt(P.backBy)}</span></div>
           <dl className="mini">
             {P.locker ? <div><time>{fmt(P.backBy)}</time><dt>Collect your bag</dt><dd>{dur(d.bag)}</dd></div> : null}
             <div><time>{fmt(P.backBy + d.bag)}</time><dt>Security{P.peak ? ' (peak hour)' : ''}</dt><dd>{dur(d.security)}</dd></div>

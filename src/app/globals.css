@@ -80,7 +80,7 @@ h1,h2,h3,h4,h5{margin:0}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--delft);color:#fff;box-shadow:0 6px 16px -8px rgba(43,74,181,.7)}
 .btn.primary:hover{background:var(--delft2)}
-.btn.primary[disabled]{background:#B9C1DD;box-shadow:none;cursor:not-allowed}
+.btn.primary[disabled],.btn.primary[aria-disabled="true"]{background:#B9C1DD;box-shadow:none;cursor:not-allowed}
 .btn.secondary{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .btn.light{background:#fff;color:var(--ink);margin-top:12px}
 .btn.small{min-height:48px;font-size:15px;padding:0 16px;width:auto;border-radius:12px}
@@ -134,7 +134,7 @@ input[type=text],input:not([type]),input[type=time],input[type=date],select{min-
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 22px) 25px,calc(100% - 16px) 25px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
 input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0 4px var(--dsoft)}
 .hint{font-size:14px;color:var(--ink2);margin:0}
-.gate-hint{text-align:center;margin-top:8px}
+.gate-hint{text-align:center;margin-top:8px;animation:rise .2s ease}
 .no-carry{align-self:flex-start;font-size:15px}
 .no-carry[aria-pressed=true]{font-weight:700;text-decoration:none}
 .no-carry .ic{width:16px;height:16px}
@@ -317,6 +317,28 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .plan>li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 19px var(--serif);display:grid;place-items:center}
 .plan>li::after{content:"";position:absolute;left:20px;top:48px;bottom:6px;width:2px;background:repeating-linear-gradient(var(--ink3) 0 3px,transparent 3px 8px);opacity:.6}
 .plan>li:last-child::after{display:none}
+/* timeline plan: icons on the line instead of numbers, zones for airport and city, times on the left on wide screens */
+.plan.tl>li::before{content:none}
+.tl-time{display:none}
+.tl-ic{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--ink);display:grid;place-items:center}
+.tl-ic .ic{width:21px;height:21px}
+.tl-ic.city{background:var(--dsoft);border-color:#C6D0EE;color:var(--delft)}
+.plan.tl>li.zone{padding:2px 0 16px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.plan.tl>li.zone::after{content:"";position:static;flex:1;height:0;width:auto;border-top:1px solid var(--line);background:none;opacity:1}
+.plan.tl>li.zone .ic{width:17px;height:17px}
+.plan.tl>li.zone.city{color:var(--delft)}
+.plan p.tap{display:flex;gap:10px;align-items:flex-start;background:var(--dsoft);border-radius:12px;padding:10px 12px;margin:8px 0 6px;font-size:15px;color:var(--ink)}
+.plan p.tap .ic{width:19px;height:19px;color:var(--delft);flex:none;margin-top:2px}
+@media(min-width:760px){
+  .plan.tl>li{padding-left:136px}
+  .plan.tl>li::after{left:98px}
+  .plan.tl>li.zone{padding-left:78px}
+  .tl-ic{left:78px}
+  .tl-time{display:block;position:absolute;left:0;top:7px;width:64px;text-align:right}
+  .tl-time time{display:block;font:700 16px var(--mono);color:var(--ink)}
+  .tl-time small{display:block;margin-top:2px;font:500 12.5px var(--mono);color:var(--ink3)}
+  .plan.tl .step-h>.when{display:none}
+}
 .plan p{margin:4px 0 2px;color:var(--ink2);font-size:16px}
 .plan p b{color:var(--ink)}
 .step-h{display:flex;justify-content:space-between;gap:4px 12px;align-items:baseline;flex-wrap:wrap;padding-top:7px}

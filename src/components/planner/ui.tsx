@@ -1,6 +1,6 @@
 'use client';
 /* Small building blocks, same markup and class names as the prototype so its CSS applies unchanged. */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ICONS } from './art';
 
@@ -34,15 +34,24 @@ export function Head({ title, sub }: { title: string; sub?: ReactNode }) {
   );
 }
 
+/** the main button of a screen. While something is missing it looks disabled but still answers a tap: the reason
+    then shows for a few seconds under the button (and as a tooltip on hover), instead of sitting there all the time. */
 export function Cta({ label, onClick, disabled, hint }: { label: string; onClick: () => void; disabled?: boolean; hint?: string }) {
+  const [why, setWhy] = useState(false);
+  useEffect(() => {
+    if (!why) return;
+    const t = setTimeout(() => setWhy(false), 3500);
+    return () => clearTimeout(t);
+  }, [why]);
   return (
     <>
       <div className="actions">
-        <button className="btn primary" onClick={onClick} disabled={disabled}>
+        <button className="btn primary" aria-disabled={disabled || undefined} title={disabled ? hint : undefined}
+          onClick={() => (disabled ? setWhy(!!hint) : onClick())}>
           {label}
         </button>
       </div>
-      {disabled && hint ? <p className="hint gate-hint">{hint}</p> : null}
+      {disabled && why && hint ? <p className="hint gate-hint" role="status">{hint}</p> : null}
     </>
   );
 }
