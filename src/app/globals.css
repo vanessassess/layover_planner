@@ -415,12 +415,17 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .demo-strip>span{margin-right:auto;color:var(--ink2)}
 .demo-strip b{font-family:var(--mono);color:var(--ink)}
 .lsteps{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:4px}
-.lstep{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:12px 14px;border-radius:16px;border:2px solid transparent}
-.lstep time{font-family:var(--mono);font-weight:700;padding-top:1px}
+.lstep{position:relative;display:grid;grid-template-columns:50px 36px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:16px;border:2px solid transparent}
+.lstep time{font-family:var(--mono);font-weight:700;padding-top:7px;text-align:right}
+/* live timeline: icon on a dashed line that joins the steps, like the plan */
+.lic{width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--ink);display:grid;place-items:center;position:relative;z-index:1}
+.lic .ic{width:18px;height:18px}
+.lic.city{background:var(--dsoft);border-color:#C6D0EE;color:var(--delft)}
+.lstep.cur .lic{background:var(--delft);border-color:var(--delft);color:#fff}
+.lstep:not(:last-child)::after{content:"";position:absolute;left:95px;top:50px;bottom:-18px;width:2px;background:repeating-linear-gradient(var(--ink3) 0 3px,transparent 3px 8px);opacity:.6}
 .lstep b{display:block;font-size:16.5px}
 .lstep span{color:var(--ink2);font-size:14.5px}
 .lstep.past{opacity:.5}
-.lstep.past b::before{content:"\2713  ";color:var(--ink2)}
 .lstep.cur{background:var(--card);border-color:var(--delft);box-shadow:0 0 0 4px var(--dsoft)}
 .lstep .dir{margin-top:10px}
 .lstep.end{background:var(--paper2)}

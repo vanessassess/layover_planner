@@ -10,9 +10,9 @@ import { DONE_ART } from '../art';
 import { FB_FOLLOW, FB_PMF, FB_STEPS, FB_TIMES } from '../feedback';
 import { logEvent } from '../events';
 import { PassSheet } from '../PassSheet';
-import type { Food } from '@/data/catalog';
+import { ACTIVITIES, type Food } from '@/data/catalog';
 import { currentStep, flightChanges, liveModel, phaseOf, type LiveModel } from '../live';
-import { boarding, computePlan, flightLabel, placeNames, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
+import { boarding, computePlan, flightLabel, INTERESTS, placeNames, flightsReady, gate, gateLabel, initialState, landingMin, type Live as LiveState, type State } from '../state';
 import { Art, BoardTile, Head, Icon } from '../ui';
 
 const TICK_MS = 15_000;
@@ -214,6 +214,7 @@ export function Live(ctx: Ctx) {
         {L.steps.map((x, i) => (
           <li key={i} className={`lstep ${i < cur ? 'past' : i === cur ? 'cur' : ''}`} aria-current={i === cur ? 'step' : undefined}>
             <time>{fmt(x.t)}</time>
+            <span className={`lic${x.city ? ' city' : ''}`} aria-hidden="true"><Icon name={i < cur ? 'check' : stepIcon(x, s)} /></span>
             <div>
               <b>{x.title}</b>
               <span>{x.sub}</span>
@@ -230,6 +231,7 @@ export function Live(ctx: Ctx) {
         ))}
         <li className="lstep end">
           <time>{fmt(L.gateArr)}</time>
+          <span className="lic" aria-hidden="true"><Icon name="plane" /></span>
           <div><b>At {gateTxt(s)}</b><span>{Math.max(0, b.min - L.gateArr)} min early · boarding {BT}</span></div>
         </li>
       </ol>
@@ -546,4 +548,12 @@ function FeedbackForm({ s, set }: Ctx) {
       <p className="disc">We store your answers with your plan ID, not your name. Your email is kept only if you tick the box, and only to arrange the chat.</p>
     </section>
   );
+}
+
+/** icon of a live step: a city stop shows its category (as on the plan), other steps bring their own */
+function stepIcon(x: { icon?: string; act?: string }, s: State) {
+  if (!x.act) return x.icon ?? 'pin';
+  const a = ACTIVITIES.find((v) => v.id === x.act);
+  const tag = a?.tags.find((t) => s.interests.includes(t)) ?? a?.tags[0];
+  return INTERESTS.find(([id]) => id === tag)?.[2] ?? 'pin';
 }
