@@ -83,6 +83,7 @@ export function Live(ctx: Ctx) {
   if (phase === 'done') return <Done {...ctx} />;
 
   const before = now < land; // the layover has not started yet
+  const showGate = !before && (phase === 'onway' || phase === 'red' || stay); // "I'm at my gate" once you're on the way back
   const cur = before ? -1 : currentStep(L, phase, now);
   const step = L.steps[cur];
   const left = L.target - now;
@@ -220,12 +221,17 @@ export function Live(ctx: Ctx) {
               <span>{x.sub}</span>
               {i === cur ? (
                 <div className="lstep-acts">
-                  <a className="btn small primary dir" href={x.link} target="_blank" rel="noopener"><Icon name="pin" />Directions</a>
+                  <a className={`btn small ${i === L.steps.length - 1 && showGate ? 'secondary' : 'primary'} dir`} href={x.link} target="_blank" rel="noopener"><Icon name="pin" />Directions</a>
                   {x.pass ? <button className="btn small secondary" onClick={() => setPass(x.pass!)}><Icon name="qr" />Show pass</button> : null}
+                  {i === L.steps.length - 1 && showGate ? <button className="btn small primary" onClick={atGate}><Icon name="check" />I&apos;m at my gate</button> : null}
                 </div>
               ) : null}
               {/* what can go wrong at this stop sits with the stop itself, not at the top of the page */}
               {i === cur ? <>{note}{quick}</> : null}
+              {/* the walk to the gate is where you arrive, so "I'm at my gate" sits there */}
+              {i === L.steps.length - 1 && showGate && i !== cur ? (
+                <div className="lstep-acts"><button className="btn small primary" onClick={atGate}><Icon name="check" />I&apos;m at my gate</button></div>
+              ) : null}
             </div>
           </li>
         ))}
@@ -235,11 +241,6 @@ export function Live(ctx: Ctx) {
           <div><b>At {gateTxt(s)}</b><span>{Math.max(0, b.min - L.gateArr)} min early · boarding {BT}</span></div>
         </li>
       </ol>
-      {!before && (phase === 'onway' || phase === 'red' || stay) ? (
-        <div className="actions static">
-          <button className="btn primary" onClick={atGate}>I&apos;m at my gate</button>
-        </div>
-      ) : null}
       <FlightMini s={s} checking={checking} />
       <p className="disc">Times are estimates. Always follow airport screens and staff instructions.</p>
       {pass ? <PassSheet planId={s.server?.saved ? s.server.id : null} food={pass} close={() => setPass(null)} /> : null}
