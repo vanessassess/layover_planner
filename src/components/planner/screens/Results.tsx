@@ -62,14 +62,28 @@ function useReasons({ s, addReasons }: Ctx, ids: string[]) {
 const bookUrl = (s: State, b: Booking, id: string) =>
   `${b.url}${b.url.includes('?') ? '&' : '?'}ref=gateaway&sub_id=${encodeURIComponent(`${s.server?.id ?? 'GA-LOCAL'}-${id}`)}`;
 
+/** booking button for a partner. The commission is said right under it, before the click; the info button explains it */
 function BookLink({ s, b, id }: { s: State; b: Booking; id: string }) {
+  const [why, setWhy] = useState(false);
   return (
     <div className="act-book">
       <a className="btn small secondary" href={bookUrl(s, b, id)} target="_blank" rel="noopener sponsored" onClick={() => logEvent(s, 'booking_click', id)}>
         <Icon name="ticket" />
         {b.label}
       </a>
-      <span>via {PARTNERS[b.p]}</span>
+      <span className="aff">
+        via {PARTNERS[b.p]} · we earn a commission
+        <button className="aff-i" aria-label="How we earn money" onClick={() => setWhy(true)}><Icon name="info" /></button>
+      </span>
+      {why ? (
+        <Sheet title="How we earn money" onClose={() => setWhy(false)}>
+          <div className="aff-why">
+          <p>When you book through GateAway, {PARTNERS[b.p]} pays us a small commission. The price for you stays the same.</p>
+          <p>It never changes which stops we suggest or your times: we pick stops only by your interests and the time you have.</p>
+          </div>
+          <button className="btn primary" onClick={() => setWhy(false)}>Got it</button>
+        </Sheet>
+      ) : null}
     </div>
   );
 }
@@ -265,7 +279,7 @@ function Explore(ctx: Ctx & Open) {
                       <div className="act-h"><h5>{a.name}</h5></div>
                       <span className="act-kind">{why && why !== a.kind ? why : a.kind}</span>
                       <div className="chips">
-                        <span className="chip-s" title="Cost"><Icon name="wallet" />{costOf(a, s)}</span>
+                        <span className="chip-s" title="Cost"><Icon name="coins" />{costOf(a, s)}</span>
                         {s.access ? <span className="chip-s"><Icon name="check" />Step-free</span> : null}
                       </div>
                     </div>
@@ -293,9 +307,6 @@ function Explore(ctx: Ctx & Open) {
               );
             })}
           </div>
-          {P.acts.some((a) => a.book) ? (
-            <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which stops we suggest or your times.</span></p>
-          ) : null}
           {P.over > 0 ? <p className="overmsg">Your stops run {P.over} min past {fmt(P.leaveBy)}. Shorten or swap a stop.</p> : null}
         </li>
         <li>
@@ -429,7 +440,6 @@ function Stay(ctx: Ctx & Open) {
       ) : null}
       {wantFood && fd ? (<><h3 className="sec"><Icon name="fork" />Food <small>Order times include 20 min to eat</small></h3><div className="cards">{foodCard(fd, 'food')}</div></>) : null}
       {wantCoffee && cf ? (<><h3 className="sec"><Icon name="cup" />Café <small>Coffee, tea and other drinks</small></h3><div className="cards">{foodCard(cf, 'coffee')}</div></>) : null}
-      {sp?.book ? <p className="aff-note"><Icon name="info" /><span>We may earn a commission when you book through GateAway. It never changes which places we suggest or your times.</span></p> : null}
       {P.v0 === 'SAFE' ? (
         <div className="aside"><Icon name="route" />
           <div><b>You&apos;d also have had time to explore the city.</b><span>{dur(P.city)} in Amsterdam, back at Schiphol by {fmt(P.backBy)}.</span><br />

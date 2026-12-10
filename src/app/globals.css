@@ -514,6 +514,11 @@ input:focus,select:focus{border-color:var(--delft);outline:none;box-shadow:0 0 0
 .act-book .btn{border-color:var(--delft);color:var(--delft2)}
 .act-book .btn .ic{width:18px;height:18px}
 .act-book span{font-size:13.5px;color:var(--ink2);padding-left:2px}
+.act-book .aff{display:inline-flex;align-items:center;gap:2px}
+.aff-i{background:none;border:0;padding:4px;margin:-4px 0;color:var(--ink3);cursor:pointer;display:inline-grid;place-items:center;border-radius:50%}
+.aff-why{display:grid;gap:10px}.aff-why p{margin:0;color:var(--ink2);font-size:16px}
+.aff-i:hover{color:var(--delft)}
+.aff-i .ic{width:16px;height:16px}
 .aff-note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink2);margin:4px 0 8px}
 .aff-note .ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--ink3)}
 .pass-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--dsoft);margin:10px 0 4px}
